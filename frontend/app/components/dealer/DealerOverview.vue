@@ -9,6 +9,8 @@ const links = usePublicLinks()
 const catalogLinks = [
   { to: '/danh-muc-san-pham/den-nlmt/', label: 'Danh mục đèn năng lượng mặt trời' },
   { to: '/danh-muc-san-pham/tam-pin-nang-luong-mat-troi/', label: 'Danh mục tấm pin năng lượng mặt trời' },
+  { to: '/ho-tro/chinh-sach-bao-hanh-bao-tri-va-ho-tro-ky-thuat/', label: 'Chính sách bảo hành và hỗ trợ kỹ thuật' },
+  { to: '/ho-tro/chinh-sach-giao-hang-va-kiem-hang/', label: 'Chính sách giao hàng và kiểm hàng' },
 ]
 const productTrack = ref<HTMLElement | null>(null)
 const canScrollPrevious = ref(false)

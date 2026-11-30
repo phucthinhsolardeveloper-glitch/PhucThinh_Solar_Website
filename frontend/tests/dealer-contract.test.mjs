@@ -19,3 +19,10 @@ test('Nuxt serves the PHP dealer hero fallback media locally',()=>assert.equal(e
 test('dealer support heading and description use a two-column arrangement on desktop',()=>{assert.match(dealerSections,/\.dealer-support__grid \{[^}]*grid-template-columns: minmax\(0, 0\.85fr\) minmax\(0, 1\.15fr\)/);assert.match(dealerSections,/dealer\.support\.title[\s\S]*dealer\.support\.description/);assert.match(dealerSections,/@media \(max-width: 991px\) \{[\s\S]*\.dealer-support__grid, \.dealer-voices__stage \{ grid-template-columns: 1fr; \}/)})
 test('dealer page uses Admin SEO media before the shared logo fallback',()=>{assert.match(dealerPage,/dealer\.value\?\.seo\?\.title\s*\|\|\s*dealer\.value\?\.title/);assert.match(dealerPage,/dealer\.value\?\.seo\?\.description/);assert.match(dealerPage,/usePublicSocialMeta\(\{[\s\S]*description: pageDescription/);assert.match(dealerPage,/dealer\.value\?\.seo\?\.image\s*\|\|\s*undefined/)})
 test('dealer page links to the lamp and panel category pages',()=>{const overview=readFileSync(new URL('../app/components/dealer/DealerOverview.vue',import.meta.url),'utf8');assert.match(overview,/to: '\/danh-muc-san-pham\/den-nlmt\/'/);assert.match(overview,/to: '\/danh-muc-san-pham\/tam-pin-nang-luong-mat-troi\/'/);assert.match(overview,/<NuxtLink v-for="link in catalogLinks"/)})
+
+test('dealer page links to the categories and to the policies a reseller needs', async () => {
+  const { readFileSync } = await import('node:fs')
+  const overview = readFileSync(new URL('../app/components/dealer/DealerOverview.vue', import.meta.url), 'utf8')
+  for (const path of ['den-nlmt', 'tam-pin-nang-luong-mat-troi']) assert.ok(overview.includes(`/danh-muc-san-pham/${path}/`))
+  for (const slug of ['chinh-sach-bao-hanh-bao-tri-va-ho-tro-ky-thuat', 'chinh-sach-giao-hang-va-kiem-hang']) assert.ok(overview.includes(`/ho-tro/${slug}/`))
+})

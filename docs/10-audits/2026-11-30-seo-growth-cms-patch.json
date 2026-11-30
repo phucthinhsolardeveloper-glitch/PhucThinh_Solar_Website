@@ -266,6 +266,20 @@
       "status": "needs_owner_approval",
       "evidence": "https://phucthinhsolar.com/ho-tro/chinh-sach-doi-tra-va-hoan-tien/ ghi 01 tháng cho lỗi nhà sản xuất/công ty",
       "note": "Không quyết thời hạn. Quyền đã cam kết với đơn hàng đã bán (kể cả mốc 7 ngày) vẫn phải thực hiện."
+    },
+    {
+      "id": "SAMEAS-YOUTUBE",
+      "record": {
+        "type": "social_link",
+        "location": "chân trang",
+        "label": "YouTube"
+      },
+      "field": "liên kết",
+      "before": "https://youtube.com/@phucthinhsolar?si=4VtqW6eETWEhCkw4",
+      "after": "https://www.youtube.com/@phucthinhsolar",
+      "status": "ready",
+      "evidence": "GET /api/v1/site: footer.socialLinks; giá trị này đi vào Organization.sameAs",
+      "note": "si là tham số chia sẻ, không thuộc địa chỉ kênh."
     }
   ]
 }
