@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "source": "docs/10-audits/2026-11-30-seo-growth-cms-patch.json",
+  "baseline_read": "2026-11-30, giá trị thô trong DB production (chỉ đọc)",
+  "items": [
+    {
+      "id": "ORIANA40-DESC",
+      "type": "seo",
+      "product_id": 321,
+      "slug": "den-nang-luong-mat-troi-oriana-40w-db01-1",
+      "field": "description",
+      "before": "DB01-1 là đèn đường cho công viên, quang thông 5200–5600 lumen; chọn bản thân nhỏ hơn nhóm thân lớn khi điểm gá hạn chế kích thước.",
+      "after": "Đèn đường năng lượng mặt trời ORIANA 40W, model DB01-1, dùng cho công viên. Xem thông số, bộ sản phẩm và gửi yêu cầu báo giá."
+    },
+    {
+      "id": "MPPT-TITLE",
+      "type": "seo",
+      "product_id": 804,
+      "slug": "bo-dieu-khien-sac-nang-luong-mat-troi-mppt-td4820-pro",
+      "field": "title",
+      "before": null,
+      "after": "Bộ điều khiển sạc MPPT BLUE CARBON TD4820 Pro | Phúc Thịnh Solar"
+    },
+    {
+      "id": "MPPT-DESC",
+      "type": "seo",
+      "product_id": 804,
+      "slug": "bo-dieu-khien-sac-nang-luong-mat-troi-mppt-td4820-pro",
+      "field": "description",
+      "before": null,
+      "after": "Bộ điều khiển sạc năng lượng mặt trời MPPT BLUE CARBON TD4820 Pro cho hệ điện mặt trời độc lập. Xem giá, thông số và hỏi tư vấn cấu hình."
+    },
+    {
+      "id": "PANEL-TITLE",
+      "type": "seo",
+      "category": "tam-pin-nang-luong-mat-troi",
+      "field": "title",
+      "before": "Tấm pin năng lượng mặt trời",
+      "after": "Tấm pin năng lượng mặt trời Sharp, LONGi, Astronergy"
+    },
+    {
+      "id": "PANEL-DESC",
+      "type": "seo",
+      "category": "tam-pin-nang-luong-mat-troi",
+      "field": "description",
+      "before": null,
+      "after": "Tấm pin năng lượng mặt trời Sharp, LONGi, Astronergy, BLUE CARBON. Xem công suất, thông số từng model và hỏi giá tại Phúc Thịnh Solar."
+    },
+    {
+      "id": "LAMP-TITLE",
+      "type": "seo",
+      "category": "den-nlmt",
+      "field": "title",
+      "before": null,
+      "after": "Đèn năng lượng mặt trời: đèn pha, đèn đường, sân vườn"
+    },
+    {
+      "id": "DEALER-STALE-SENTENCE",
+      "type": "page_item",
+      "item_id": 139,
+      "section": "dealer.intro",
+      "field": "summary",
+      "remove": "<p><img alt=\"✔\" data-ll-status=\"loaded\" height=\"16\" loading=\"lazy\" src=\"https://static.xx.fbcdn.net/images/emoji.php/v9/t51/1/16/2714.png\" width=\"16\" />Năm 2021, doanh thu ngành đèn NLMT tính riêng tại Việt Nam hàng nghìn tỉ đồng/năm.</p>\r\n\r\n",
+      "before_sha256": "1bec45d62d9caf6dffcf1120be1acbb8f70ecf1d456dd184bd45c72a35158673",
+      "after_sha256": "7a18408a57f6a2eb5fbdc96d1662b7ed227b8d16de3fc092ede69da9e635c000"
+    },
+    {
+      "id": "DEALER-TITLE",
+      "type": "seo",
+      "page": "dai-ly",
+      "field": "title",
+      "before": "Hợp tác đại lý",
+      "after": "Đăng ký đại lý đèn năng lượng mặt trời | Phúc Thịnh Solar"
+    },
+    {
+      "id": "CAPS-ORIANA-FAN-118WS",
+      "type": "product_name",
+      "product_id": 646,
+      "slug": "quat-quy-solar-oriana",
+      "before": "QUẠT QUỲ SOLAR ORIANA",
+      "after": "Quạt quỳ Solar ORIANA"
+    },
+    {
+      "id": "CAPS-SEO-ORIANA-FAN-118WS",
+      "type": "seo",
+      "product_id": 646,
+      "slug": "quat-quy-solar-oriana",
+      "field": "title",
+      "before": null,
+      "after": null
+    },
+    {
+      "id": "CAPS-ORIANA-FAN-118WS-PRO",
+      "type": "product_name",
+      "product_id": 647,
+      "slug": "quat-quy-solar-oriana-pro",
+      "before": "QUẠT QUỲ SOLAR ORIANA - PRO",
+      "after": "Quạt quỳ Solar ORIANA - Pro"
+    },
+    {
+      "id": "CAPS-SEO-ORIANA-FAN-118WS-PRO",
+      "type": "seo",
+      "product_id": 647,
+      "slug": "quat-quy-solar-oriana-pro",
+      "field": "title",
+      "before": null,
+      "after": null
+    },
+    {
+      "id": "SAMEAS-YOUTUBE",
+      "type": "setting",
+      "key": "youtube",
+      "before": "https://youtube.com/@phucthinhsolar?si=4VtqW6eETWEhCkw4",
+      "after": "https://www.youtube.com/@phucthinhsolar"
+    }
+  ]
+}
