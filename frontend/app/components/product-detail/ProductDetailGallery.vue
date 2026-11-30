@@ -59,6 +59,8 @@ function loadPhoto(probe: HTMLImageElement, image: string) {
 
 // Swap only once the next photo is decoded, so the frame never shows an empty stage.
 let showToken = 0
+// The size already fetched for each photo, so the viewer can open on it without another download.
+const fetchedSize = new Map<string, string>()
 function selectMedia(index: number) {
   const image = props.media[index]
   if (!image) return
@@ -66,6 +68,7 @@ function selectMedia(index: number) {
   const probe = new Image()
   loadPhoto(probe, image)
   probe.decode().catch(() => {}).finally(() => {
+    if (probe.currentSrc) fetchedSize.set(image, probe.currentSrc)
     if (token === showToken) selectedIndex.value = index
   })
 }
@@ -76,11 +79,15 @@ function markMediaFailed(image: string) {
   if (nextIndex >= 0) selectedIndex.value = nextIndex
   else lightboxOpen.value = false
 }
+// Whether an address the browser loaded is one of the sizes of this photo.
+function isSizeOf(url: string, image: string): boolean {
+  const sizes = [optimizedImage(image, 960, 960), ...(productPhotoSrcSet(image)?.split(', ').map((candidate) => candidate.split(' ')[0]!) ?? [])]
+  return sizes.some((size) => url === new URL(size, document.baseURI).href)
+}
 function markDisplayedMediaFailed(element: HTMLImageElement | null) {
   if (!element || !import.meta.client) return
   const source = element.currentSrc || element.src
-  const expected = [optimizedImage(selectedMedia.value, 960, 960), ...(productPhotoSrcSet(selectedMedia.value)?.split(', ').map((candidate) => candidate.split(' ')[0]!) ?? [])]
-  if (expected.some((url) => source === new URL(url, document.baseURI).href)) markMediaFailed(selectedMedia.value)
+  if (isSizeOf(source, selectedMedia.value)) markMediaFailed(selectedMedia.value)
 }
 function handleDisplayedMediaError(event: Event) {
   markDisplayedMediaFailed(event.currentTarget as HTMLImageElement)
@@ -156,7 +163,8 @@ watch([lightboxOpen, selectedMedia], ([open, image]) => {
   if (!open || !image) return
   const token = ++viewerToken
   const onScreen = displayedImage.value?.currentSrc
-  viewerSrc.value = onScreen && image === selectedMedia.value ? onScreen : optimizedImage(image, 960, 960)
+  // The page may still hold the previous photo at this moment, so its address is used only when it is this photo.
+  viewerSrc.value = onScreen && isSizeOf(onScreen, image) ? onScreen : fetchedSize.get(image) ?? optimizedImage(image, 960, 960)
   const full = viewerImage(image)
   const probe = new Image()
   probe.src = full
