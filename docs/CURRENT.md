@@ -1,14 +1,12 @@
 # Trạng thái hiện hành — Website Phúc Thịnh Solar
 
-Cập nhật: 2026-11-28 15:02 (+07). Snapshot mã ứng dụng local: master `596ce498`; commit tài liệu có thể mới hơn.
+Cập nhật: 2026-11-30 14:35 (+07). Snapshot mã ứng dụng local: master `6aef8b81`; commit tài liệu có thể mới hơn.
 
 ## Production đã xác minh
 
-VPS: backend, Nuxt, worker và scheduler đều có OCI revision `596ce4984602c1047a7c74228989694594d407fd`. Release log ngày 28/11: 12 URL HTTP 200, 5 feature check PASS, 1 WARN (lệnh editorial-drafts đã xác nhận tồn tại khi kiểm lại, không chạy import). Backend và Nuxt healthy, worker/scheduler running; worker restart count 5, nguyên nhân chưa xác định, không thấy lỗi trong log 30 phút được kiểm. Đĩa 76%. Backup trước release có tại `backups/20261128-596ce498-predeploy/`.
+Cập nhật 2026-11-30 14:35 (+07). VPS: backend, Nuxt, worker, scheduler chạy image `6aef8b81-candidate` (revision `6aef8b81b96d933649a8ac1ccc18b9bacb52e170`); backend/Nuxt healthy, smoke 15 URL 200, migration redirect SEO đã chạy. Backup trước release `backups/20261130T070502Z-full`; rollback `releases/6aef8b81/stack.env.before` (596ce498). Chi tiết test và kiểm sau cutover: [deployment log](06-operations/deployment-log.md).
 
-CMS liên kết nguồn nội dung, bộ lọc và lịch bài viết; tra cứu đơn hàng; chỉnh khối đại lý trang chủ; nội dung mới và bản viết lại ở trạng thái chờ duyệt theo báo cáo phát hành. Không tự xuất bản. Đã merge CMS/order lookup/editorial, 3D vẫn chưa commit.
-
-Nguồn: [release/deploy record](06-operations/deployment-log.md). Không suy ra revision production từ HEAD.
+Release gồm SEO kỹ thuật (redirect trang cũ, canonical tra cứu đơn), Product/Merchant (chỉ khai Product khi có giá hoặc đánh giá, cảnh báo tiêu đề viết hoa), tăng trưởng (ảnh sản phẩm theo màn hình, liên kết chính sách từ trang đại lý, tác giả/ngày bài viết, ảnh mạng xã hội dự án). Không tự xuất bản nội dung; patch CMS SEO chưa áp dụng.
 
 ## Việc tiếp theo
 
