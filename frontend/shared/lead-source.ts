@@ -47,6 +47,22 @@ export function leadSourceFromUrl(value: string, earlierCampaign = ''): string {
   }
 }
 
+/**
+ * A visitor who refused cookies keeps no ad click id: it is dropped from a campaign query or a lead source address.
+ * utm_* names the campaign, not the person, and stays. Before a choice is made nothing changes.
+ */
+export function withoutRefusedClickIds(value: string, consent: string): string {
+  if (consent !== 'denied' || !value) return value
+  const isAddress = value.startsWith('/')
+  const mark = value.indexOf('?')
+  if (isAddress && mark < 0) return value
+  const params = new URLSearchParams(isAddress ? value.slice(mark + 1) : value)
+  for (const key of clickIds) params.delete(key)
+  const query = params.toString()
+  if (!isAddress) return query
+  return query ? `${value.slice(0, mark)}?${query}` : value.slice(0, mark)
+}
+
 const orderCampaignKeys = ['utm_source', 'utm_medium', 'utm_campaign'] as const
 
 /**

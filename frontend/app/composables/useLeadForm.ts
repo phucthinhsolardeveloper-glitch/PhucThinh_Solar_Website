@@ -1,6 +1,7 @@
 import type { PublicLeadFormSecurity, PublicLeadFormResult } from '#shared/contracts/public-lead-form'
 import { isPublicLeadFormSecurity, isPublicLeadFormResult } from '#shared/contracts/public-lead-form'
-import { leadSourceFromUrl } from '#shared/lead-source'
+import { leadSourceFromUrl, withoutRefusedClickIds } from '#shared/lead-source'
+import { deviceConsent, rememberedLeadCampaign } from '~/utils/leadCampaign'
 import { leadErrorStatus, sendWithFreshToken, toLeadFormError } from '#shared/lead-submit'
 import { leadErrorType, type LeadFormSource } from '#shared/lead-analytics'
 
@@ -71,7 +72,7 @@ export function useLeadForm() {
     let source = ''
     if (import.meta.client) {
       const campaign = rememberedLeadCampaign()
-      source = leadSourceFromUrl(window.location.href, campaign)
+      source = withoutRefusedClickIds(leadSourceFromUrl(window.location.href, campaign), deviceConsent())
     }
     // Keep this rate-limited mutation on the browser-to-Caddy path so Apache
     // can restore the real client IP from X-Forwarded-For; a Nitro proxy hop

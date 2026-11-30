@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { leadCampaignFromUrl, leadSourceFromUrl } from '../shared/lead-source.ts'
+import { leadCampaignFromUrl, leadSourceFromUrl, withoutRefusedClickIds } from '../shared/lead-source.ts'
 
 test('keeps the page and safe campaign codes while dropping personal query data', () => {
   assert.equal(leadSourceFromUrl('https://phucthinhsolar.com/san-pham/den-nlmt/?utm_source=google&utm_campaign=november-2026&email=a%40b.vn#form'),
@@ -41,4 +41,22 @@ test('ad clicks are remembered 30 days on the device and analytics never carries
   for (const [file, event] of [['app/pages/san-pham/[slug].vue', 'view_item'], ['app/composables/useShopCart.ts', 'add_to_cart'], ['app/pages/thanh-toan.vue', 'begin_checkout'], ['app/components/order/OrderThanksPage.vue', "pushDataLayer('purchase'"]]) {
     assert.ok(read(file).includes(event), `${file} sends ${event}`)
   }
+})
+
+test('a refusal removes ad click ids from the saved campaign and the lead source, keeping utm names', () => {
+  const campaign = 'gclid=G1&gbraid=B1&wbraid=W1&utm_source=google&fbclid=F1'
+  assert.equal(withoutRefusedClickIds(campaign, 'denied'), 'utm_source=google')
+  assert.equal(withoutRefusedClickIds('gclid=G1', 'denied'), '')
+  assert.equal(withoutRefusedClickIds(`/lien-he/?${campaign}`, 'denied'), '/lien-he/?utm_source=google')
+  assert.equal(withoutRefusedClickIds('/lien-he/?gclid=G1', 'denied'), '/lien-he/')
+  assert.equal(withoutRefusedClickIds('/lien-he/', 'denied'), '/lien-he/')
+  for (const consent of ['granted', '']) assert.equal(withoutRefusedClickIds(`/lien-he/?${campaign}`, consent), `/lien-he/?${campaign}`)
+})
+
+test('capture, refusal and lead sending all apply the visitor choice', () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+  assert.match(read('app/plugins/lead-attribution.client.ts'), /forgetRefusedClickIds\(\)\n\s+const campaign = withoutRefusedClickIds\(/)
+  assert.match(read('app/utils/leadCampaign.ts'), /withoutRefusedClickIds\(saved\.campaign, deviceConsent\(\)\)/)
+  assert.match(read('app/composables/useLeadForm.ts'), /withoutRefusedClickIds\(leadSourceFromUrl\(/)
+  assert.match(read('app/components/CookieNotice.vue'), /localStorage\.setItem\(STORAGE_KEY, value\)[\s\S]*forgetRefusedClickIds\(\)/)
 })

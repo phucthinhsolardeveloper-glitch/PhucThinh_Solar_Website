@@ -2,6 +2,8 @@
 // One short notice about measurement cookies. Measurement starts denied until the visitor accepts. The choice is kept in
 // localStorage AND a first-party cookie (some browsers wipe one but not the other) and passed to Google (consent mode)
 // so GTM tags for GA4 and ads can honour it.
+import { forgetRefusedClickIds } from '~/utils/leadCampaign'
+
 const STORAGE_KEY = 'pts-consent'
 const COOKIE_KEY = 'pts_consent'
 const visible = ref(false)
@@ -24,6 +26,7 @@ function choose(value: 'granted' | 'denied') {
   visible.value = false
   try { localStorage.setItem(STORAGE_KEY, value) } catch { /* Cookie below still remembers it. */ }
   try { document.cookie = `${COOKIE_KEY}=${value}; path=/; max-age=15552000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}` } catch { /* Shown again next visit. */ }
+  forgetRefusedClickIds()
   const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag
   if (typeof gtag === 'function') {
     gtag('consent', 'update', { analytics_storage: value, ad_storage: value, ad_user_data: value, ad_personalization: value })
