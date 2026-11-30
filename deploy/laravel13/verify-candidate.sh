@@ -30,6 +30,8 @@ if env.get("MAIL_MAILER") == "smtp":
     assert all(env.get(key) for key in ("MAIL_HOST", "MAIL_PORT", "MAIL_FROM_ADDRESS", "MAIL_ADMIN_TO")), "SMTP contract incomplete"
 if env.get("VNPAY_ACTIVE") in ("1", "true"):
     assert all(env.get(key) for key in ("VNPAY_TMN_CODE", "VNPAY_HASH_SECRET", "VNPAY_RETURN_URL", "VNPAY_IPN_URL")), "VNPay contract incomplete"
+mounts = lambda name: sorted((m["target"], m.get("source")) for m in services[name].get("volumes", []))
+assert mounts("backend") == mounts("worker") == mounts("scheduler"), "Worker and scheduler must mount the same upload, assets and storage as backend"
 assert not db.get("ports"), "Candidate DB must not publish a port"
 assert len(proxy["ports"]) == 1 and proxy["ports"][0]["host_ip"] == "127.0.0.1", "Candidate proxy must bind loopback"
 print("Isolated DB and loopback proxy: OK")
@@ -86,6 +88,8 @@ print("DB, backend and Nuxt: healthy")
 
 "${compose[@]}" exec -T -u www-data backend sh -c 'test -w /srv/upload && test -w /var/www/html/storage'
 echo 'Upload and app storage writable by www-data'
+"${compose[@]}" exec -T scheduler sh -c 'test -w /srv/upload && test -r /srv/assets'
+echo 'Scheduler sees uploads and assets'
 
 status="$("${compose[@]}" exec -T backend php artisan migrate:status --no-ansi)"
 if [[ "$status" != *' Ran'* || "$status" == *' Pending'* ]]; then

@@ -99,7 +99,7 @@ services:
       APP_DEBUG: "false"
       UPLOAD_PATH: /srv/upload
       ASSETS_PATH: /srv/assets
-    volumes:
+    volumes: &backend_volumes_runtime
       - ${PTS_UPLOAD_DIR:?Set an isolated upload directory}:/srv/upload
       - ../../frontend/public/assets:/srv/assets:ro
       - app_storage:/var/www/html/storage
@@ -123,8 +123,9 @@ services:
       - path: ${PTS_BACKEND_ENV:-./runtime/backend.env}
         required: true
     environment: *backend_env_runtime
-    volumes:
-      - app_storage:/var/www/html/storage
+    # Scheduled commands read product images (data quality, weekly report, media scan) and
+    # prune abandoned review uploads, so the scheduler needs the worker's mounts.
+    volumes: *backend_volumes_runtime
     healthcheck: {disable: true}
     networks: [data]
     depends_on:

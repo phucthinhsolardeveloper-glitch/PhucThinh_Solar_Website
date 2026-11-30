@@ -243,8 +243,15 @@ Hai cái bẫy đã gặp, lần sau tránh:
 - **Mạng `data` là `internal: true`.** Container chỉ nằm trên mạng này không có
   đường ra Internet, nên `worker` không gửi được mail (DNS hỏng với máy chủ
   SMTP). `worker` nay nằm trên `data` + `egress`. Dịch vụ mới nào cần gọi ra
-  ngoài phải có một mạng không internal; `scheduler` thì không cần vì chỉ chạy
-  việc trong DB.
+  ngoài phải có một mạng không internal. `scheduler` hiện chỉ ở mạng `data`:
+  nó đọc ghi DB và file, gửi mail qua hàng đợi cho `worker`. Riêng
+  `pts:shipments-track` gọi API Nhất Tín, nên trước khi bật Nhất Tín ở chế độ
+  gọi thật phải cho `scheduler` đường ra ngoài.
+- **`scheduler` phải mount giống `worker` (upload, assets, storage).** Thiếu
+  `/srv/upload` thì `pts:media` thoát mã 1 và `pts:data-quality`, báo cáo tuần
+  đếm mọi sản phẩm là thiếu ảnh. `verify-candidate.sh` kiểm điều kiện này. File
+  `docker-compose.yml` trên VPS phải được cập nhật cùng release rồi tạo lại
+  `scheduler`; chỉ đổi image là chưa đủ.
 
 Rollback: stack PHP cũ **đã gỡ** ngày 2026-11-10 theo yêu cầu chủ website, sau
 khi tải bản lưu đầy đủ về máy chủ sở hữu. Quay lại bản PHP nay phải dựng lại từ
