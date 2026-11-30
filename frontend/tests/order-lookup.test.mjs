@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { canonicalPublicUrl } from '../shared/public-seo.ts'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -19,4 +20,13 @@ test('the thank-you page and the lookup share one transfer card', () => {
 
 test('the lookup path is reserved so no product or post can take it', () => {
   assert.match(read('shared/public-route-gate.ts'), /'tra-cuu-don-hang'/)
+})
+
+test('order lookup uses the trusted absolute canonical without order code or phone', () => {
+  const page = read('app/components/order/OrderLookupPage.vue')
+  assert.match(page, /const PATH = '\/tra-cuu-don-hang\/'/)
+  assert.match(page, /usePublicSocialMeta\(\{ title, description, canonicalPath: PATH \}\)/)
+  assert.doesNotMatch(page, /rel: 'canonical', href: PATH/)
+  assert.equal(canonicalPublicUrl('https://phucthinhsolar.com', '/tra-cuu-don-hang/'), 'https://phucthinhsolar.com/tra-cuu-don-hang/')
+  assert.equal(canonicalPublicUrl('https://evil.example', '/tra-cuu-don-hang/'), null)
 })

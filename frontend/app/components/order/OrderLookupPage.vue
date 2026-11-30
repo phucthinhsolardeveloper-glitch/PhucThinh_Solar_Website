@@ -11,12 +11,10 @@ const { openConsultation } = useStorefrontModal()
 const PATH = '/tra-cuu-don-hang/'
 
 if (route.path !== PATH) await navigateTo(PATH, { redirectCode: 301 })
-useSeoMeta({
-  title: 'Tra cứu đơn hàng | Phúc Thịnh Solar',
-  description: 'Xem trạng thái đơn hàng, thanh toán và hành trình giao hàng tại Phúc Thịnh Solar bằng mã đơn và số điện thoại đặt hàng.',
-  robots: 'index, follow',
-})
-useHead({ link: [{ rel: 'canonical', href: PATH }] })
+const title = 'Tra cứu đơn hàng | Phúc Thịnh Solar'
+const description = 'Xem trạng thái đơn hàng, thanh toán và hành trình giao hàng tại Phúc Thịnh Solar bằng mã đơn và số điện thoại đặt hàng.'
+useSeoMeta({ title, description, robots: 'index, follow' })
+usePublicSocialMeta({ title, description, canonicalPath: PATH })
 
 const code = ref(typeof route.query.ma === 'string' ? route.query.ma.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20) : '')
 const phone = ref('')
