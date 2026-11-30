@@ -1,0 +1,271 @@
+{
+  "generatedFrom": "GET API công khai phucthinhsolar.com ngày 30/11/2026",
+  "applied": false,
+  "items": [
+    {
+      "id": "SHARP-TITLE",
+      "record": {
+        "type": "product",
+        "id": 359,
+        "code": "JD-550L",
+        "slug": "tam-pin-nang-luong-mat-troi-sharp-550w-mono-nu-jd-550-l"
+      },
+      "field": "seo.title",
+      "before": "Tấm Pin Năng Lượng Mặt Trời Sharp 550W Mono | NU - JD 550 L",
+      "after": "Tấm pin năng lượng mặt trời Sharp 550W Mono NU-JD550L",
+      "status": "ready_after_nameplate_check",
+      "evidence": "https://www.sharp.eu/api/pim/assetstorage/item/p25960/2410_NUJD_545_550_HC-Mono_Datasheet_EN.pdf (NUJD545EN1024, tải 30/11/2026): NU-JD550, 550 Wp, mono",
+      "note": "Datasheet ghi NU-JD550, không có hậu tố L: đối chiếu tem tấm pin đang bán trước khi áp dụng."
+    },
+    {
+      "id": "SHARP-DESC",
+      "record": {
+        "type": "product",
+        "id": 359,
+        "code": "JD-550L",
+        "slug": "tam-pin-nang-luong-mat-troi-sharp-550w-mono-nu-jd-550-l"
+      },
+      "field": "seo.description",
+      "before": "Sharp JD-550L là tấm pin Mono 550W cho mái nhà hoặc nhà xưởng. Hiệu suất mô-đun 21.29%, Voc 50.70V; bảo hành sản phẩm 10 năm.",
+      "after": "Tấm pin Sharp 550W Mono NU-JD550L: kích thước 2278 × 1134 × 35 mm, nặng 27,5 kg, hiệu suất mô-đun 21,3%, Voc 50,70 V. Xem giá, thông số.",
+      "status": "ready_after_nameplate_check",
+      "evidence": "https://www.sharp.eu/api/pim/assetstorage/item/p25960/2410_NUJD_545_550_HC-Mono_Datasheet_EN.pdf (NUJD545EN1024, tải 30/11/2026): 2,278 × 1,134 × 35 mm; 27.5 kg; 21.3 %; Voc 50.70 V",
+      "note": "Bảo hành bỏ khỏi mô tả tìm kiếm, vẫn còn ở thông số sản phẩm."
+    },
+    {
+      "id": "ORIANA40-DESC",
+      "record": {
+        "type": "product",
+        "id": 321,
+        "code": "DB01-1",
+        "slug": "den-nang-luong-mat-troi-oriana-40w-db01-1"
+      },
+      "field": "seo.description",
+      "before": "DB01-1 là đèn đường cho công viên, quang thông 5200–5600 lumen; chọn bản thân nhỏ hơn nhóm thân lớn khi điểm gá hạn chế kích thước.",
+      "after": "Đèn đường năng lượng mặt trời ORIANA 40W, model DB01-1, dùng cho công viên và lối đi. Xem thông số, bộ sản phẩm và gửi yêu cầu báo giá.",
+      "status": "ready",
+      "evidence": "Chỉ dùng tên, model, nhóm ứng dụng của bản ghi; không nêu thông số",
+      "note": "Không tìm thấy datasheet của hãng: lumen, pin, tấm pin, IP chưa được xác minh nên không đưa vào. Giữ tiêu đề."
+    },
+    {
+      "id": "MPPT-TITLE",
+      "record": {
+        "type": "product",
+        "id": 804,
+        "code": "MPPT-TD4820-PRO",
+        "slug": "bo-dieu-khien-sac-nang-luong-mat-troi-mppt-td4820-pro"
+      },
+      "field": "seo.title",
+      "before": "Bộ điều khiển sạc năng lượng mặt trời MPPT-TD4820-PRO",
+      "after": "Bộ điều khiển sạc MPPT BLUE CARBON TD4820 Pro | Phúc Thịnh Solar",
+      "status": "ready",
+      "evidence": "Chỉ dùng thương hiệu và model của bản ghi",
+      "note": "Chưa thấy datasheet BLUE CARBON: không đưa 80A/200V vào tiêu đề cho đến khi có tài liệu hãng."
+    },
+    {
+      "id": "MPPT-DESC",
+      "record": {
+        "type": "product",
+        "id": 804,
+        "code": "MPPT-TD4820-PRO",
+        "slug": "bo-dieu-khien-sac-nang-luong-mat-troi-mppt-td4820-pro"
+      },
+      "field": "seo.description",
+      "before": "",
+      "after": "Bộ điều khiển sạc năng lượng mặt trời MPPT BLUE CARBON TD4820 Pro cho hệ điện mặt trời độc lập. Xem giá, thông số và hỏi tư vấn cấu hình.",
+      "status": "ready",
+      "evidence": "Chỉ dùng thương hiệu, model, ứng dụng của bản ghi",
+      "note": "seo.description đang trống: trang công khai lấy tóm tắt sản phẩm."
+    },
+    {
+      "id": "PANEL-TITLE",
+      "record": {
+        "type": "product_category",
+        "slug": "tam-pin-nang-luong-mat-troi",
+        "url": "/danh-muc-san-pham/tam-pin-nang-luong-mat-troi/"
+      },
+      "field": "seo.title",
+      "before": "Tấm pin năng lượng mặt trời | Phúc Thịnh Solar",
+      "after": "Tấm pin năng lượng mặt trời Sharp, LONGi, Astronergy",
+      "status": "ready",
+      "evidence": "Bộ lọc thương hiệu công khai của danh mục: BLUE CARBON, LONGi, Astronergy, Sharp",
+      "note": ""
+    },
+    {
+      "id": "PANEL-DESC",
+      "record": {
+        "type": "product_category",
+        "slug": "tam-pin-nang-luong-mat-troi",
+        "url": "/danh-muc-san-pham/tam-pin-nang-luong-mat-troi/"
+      },
+      "field": "seo.description",
+      "before": "",
+      "after": "Tấm pin năng lượng mặt trời Sharp, LONGi, Astronergy, BLUE CARBON. Xem công suất, thông số từng model và hỏi giá tại Phúc Thịnh Solar.",
+      "status": "ready",
+      "evidence": "Như trên",
+      "note": "Mô tả tự sinh hiện chỉ nêu 3 hãng, thiếu Sharp."
+    },
+    {
+      "id": "LAMP-TITLE",
+      "record": {
+        "type": "product_category",
+        "slug": "den-nlmt",
+        "url": "/danh-muc-san-pham/den-nlmt/"
+      },
+      "field": "seo.title",
+      "before": "Đèn năng lượng mặt trời | Phúc Thịnh Solar",
+      "after": "Đèn năng lượng mặt trời: đèn pha, đèn đường, sân vườn",
+      "status": "ready",
+      "evidence": "Danh mục con công khai của /danh-muc-san-pham/den-nlmt/",
+      "note": "Giữ seo.description trống để mô tả tự sinh theo số sản phẩm."
+    },
+    {
+      "id": "DEALER-STALE-SENTENCE",
+      "record": {
+        "type": "page_item",
+        "section": "dealer.intro",
+        "rule": "dòng đang bật đầu tiên",
+        "admin": "Admin → Nội dung các trang → Đại lý → Mở đầu"
+      },
+      "field": "summary (HTML đã lọc)",
+      "before": "<p>Chương trình mục tiêu Quốc gia xây dựng nông thôn mới (2021 – 2025) &amp; phát triển hạ tầng Kinh tế -Xã hội hướng đến đô thị thông minh, đòi hỏi các công trình chiếu sáng phải cải tiến, sử dụng <strong>năng lượng sạch</strong> để đạt tính ứng dụng cao.</p>\r\n\r\n<p>Do đó, đèn năng lượng mặt trời chính là xu hướng của tương lai, mở ra cơ hội kinh doanh “vàng” đầy tiềm năng.</p>\r\n\r\n<p>Năm 2021, doanh thu ngành đèn NLMT tính riêng tại Việt Nam hàng nghìn tỉ đồng/năm.</p>\r\n\r\n<p>Xu hướng mới trong thời đại mới – Lựa chọn sản phẩm đa công dụng, nhiều tính năng.</p>\r\n\r\n<p>Cơ hội phát triển kênh phân phối lợi nhuận cao vì hiện tại chưa nhiều Đại lý đèn Năng Lượng Mặt Trời tại Việt Nam.</p>",
+      "after": "<p>Chương trình mục tiêu Quốc gia xây dựng nông thôn mới (2021 – 2025) &amp; phát triển hạ tầng Kinh tế -Xã hội hướng đến đô thị thông minh, đòi hỏi các công trình chiếu sáng phải cải tiến, sử dụng <strong>năng lượng sạch</strong> để đạt tính ứng dụng cao.</p>\r\n\r\n<p>Do đó, đèn năng lượng mặt trời chính là xu hướng của tương lai, mở ra cơ hội kinh doanh “vàng” đầy tiềm năng.</p>\r\n\r\n<p>Xu hướng mới trong thời đại mới – Lựa chọn sản phẩm đa công dụng, nhiều tính năng.</p>\r\n\r\n<p>Cơ hội phát triển kênh phân phối lợi nhuận cao vì hiện tại chưa nhiều Đại lý đèn Năng Lượng Mặt Trời tại Việt Nam.</p>",
+      "status": "ready",
+      "evidence": "Câu số liệu 2021 không kèm nguồn",
+      "note": "Chỉ xóa đúng một đoạn trong trình soạn thảo. before là HTML công khai sau khi lọc, có thể khác HTML lưu trong DB: không dán đè cả trường."
+    },
+    {
+      "id": "DEALER-TITLE",
+      "record": {
+        "type": "seo_page",
+        "key": "dai-ly"
+      },
+      "field": "seo.title",
+      "before": "Hợp tác đại lý",
+      "after": "Đăng ký đại lý đèn năng lượng mặt trời | Phúc Thịnh Solar",
+      "status": "ready",
+      "evidence": "Trang có biểu mẫu đăng ký đại lý; truy vấn GSC 01–26/11 trong audit 30/11",
+      "note": ""
+    },
+    {
+      "id": "CAPS-ORIANA-FAN-118WS",
+      "record": {
+        "type": "product",
+        "id": 646,
+        "code": "ORIANA-FAN-118WS",
+        "slug": "quat-quy-solar-oriana"
+      },
+      "field": "name",
+      "before": "QUẠT QUỲ SOLAR ORIANA",
+      "after": "Quạt quỳ Solar ORIANA",
+      "status": "ready",
+      "evidence": "Cảnh báo title_all_caps; chỉ đổi chữ hoa/thường",
+      "note": "Giữ slug. Kiểm tra ô tiêu đề SEO riêng bên dưới."
+    },
+    {
+      "id": "CAPS-SEO-ORIANA-FAN-118WS",
+      "record": {
+        "type": "product",
+        "id": 646,
+        "code": "ORIANA-FAN-118WS",
+        "slug": "quat-quy-solar-oriana"
+      },
+      "field": "seo.title",
+      "before": "QUẠT QUỲ SOLAR ORIANA | Phúc Thịnh Solar",
+      "after": "Quạt quỳ Solar ORIANA | Phúc Thịnh Solar",
+      "status": "ready",
+      "evidence": "Như trên",
+      "note": "Nếu ô SEO trong Admin đang trống thì để trống."
+    },
+    {
+      "id": "CAPS-ORIANA-FAN-118WS-PRO",
+      "record": {
+        "type": "product",
+        "id": 647,
+        "code": "ORIANA-FAN-118WS-PRO",
+        "slug": "quat-quy-solar-oriana-pro"
+      },
+      "field": "name",
+      "before": "QUẠT QUỲ SOLAR ORIANA - PRO",
+      "after": "Quạt quỳ Solar ORIANA - Pro",
+      "status": "ready",
+      "evidence": "Cảnh báo title_all_caps; chỉ đổi chữ hoa/thường",
+      "note": "Giữ slug. Kiểm tra ô tiêu đề SEO riêng bên dưới."
+    },
+    {
+      "id": "CAPS-SEO-ORIANA-FAN-118WS-PRO",
+      "record": {
+        "type": "product",
+        "id": 647,
+        "code": "ORIANA-FAN-118WS-PRO",
+        "slug": "quat-quy-solar-oriana-pro"
+      },
+      "field": "seo.title",
+      "before": "QUẠT QUỲ SOLAR ORIANA - PRO | Phúc Thịnh Solar",
+      "after": "Quạt quỳ Solar ORIANA - Pro | Phúc Thịnh Solar",
+      "status": "ready",
+      "evidence": "Như trên",
+      "note": "Nếu ô SEO trong Admin đang trống thì để trống."
+    },
+    {
+      "id": "WARRANTY-JD-550L",
+      "record": {
+        "type": "product",
+        "id": 359,
+        "code": "JD-550L",
+        "slug": "tam-pin-nang-luong-mat-troi-sharp-550w-mono-nu-jd-550-l"
+      },
+      "field": "purchase_policy",
+      "before": "– Cam kết sản phẩm chính hãng, Nhập khẩu trực tiếp đầy đủ chứng từ CO/CQ/VAT – Giao hàng nhanh chóng – Ship COD toàn quốc. – Hỗ trợ tư vấn lắp đặt, kỹ thuật. – Bảo hành chính hãng 2 năm đến 5 năm (tùy sản phẩm)",
+      "after": "– Cam kết sản phẩm chính hãng, Nhập khẩu trực tiếp đầy đủ chứng từ CO/CQ/VAT – Giao hàng nhanh chóng – Ship COD toàn quốc. – Hỗ trợ tư vấn lắp đặt, kỹ thuật. – Thời hạn bảo hành theo thông tin của sản phẩm và chính sách bảo hành",
+      "status": "needs_owner_approval",
+      "evidence": "Thông số riêng trên cùng trang: 10 năm",
+      "note": "Chỉ thay dòng khoảng chung đang lệch số riêng; không đổi trường bảo hành. before là văn bản đã lọc: chỉ sửa đúng dòng đó. Chủ xác nhận thời hạn theo phiếu hãng."
+    },
+    {
+      "id": "WARRANTY-QUẠT-ĐỨNG-BLUE-CARBON",
+      "record": {
+        "type": "product",
+        "id": 536,
+        "code": "QUẠT-ĐỨNG-BLUE-CARBON",
+        "slug": "quat-dung-blue-carbon-20w"
+      },
+      "field": "purchase_policy",
+      "before": "– Cam kết sản phẩm chính hãng, Nhập khẩu trực tiếp đầy đủ chứng từ CO/CQ/VAT – Giao hàng nhanh chóng – Ship COD toàn quốc. – Hỗ trợ tư vấn lắp đặt, kỹ thuật. – Bảo hành chính hãng 2 năm đến 5 năm (tùy sản phẩm)",
+      "after": "– Cam kết sản phẩm chính hãng, Nhập khẩu trực tiếp đầy đủ chứng từ CO/CQ/VAT – Giao hàng nhanh chóng – Ship COD toàn quốc. – Hỗ trợ tư vấn lắp đặt, kỹ thuật. – Thời hạn bảo hành theo thông tin của sản phẩm và chính sách bảo hành",
+      "status": "needs_owner_approval",
+      "evidence": "Thông số riêng trên cùng trang: 1 năm",
+      "note": "Chỉ thay dòng khoảng chung đang lệch số riêng; không đổi trường bảo hành. before là văn bản đã lọc: chỉ sửa đúng dòng đó. Chủ xác nhận thời hạn theo phiếu hãng."
+    },
+    {
+      "id": "WARRANTY-PTS-000381",
+      "record": {
+        "type": "product",
+        "id": 381,
+        "code": "PTS-000381",
+        "slug": "quat-nang-luong-mat-troi-blue-fan-20w"
+      },
+      "field": "purchase_policy",
+      "before": "– Cam kết sản phẩm chính hãng, Nhập khẩu trực tiếp đầy đủ chứng từ CO/CQ/VAT – Giao hàng nhanh chóng – Ship COD toàn quốc. – Hỗ trợ tư vấn lắp đặt, kỹ thuật. – Bảo hành chính hãng 2 năm đến 5 năm (tùy sản phẩm)",
+      "after": "– Cam kết sản phẩm chính hãng, Nhập khẩu trực tiếp đầy đủ chứng từ CO/CQ/VAT – Giao hàng nhanh chóng – Ship COD toàn quốc. – Hỗ trợ tư vấn lắp đặt, kỹ thuật. – Thời hạn bảo hành theo thông tin của sản phẩm và chính sách bảo hành",
+      "status": "needs_owner_approval",
+      "evidence": "Thông số riêng trên cùng trang: Động cơ + tấm pin: 2 năm | Các chi tiết còn lại bảo hành: 1 năm",
+      "note": "Chỉ thay dòng khoảng chung đang lệch số riêng; không đổi trường bảo hành. before là văn bản đã lọc: chỉ sửa đúng dòng đó. Chủ xác nhận thời hạn theo phiếu hãng."
+    },
+    {
+      "id": "RETURN-COMMITMENT",
+      "record": {
+        "type": "page_item",
+        "section": "product.commitments",
+        "match_title": "Đổi Trả 7 Ngày Lỗi Sản Xuất",
+        "admin": "Admin → Nội dung các trang → Sản phẩm → Cam kết"
+      },
+      "field": "title",
+      "before": "Đổi Trả 7 Ngày Lỗi Sản Xuất",
+      "after": "Đổi trả theo chính sách đổi trả hiện hành",
+      "status": "needs_owner_approval",
+      "evidence": "https://phucthinhsolar.com/ho-tro/chinh-sach-doi-tra-va-hoan-tien/ ghi 01 tháng cho lỗi nhà sản xuất/công ty",
+      "note": "Không quyết thời hạn. Quyền đã cam kết với đơn hàng đã bán (kể cả mốc 7 ngày) vẫn phải thực hiện."
+    }
+  ]
+}
