@@ -13,7 +13,7 @@
 | SEO/media | seo_metas, redirects, media_files, page_views |
 | Vận hành | users, sessions, cache, jobs, failed_jobs, admin_audit_events, notifications, data_quality_daily, editorial_plan_items, settings, password_reset_tokens, cache_locks, job_batches |
 
-Danh sách phân nhóm dựa trên Schema::create và tên migration, không phải live SHOW TABLES. Migration gần nhất trong source: `2026_11_30_000100_redirect_old_paths_reported_by_search_console` (chỉ thêm dữ liệu redirect). `migrate:status` trên production ngày 30/11 cho thấy migration này đã Ran. `df4b2af9` không thêm migration so với `6aef8b81`. Không suy luận kiểu cột/constraint/engine thật khi chưa đọc migration và DB target.
+Danh sách phân nhóm dựa trên Schema::create và tên migration, không phải live SHOW TABLES. Migration gần nhất trong source: `2026_11_30_000100_redirect_old_paths_reported_by_search_console` (chỉ thêm dữ liệu redirect). `migrate:status` trên production sau phát hành `6710b7cc` ngày 30/11: không còn migration pending. Không suy luận kiểu cột/constraint/engine thật khi chưa đọc migration và DB target.
 
 Thay đổi schema: đọc migration liên quan, model và Domain consumer; tạo migration mới, không sửa migration đã chạy; test dữ liệu cũ, null/default, index, transaction, rollback. Backup trước khi migration. Không chạy migrate:fresh/refresh/legacy import trên dữ liệu cần giữ. [Checkout write path](checkout-write-path.md), [backup scripts](../../deploy/laravel13/scripts).
 

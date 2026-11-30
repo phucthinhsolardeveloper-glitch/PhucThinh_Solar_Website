@@ -10,4 +10,4 @@ Nguồn: [backup.sh](../../deploy/laravel13/scripts/backup.sh), [backup-retentio
 - **Chưa có bản sao ngoài VPS. Chưa ghi nhận diễn tập restore đầy đủ.**
 - Restore rehearsal: stack/DB/volume cô lập, đúng image/schema, kiểm checksum trước khi giải nén, kiểm migration, health, sản phẩm, media, đơn, quyền. Restore production cần quyết định và kế hoạch riêng; sẽ mất ghi phát sinh sau snapshot.
 
-Backup gần nhất thấy ngày 30/11 (chỉ liệt kê, không kiểm checksum): `20261129T194000Z-full`, `20261130T070502Z-full`, các bản DB cùng ngày. Lịch sử: `git show 5c35860f:docs/06-operations/backup-restore.md`.
+Bản full giữ trên VPS sau phát hành 30/11 17:04: `20261130T070502Z-full` và `20261130T095957Z-full` (bản sau đã kiểm checksum). Lịch sử: `git show 5c35860f:docs/06-operations/backup-restore.md`.

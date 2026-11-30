@@ -44,7 +44,7 @@ tiến trình `.output/server/index.mjs` trước khi đo.
 | Kiểm tra | Lệnh |
 |---|---|
 | Kiểu dữ liệu | `cd frontend && npm run typecheck` |
-| Test hợp đồng giao diện | `cd frontend && npm test` (591 đạt ngày 30/11 trên `df4b2af9`) |
+| Test hợp đồng giao diện | `cd frontend && npm test` (592 đạt ngày 30/11 trên `6710b7cc`) |
 | Smoke trình duyệt trên Nuxt local | `cd tools/visual-tests && PTS_NUXT_BASE_URL=http://127.0.0.1:3110 npm test` |
 | Quét cả site | `cd tools/visual-tests && AUDIT_BASE=http://127.0.0.1:3110 node audit/site-audit.cjs` |
 | Script đo theo vấn đề | [audit/README.md](../../tools/visual-tests/audit/README.md) |

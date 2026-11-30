@@ -1,6 +1,6 @@
 # Mô hình bảo mật — Laravel/Nuxt hiện hành
 
-Đối chiếu source `df4b2af9`. Đây là mô tả cơ chế có trong code, **không phải** kết quả pentest.
+Đối chiếu source `df4b2af9`, cập nhật tra cứu đơn theo `6710b7cc`. Đây là mô tả cơ chế có trong code, **không phải** kết quả pentest.
 
 | Bề mặt | Cơ chế | Source |
 |---|---|---|

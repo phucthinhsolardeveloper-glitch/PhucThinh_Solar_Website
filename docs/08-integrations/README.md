@@ -1,6 +1,6 @@
 # Tích hợp ngoài — trạng thái
 
-Source `df4b2af9`; cấu hình production đọc chỉ đọc ngày 30/11/2026 (chỉ đọc tên chế độ/cờ bật, không đọc khóa).
+Source `6710b7cc`; cấu hình production đọc chỉ đọc ngày 30/11/2026 (chỉ đọc tên chế độ/cờ bật, không đọc khóa).
 **Có code ≠ đã bật ≠ đã nghiệm thu.** Admin → Tích hợp (`/admin/tich-hop`) cho biết trạng thái trên server đang xem.
 
 | Tích hợp | Code | Production 30/11 | Nghiệm thu / còn thiếu |

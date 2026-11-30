@@ -22,7 +22,7 @@ CMS hiện có đường dẫn từ Bố cục trang / Nội dung các trang đ�
 | Bài viết, giải pháp, dự án | [pages/tin-tuc](../frontend/app/pages/tin-tuc), [solution-detail](../frontend/app/components/solution-detail), [project-detail](../frontend/app/components/project-detail) | [News](../backend/app/Domain/News), [Solutions](../backend/app/Domain/Solutions), [Projects](../backend/app/Domain/Projects), [Articles](../backend/app/Filament/Resources/Articles) |
 | Giỏ hàng, checkout, thanh toán | [gio-hang](../frontend/app/pages/gio-hang), [thanh-toan.vue](../frontend/app/pages/thanh-toan.vue), [useShopCart](../frontend/app/composables/useShopCart.ts) | [Commerce](../backend/app/Domain/Commerce), [BankTransfer](../backend/app/Domain/Commerce/BankTransfer.php), [ManualPayment](../backend/app/Domain/Commerce/ManualPayment.php), [OrderLifecycle](../backend/app/Domain/Commerce/OrderLifecycle.php), [BankTransferTest](../backend/tests/Feature/BankTransferTest.php) |
 | Vận chuyển Nhất Tín | [commerce](../frontend/app/components/commerce) | [Shipping](../backend/app/Domain/Shipping), [config/shipping.php](../backend/config/shipping.php), [NtlWebhookController](../backend/app/Http/Controllers/NtlWebhookController.php) |
-| Tra cứu đơn hàng | [tra-cuu-don-hang.vue](../frontend/app/pages/tra-cuu-don-hang.vue) | [OrderLookupTest](../backend/tests/Feature/OrderLookupTest.php), [Commerce](../backend/app/Domain/Commerce) |
+| Tra cứu đơn hàng (đang ẩn, công tắc ở Admin) | [tra-cuu-don-hang.vue](../frontend/app/pages/tra-cuu-don-hang.vue) | [OrderLookupTest](../backend/tests/Feature/OrderLookupTest.php), [Commerce](../backend/app/Domain/Commerce) |
 | CMS/Admin | [Filament Pages](../backend/app/Filament/Pages), [Resources](../backend/app/Filament/Resources) | [Admin](../backend/app/Domain/Admin), [AdminScreensTest](../backend/tests/Feature/AdminScreensTest.php), [AdminQuickHandlingTest](../backend/tests/Feature/AdminQuickHandlingTest.php) |
 | SEO, Merchant, sitemap, analytics | [useDataLayer](../frontend/app/composables/useDataLayer.ts), [server routes](../frontend/server/routes) | [MerchantFeed](../backend/app/Domain/Catalog/MerchantFeed.php), [Seo](../backend/app/Domain/Seo), [Analytics](../backend/app/Domain/Analytics) |
 | Form tư vấn, UTM, lead | [useLeadForm](../frontend/app/composables/useLeadForm.ts) | [Leads](../backend/app/Domain/Leads), [LeadSubmissionTest](../backend/tests/Feature/LeadSubmissionTest.php), [CrmLeadForwardingTest](../backend/tests/Feature/CrmLeadForwardingTest.php) |
@@ -60,7 +60,7 @@ Deploy Laravel: [deploy/laravel13/README.md](../deploy/laravel13/README.md), [bu
 
 | Ưu tiên | Việc | Tiêu chí xong |
 |---|---|---|
-| P0 | Phát hành sửa scheduler và HEAD redirect (chờ phép) | Theo bước trong deployment log 30/11 chiều |
+| P0 | Sửa 8 tham chiếu ảnh hỏng | Admin → Tệp media; quét lại ra 0 |
 | P0 | CMS workflow | Nghiệm thu từng thao tác Admin với người sử dụng; kiểm tra quyền và dữ liệu |
 | P0 | Thanh toán/chuyển khoản/vận chuyển | Kế toán đối soát, audit, trạng thái đơn và xuất dữ liệu; test provider sandbox khi có |
 | P1 | Ước tính điện và 3D | Công thức đúng, giao diện dễ dùng, tải nhanh, kiểm thử mobile |

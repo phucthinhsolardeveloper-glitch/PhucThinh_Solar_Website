@@ -1,6 +1,6 @@
 # Chức năng hiện hành
 
-Source `df4b2af9`. **Có code** nghĩa là tìm thấy implementation và test trong source, không phải đã nghiệm thu trên production. Trạng thái bật: [CURRENT](../CURRENT.md), [tích hợp](../08-integrations/README.md).
+Source `6710b7cc`. **Có code** nghĩa là tìm thấy implementation và test trong source, không phải đã nghiệm thu trên production. Trạng thái bật: [CURRENT](../CURRENT.md), [tích hợp](../08-integrations/README.md).
 
 | Nhóm | Public (Nuxt) | Backend | Ghi chú trạng thái |
 |---|---|---|---|
@@ -15,7 +15,7 @@ Source `df4b2af9`. **Có code** nghĩa là tìm thấy implementation và test t
 | Công cụ ước tính | `/uoc-tinh-dien-mat-troi/` | `Domain/Solar` | mặc định tắt trong code; **đang bật trên production, chủ website xác nhận cho bật ngày 30/11** |
 | SEO, sitemap, feed, redirect | server routes | `Domain/Seo`, `MerchantFeed` | đang chạy; chỉ số Google cần dữ liệu tài khoản |
 | Thống kê lượt xem, GTM | plugins | `Domain/Analytics` | đang chạy |
-| Admin, chất lượng dữ liệu, media, audit | `/admin` | `Filament`, `Domain/Admin`, `Media`, `Audit` | [hướng dẫn Admin](admin-guide.md); số liệu ảnh từ scheduler đang sai trên production |
+| Admin, chất lượng dữ liệu, media, audit | `/admin` | `Filament`, `Domain/Admin`, `Media`, `Audit` | [hướng dẫn Admin](admin-guide.md); scheduler đã sửa ngày 30/11 |
 | Solar Roof 3D / Visual Calculator | — | — | **đóng băng**, không có trên `master` |
 
 Trang `/experience-design-system`, `/experience-energy-v3`, `/xem-truoc/*` là trang thử hoặc preview, không phải nội dung công khai chính thức.

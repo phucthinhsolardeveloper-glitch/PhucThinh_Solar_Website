@@ -1,6 +1,6 @@
 # API inventory hiện hành
 
-Đối chiếu khai báo route ở `df4b2af9`. Base Laravel /api/v1; cầu Nuxt /_api. Source [api.php](../../backend/routes/api.php), [web.php](../../backend/routes/web.php), [stateless.php](../../backend/routes/stateless.php), [Nitro routes](../../frontend/server/routes), [contracts](../../frontend/shared/contracts).
+Đối chiếu khai báo route ở `6710b7cc`. Base Laravel /api/v1; cầu Nuxt /_api. Source [api.php](../../backend/routes/api.php), [web.php](../../backend/routes/web.php), [stateless.php](../../backend/routes/stateless.php), [Nitro routes](../../frontend/server/routes), [contracts](../../frontend/shared/contracts).
 
 | Method | /api/v1/... | Owner controller |
 |---|---|---|

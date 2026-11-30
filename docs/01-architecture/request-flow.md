@@ -19,7 +19,7 @@ routes/stateless.php → HealthController, MediaController, SitemapController, M
 Nguồn: [API](../../backend/routes/api.php), [web](../../backend/routes/web.php), [stateless](../../backend/routes/stateless.php), [bootstrap](../../backend/bootstrap/app.php), [Nitro routes](../../frontend/server/routes), [contracts](../../frontend/shared/contracts).
 
 ## Địa chỉ đã đổi
-Trang trả 404 được [moved-pages.ts](../../frontend/server/plugins/moved-pages.ts) hỏi GET /api/v1/redirect; có đích thì trả 301. Source `df4b2af9` áp dụng cho cả GET và HEAD; production `6aef8b81` mới áp dụng cho GET ([CURRENT](../CURRENT.md)).
+Trang trả 404 được [moved-pages.ts](../../frontend/server/plugins/moved-pages.ts) hỏi GET /api/v1/redirect; có đích thì trả 301. Áp dụng cho cả GET và HEAD (đã phát hành ở `6710b7cc`, [CURRENT](../CURRENT.md)).
 
 ## Lịch chạy
 [routes/console.php](../../backend/routes/console.php): quét outbox 5 phút; dọn upload tạm hằng giờ; quét media 03:30; dọn lượt xem 03:50; ghi chất lượng dữ liệu 04:10; theo dõi vận đơn 30 phút; báo cáo tuần thứ Hai 08:00 (theo timezone ứng dụng).

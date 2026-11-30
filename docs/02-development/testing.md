@@ -1,6 +1,6 @@
 # Kiểm thử hiện hành
 
-Đối chiếu source `df4b2af9`. Không còn PHP 8.1 hay `predeploy-local.sh`.
+Đối chiếu source `6710b7cc`. Không còn PHP 8.1 hay `predeploy-local.sh`.
 
 | Phạm vi | Lệnh/điểm vào |
 |---|---|
@@ -25,9 +25,10 @@ Chạy cô lập: mạng Docker `--internal` (không gọi được provider hay
 
 | Gate | Kết quả | Mốc |
 |---|---|---|
-| Frontend `npm test` | 591 pass / 0 fail | chạy 30/11 trên `df4b2af9` (đợt rà tài liệu) |
-| Backend `php artisan test`, Pint, PHPStan | 608 pass / 0 fail / 2 skip; Pint đạt; PHPStan 0 (có [baseline](../../backend/phpstan-baseline.neon) 6 mục, thêm ở `d2b10af9`) | ghi trong [deployment log](../06-operations/deployment-log.md) 30/11 chiều, DB cô lập; đợt rà tài liệu không chạy lại |
-| Typecheck, build, `redirect-ssr.mjs`, `shop-flow.cjs` | đạt | cùng mục log 30/11 chiều; không chạy lại |
+| Frontend `npm test`, typecheck, build, `redirect-ssr.mjs`, `shop-flow.cjs` | 592/592; đạt; đạt; 26 PASS; đạt | 30/11 trên `6710b7cc` |
+| Backend `php artisan test`, Pint, PHPStan | 609 pass / 0 fail / 2 skip; Pint đạt; PHPStan 0 (có [baseline](../../backend/phpstan-baseline.neon) 6 mục) | 30/11 trên `6710b7cc`, bản chép DB dev trong mạng nội bộ |
+
+Máy ít RAM: PHPStan chạy một tiến trình (`parallel.maximumNumberOfProcesses: 1` trong file cấu hình tạm).
 
 ## Khoảng trống đã biết
 

@@ -1,6 +1,6 @@
 # Admin — hướng dẫn hiện hành (Filament)
 
-Đối chiếu source `df4b2af9`. Admin ở `/admin` (Filament 5). Quyền: [auth-rbac](../05-security/auth-rbac.md). Ctrl/Cmd+K tìm đơn, khách, sản phẩm, bài viết; chuông ở đầu trang báo đơn, báo chuyển khoản, yêu cầu và đánh giá mới.
+Đối chiếu source `df4b2af9`, cập nhật công tắc theo `6710b7cc`. Admin ở `/admin` (Filament 5). Quyền: [auth-rbac](../05-security/auth-rbac.md). Ctrl/Cmd+K tìm đơn, khách, sản phẩm, bài viết; chuông ở đầu trang báo đơn, báo chuyển khoản, yêu cầu và đánh giá mới.
 
 ## Việc gì ở đâu
 

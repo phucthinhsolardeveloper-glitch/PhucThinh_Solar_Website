@@ -974,3 +974,14 @@ Production vẫn chạy `6aef8b81-candidate` cả bốn service. Không ghi DB/C
 `verify-candidate.sh` chưa được chạy trọn trên candidate stack trong lượt này; chỉ kiểm cú pháp và cấu hình Compose.
 
 **Đính chính (rà tài liệu 30/11, theo audit Codex):** câu “không thêm baseline” ở mục trên chỉ đúng cho lượt sửa test. Trong khoảng `6aef8b81..df4b2af9`, commit `d2b10af9` đã thêm `backend/phpstan-baseline.neon` (6 mục đã biết) và nạp nó trong `phpstan.neon`; “PHPStan 0 lỗi” là sau khi áp baseline này.
+
+## 2026-11-30 17:04 — ẩn tra cứu đơn hàng, sửa scheduler và HEAD redirect (6710b7cc)
+
+- Source `6710b7cc7f71a79f3b21e8fe2e7f572933821484` (origin/master), chủ website cho phép. Gồm toàn bộ mục “30/11 (chiều)” chưa phát hành, thêm công tắc `order_lookup_public` (mặc định tắt) và dọn CI/script cũ. Backend và Nuxt; không migration, không đổi Blade, assets hay lockfile. Không ghi CMS.
+- Kiểm trước phát hành: backend Pest 609 pass / 0 fail / 2 skip trên bản chép DB dev trong mạng Docker nội bộ (`--internal`); Pint 515 file đạt (sau khi sửa một dòng trống cuối file test); PHPStan 0 lỗi với một tiến trình (lượt chạy song song đầu quá thời gian), có baseline. Frontend `npm test` 592/592, typecheck, build, `redirect-ssr.mjs` 26 PASS, `shop-flow.cjs` đạt trên bản local. Database tạm đã xóa. `verify-candidate.sh` không chạy.
+- Build: lần đầu Docker Desktop máy dev sập khi build Nuxt; bật lại và build lại, nhãn revision đúng. Image trên VPS khớp ID, revision và layer.
+- VPS `releases/6710b7cc/`: `prep.sh`, `deploy.sh`, log. Backup full `backups/20261130T095957Z-full` (checksum đạt hai lần); retention giữ 2 bản full nên đã xóa `20261129T194000Z-full`. Điểm lùi `stack.env.before`, `docker-compose.yml.before`, `container-images-before.txt`.
+- `docker-compose.yml` trên VPS: chỉ thêm anchor volume ở `worker` và cho `scheduler` dùng chung; các dòng riêng của VPS giữ nguyên.
+- Sau cutover: bốn service image `6710b7cc-candidate`, backend/Nuxt healthy, 0 migration pending, `view:clear`, `cache:clear`, restart worker; smoke 17 URL 200; trang tra cứu 404, API `enabled:false`; `HEAD` địa chỉ cũ 301; `site-audit` 0 lỗi; feed 274 item.
+- Chạy một lần bằng `www-data`: `pts:media --prune-staging` (0 lô), `pts:media --scan` (ghi 4.111 tệp vào kho media; 8 tham chiếu hỏng), `pts:data-quality --record`. Hai dòng số sai cùng ngày không bị đè vì lệnh không ghi kiểm tra có số 0.
+- Rollback: chép `releases/6710b7cc/stack.env.before` về `runtime/stack.env`, ghi đè `docker-compose.yml` bằng `docker-compose.yml.before`, `up -d --no-deps --no-build --force-recreate backend worker scheduler nuxt` (`-p pts-laravel13`), `view:clear`, `cache:clear`, restart worker. Rollback sẽ hiện lại tra cứu đơn.

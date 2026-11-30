@@ -49,7 +49,8 @@ và liên kết về runbook đang có hiệu lực.
 - Đối chiếu audit Codex `/tmp/pts-docs-review-20261130.md` (13 điểm): đã sửa các điểm có bằng chứng; điểm
   baseline PHPStan được xác nhận đúng và đính chính trong deployment log.
 - Không đổi code, database, production; không build/deploy. Chạy `npm test` frontend 591/591; không chạy backend test.
-- Việc rà kế tiếp: sau phát hành `df4b2af9` cập nhật CURRENT, tích hợp, testing.
+- Cùng ngày 17:04 phát hành `6710b7cc` (ẩn tra cứu đơn, sửa scheduler/HEAD/CI): đã cập nhật CURRENT, log phát hành,
+  testing, chức năng, kiến trúc và sổ tay theo trạng thái mới.
 
 ### 2026-11-08 — tiếp quản Laravel 13 và rehearsal triển khai riêng
 
