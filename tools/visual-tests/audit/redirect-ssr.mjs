@@ -20,6 +20,7 @@ const MOVES = {
   '/unsafe-target': 'https://evil.example/',
 }
 
+let lookupEnabled = true
 const api = createServer(async (request, response) => {
   const url = new URL(request.url, 'http://stand-in')
   const send = (status, body) => { response.writeHead(status, { 'content-type': 'application/json' }); response.end(body) }
@@ -28,6 +29,7 @@ const api = createServer(async (request, response) => {
     const location = MOVES[(url.searchParams.get('path') || '').replace(/\/$/, '')]
     return location ? send(200, JSON.stringify({ location })) : send(404, '{}')
   }
+  if (url.pathname === '/api/v1/order-lookup') return send(200, JSON.stringify({ schemaVersion: 1, enabled: lookupEnabled }))
   if (!process.env.SITE_ORIGIN) return send(404, '{}')
   const upstream = await fetch(new URL(url.pathname.replace('/api/v1/', '/_api/') + url.search, process.env.SITE_ORIGIN))
   send(upstream.status, await upstream.text())
@@ -99,6 +101,9 @@ try {
   check('order lookup SSR robots', /<meta name="robots" content="index, follow"/.test(html), '')
   const spoofed = await (await fetch(`http://127.0.0.1:${APP_PORT}/tra-cuu-don-hang/?code=SECRET`, { headers: { 'x-forwarded-host': 'evil.example' } })).text()
   check('order lookup canonical ignores query and forwarded host', spoofed.includes(`rel="canonical" href="${expected}"`), '')
+  lookupEnabled = false
+  const hidden = await get('/tra-cuu-don-hang/')
+  check('order lookup switched off answers 404', hidden.status === 404, `-> ${hidden.status}`)
 } finally {
   app.kill()
   api.close()

@@ -43,4 +43,10 @@ class SiteSettings
     {
         return (string) $this->get('public_product_prices', '') === '1';
     }
+
+    /** Buyers' order lookup is offered only when the "order_lookup_public" switch is exactly "1". */
+    public function orderLookupPublic(): bool
+    {
+        return (string) $this->get('order_lookup_public', '') === '1';
+    }
 }

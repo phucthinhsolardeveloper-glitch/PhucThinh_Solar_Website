@@ -13,7 +13,7 @@
 | Nội dung | Bài viết, Giải pháp, Dự án, Trang hỗ trợ, Nhóm bài, Bản nháp `/admin/ban-nhap`, Mục nội dung, Bố cục trang `/admin/bo-cuc-trang`, Kế hoạch bài đăng, Lịch biên tập `/admin/lich-bien-tap` | `content` (+ `content_publish`) |
 | Hình ảnh & video | Ảnh vị trí, Album, Video, Tệp media | `media` |
 | Cài đặt bán hàng | Hình thức thanh toán, Tỉnh/thành, Phí giao hàng, Công cụ ước tính `/admin/cong-cu-uoc-tinh` | `orders`; công cụ ước tính `settings` |
-| Hệ thống | Thông tin website, SEO trang, Chuyển hướng, Chi nhánh, Mẫu email, Tích hợp `/admin/tich-hop` | `settings` |
+| Hệ thống | Thông tin website (gồm công tắc giá công khai, **tra cứu đơn hàng**), SEO trang, Chuyển hướng, Chi nhánh, Mẫu email, Tích hợp `/admin/tich-hop` | `settings` |
 | Hệ thống | Chất lượng dữ liệu | `catalog` hoặc `content` |
 | Hệ thống | Tài khoản quản trị, Nhật ký thay đổi | chỉ owner |
 

@@ -30,3 +30,11 @@ test('order lookup uses the trusted absolute canonical without order code or pho
   assert.equal(canonicalPublicUrl('https://phucthinhsolar.com', '/tra-cuu-don-hang/'), 'https://phucthinhsolar.com/tra-cuu-don-hang/')
   assert.equal(canonicalPublicUrl('https://evil.example', '/tra-cuu-don-hang/'), null)
 })
+
+test('the lookup page answers 404 unless the Admin switch is on', () => {
+  const page = read('app/components/order/OrderLookupPage.vue')
+  assert.match(page, /useFetch<unknown>\('\/_api\/order-lookup'\)/)
+  assert.match(page, /!status\.value\.enabled\) throw createError\(\{ statusCode: 404/)
+  assert.match(page, /isPublicOrderLookupStatus\(status\.value\)\) throw createError\(\{ statusCode: 502/)
+  assert.match(read('server/routes/_api/order-lookup.get.ts'), /endpoint: '\/api\/v1\/order-lookup'/)
+})

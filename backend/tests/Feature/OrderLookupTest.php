@@ -2,6 +2,7 @@
 
 use App\Domain\Commerce\BankTransfer;
 use App\Domain\Seo\Sitemap;
+use App\Mail\MailActions;
 use App\Support\FormToken;
 use App\Support\SiteSettings;
 use Illuminate\Support\Facades\DB;
@@ -9,7 +10,16 @@ use Illuminate\Support\Facades\RateLimiter;
 
 // A buyer finds an order by code and the phone it was placed with; nothing else about the buyer comes back.
 
-beforeEach(fn () => RateLimiter::clear('order-lookup|127.0.0.1'));
+beforeEach(function () {
+    RateLimiter::clear('order-lookup|127.0.0.1');
+    lookupSwitch(true);
+});
+
+function lookupSwitch(bool $on): void
+{
+    DB::table('settings')->updateOrInsert(['key' => 'order_lookup_public'], ['value' => json_encode($on ? '1' : '0')]);
+    app(SiteSettings::class)->clear();
+}
 
 function lookupOrder(): object
 {
@@ -78,4 +88,21 @@ it('shows the transfer QR again while a bank-transfer order is unpaid', function
 
 it('lists the lookup page in the sitemap', function () {
     expect(array_column(app(Sitemap::class)->entries(), 'path'))->toContain('/tra-cuu-don-hang/');
+});
+
+it('stays hidden until the owner switches it on: no page, no answer, no link', function () {
+    lookupOrder();
+    DB::table('settings')->where('key', 'order_lookup_public')->delete();
+    app(SiteSettings::class)->clear();
+
+    test()->getJson('/api/v1/order-lookup')->assertOk()->assertJsonPath('enabled', false);
+    lookup(['code' => 'TRACUU', 'phone' => '0912345678'])->assertNotFound()->assertJsonPath('error.code', 'LOOKUP_DISABLED');
+    expect(array_column(app(Sitemap::class)->entries(), 'path'))->not->toContain('/tra-cuu-don-hang/')
+        ->and((string) test()->getJson('/api/v1/site')->assertOk()->getContent())->not->toContain('tra-cuu-don-hang')
+        ->and(array_column(app(MailActions::class)->customer('TRACUU'), 'label'))->not->toContain('Tra cứu đơn hàng');
+
+    lookupSwitch(true);
+    test()->getJson('/api/v1/order-lookup')->assertJsonPath('enabled', true);
+    expect((string) test()->getJson('/api/v1/site')->getContent())->toContain('tra-cuu-don-hang')
+        ->and(array_column(app(MailActions::class)->customer('TRACUU'), 'label'))->toContain('Tra cứu đơn hàng');
 });

@@ -10,7 +10,7 @@ final class MailActions
     public function __construct(private readonly MailBrand $brand, private readonly SiteSettings $settings) {}
 
     /**
-     * What a customer can do next: follow the order (when there is one), call, or message on Zalo.
+     * What a customer can do next: follow the order (when there is one and lookup is public), call, or message on Zalo.
      *
      * @return list<array{label: string, href: string}>
      */
@@ -18,7 +18,7 @@ final class MailActions
     {
         $brand = $this->brand->data();
         $actions = [];
-        if (preg_match('/^[A-Z0-9]{4,20}$/', $orderCode)) {
+        if ($this->settings->orderLookupPublic() && preg_match('/^[A-Z0-9]{4,20}$/', $orderCode)) {
             $actions[] = ['label' => 'Tra cứu đơn hàng', 'href' => $this->absolute('tra-cuu-don-hang/?ma='.$orderCode)];
         }
         $hotline = preg_replace('/[^+\d]/', '', $brand['hotline']) ?? '';

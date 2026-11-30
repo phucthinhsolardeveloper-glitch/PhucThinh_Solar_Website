@@ -6,6 +6,7 @@ use App\Domain\Catalog\CategoryTree;
 use App\Domain\Content\PostVisibility;
 use App\Domain\Media\MediaLibrary;
 use App\Domain\Solar\SolarEstimator;
+use App\Support\SiteSettings;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 class Sitemap
 {
     /** Fixed pages, in menu order. */
-    private const PAGES = ['/gioi-thieu/', '/san-pham/', '/giai-phap/', '/du-an-da-thuc-hien/', '/tin-tuc/', '/thu-vien-anh/', '/video/', '/dai-ly/', '/lien-he/', '/tra-cuu-don-hang/'];
+    private const PAGES = ['/gioi-thieu/', '/san-pham/', '/giai-phap/', '/du-an-da-thuc-hien/', '/tin-tuc/', '/thu-vien-anh/', '/video/', '/dai-ly/', '/lien-he/'];
 
     private const SLUG = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
 
@@ -49,6 +50,9 @@ class Sitemap
         }
         if (app(SolarEstimator::class)->enabled()) {
             $entries[] = ['path' => '/uoc-tinh-dien-mat-troi/'];
+        }
+        if (app(SiteSettings::class)->orderLookupPublic()) {
+            $entries[] = ['path' => '/tra-cuu-don-hang/'];
         }
 
         foreach (DB::table('categories')->where('is_visible', true)->orderBy('depth')->orderBy('sort_order')->orderBy('id')->get(['id', 'updated_at']) as $row) {

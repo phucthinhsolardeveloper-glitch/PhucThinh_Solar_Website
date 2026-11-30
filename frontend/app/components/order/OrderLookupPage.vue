@@ -2,13 +2,18 @@
 // "Tra cứu đơn hàng": order code + the phone it was placed with. The request goes straight from the browser to the API
 // so its rate limit counts per visitor. Nothing typed here is kept or sent to analytics.
 import { isPublicLeadFormSecurity } from '#shared/contracts/public-lead-form'
-import { isPublicOrderLookupPayload, type PublicOrderLookup } from '#shared/contracts/public-order-lookup'
+import { isPublicOrderLookupPayload, isPublicOrderLookupStatus, type PublicOrderLookup } from '#shared/contracts/public-order-lookup'
 import OrderTransferCard from '~/components/order/OrderTransferCard.vue'
 
 const route = useRoute()
 const links = usePublicLinks()
 const { openConsultation } = useStorefrontModal()
 const PATH = '/tra-cuu-don-hang/'
+
+// Hidden unless the owner switched it on in Admin. An unreadable answer keeps the form closed as a server error.
+const { data: status } = await useFetch<unknown>('/_api/order-lookup')
+if (!isPublicOrderLookupStatus(status.value)) throw createError({ statusCode: 502, statusMessage: 'Bad Gateway', fatal: true })
+if (!status.value.enabled) throw createError({ statusCode: 404, statusMessage: 'Not Found', fatal: true })
 
 if (route.path !== PATH) await navigateTo(PATH, { redirectCode: 301 })
 const title = 'Tra cứu đơn hàng | Phúc Thịnh Solar'

@@ -7,7 +7,7 @@
 | Admin | session, chống CSRF, quyền theo khu vực/thao tác | [auth-rbac](auth-rbac.md) |
 | Giỏ hàng, đặt hàng | cookie session + token form; giới hạn tần suất đặt đơn | [Shop](../../backend/app/Domain/Commerce/Shop.php) |
 | Form lead, đánh giá | token HMAC không trạng thái (2 giờ), giới hạn theo IP; lead có reCAPTCHA v3 khi bật | [FormToken](../../backend/app/Support/FormToken.php), [LeadSubmission](../../backend/app/Domain/Leads/LeadSubmission.php) |
-| Tra cứu đơn | throttle route và giới hạn lần tra sai | [OrderLookup](../../backend/app/Domain/Commerce/OrderLookup.php) |
+| Tra cứu đơn | tắt mặc định (công tắc Admin); khi bật: throttle route và giới hạn lần tra sai | [OrderLookup](../../backend/app/Domain/Commerce/OrderLookup.php) |
 | Preview | URL ký, throttle | [api.php](../../backend/routes/api.php) |
 | Webhook Nhất Tín | 503 khi chưa đặt token; so token bằng `hash_equals`; giới hạn kích thước | [NtlWebhookController](../../backend/app/Http/Controllers/NtlWebhookController.php) |
 | VNPay callback | kiểm chữ ký | [Payments](../../backend/app/Domain/Commerce/Payments.php) |

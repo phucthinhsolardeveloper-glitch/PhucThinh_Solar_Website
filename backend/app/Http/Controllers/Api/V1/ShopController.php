@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Commerce\OrderLookup;
 use App\Domain\Commerce\Shop;
 use App\Http\Controllers\Controller;
+use App\Support\SiteSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -74,6 +75,12 @@ class ShopController extends Controller
     }
 
     /** @param array{0: int, 1: array<string, mixed>} $result */
+    /** GET /order-lookup: whether the storefront offers the lookup page. */
+    public function lookupStatus(SiteSettings $settings): JsonResponse
+    {
+        return self::reply([200, ['schemaVersion' => 1, 'enabled' => $settings->orderLookupPublic()]]);
+    }
+
     /** POST /order-lookup: an order by its code and the phone it was placed with. */
     public function lookup(Request $request, OrderLookup $lookup): JsonResponse
     {

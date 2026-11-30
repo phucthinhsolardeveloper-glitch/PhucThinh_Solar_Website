@@ -11,7 +11,7 @@
 | POST | review, track | PagesController, PageViewController |
 | GET / POST | solar-estimator (GET), solar-estimate (POST) | SolarEstimatorController |
 | GET / POST | cart, checkout | ShopController |
-| POST | order-lookup (throttle 30/phút) | ShopController |
+| GET / POST | order-lookup: GET cho biết trang có bật; POST tra đơn (throttle 30/phút, 404 khi tắt) | ShopController |
 | POST | shipping-quote, order-thanks/transferred | ShopController |
 | GET | checkout-notice, order-thanks, payment/vnpay | ShopController |
 | GET | article-draft-preview/{revision}, article-preview/{post} (bản đã lưu), post-draft-preview/{revision}, page-layout-preview/{layout}, product-preview/{product} | Preview controllers; signed:relative, throttle |

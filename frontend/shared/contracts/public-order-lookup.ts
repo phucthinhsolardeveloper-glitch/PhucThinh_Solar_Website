@@ -25,3 +25,9 @@ export function isPublicOrderLookupPayload(value: unknown): value is { schemaVer
   return typeof order.code === 'string' && typeof order.statusLabel === 'string' && Array.isArray(order.items)
     && typeof order.total === 'number' && (order.shipment === null || record(order.shipment))
 }
+
+/** GET /api/v1/order-lookup: whether the lookup page is offered (Admin switch). */
+export function isPublicOrderLookupStatus(value: unknown): value is { schemaVersion: 1, enabled: boolean } {
+  const status = value as { schemaVersion?: unknown, enabled?: unknown } | null
+  return !!status && typeof status === 'object' && status.schemaVersion === 1 && typeof status.enabled === 'boolean'
+}

@@ -22,5 +22,3 @@ Chạy bản build và proxy `/api/v1/*` ở local: [local-setup](../docs/02-dev
 | `server/plugins/moved-pages.ts` | 301 cho địa chỉ đã đổi |
 | `shared/contracts` | Hợp đồng dữ liệu với backend |
 | `tests/` | Test hợp đồng (đọc source) |
-
-`scripts/smoke-preview.mjs` (`npm run smoke`) còn viết cho cầu PHP cũ; không dùng làm cổng kiểm tra hiện hành.

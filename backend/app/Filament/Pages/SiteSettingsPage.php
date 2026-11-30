@@ -63,7 +63,7 @@ class SiteSettingsPage extends Page
     /** Only the owner may change where customers send money. */
     public const OWNER_KEYS = ['bank_bin', 'bank_account_no', 'bank_account_name'];
 
-    public const SWITCH_KEYS = ['public_product_prices', 'review_require_order_code', LeadRouting::SETTING];
+    public const SWITCH_KEYS = ['public_product_prices', 'order_lookup_public', 'review_require_order_code', LeadRouting::SETTING];
 
     /** @var array<string, mixed> */
     public ?array $data = [];
@@ -159,6 +159,8 @@ class SiteSettingsPage extends Page
                 ]),
             Section::make('Bán hàng')->columns(2)->schema([
                 Toggle::make('public_product_prices')->label('Hiện giá sản phẩm trên website'),
+                Toggle::make('order_lookup_public')->label('Cho khách tra cứu đơn hàng trên website')
+                    ->helperText('Tắt thì trang tra cứu không mở được, link ở cuối trang và nút trong email đơn hàng cũng ẩn.'),
                 Toggle::make('review_require_order_code')->label('Đánh giá phải kèm mã đơn hàng'),
                 Toggle::make(LeadRouting::SETTING)->label('Tự chia liên hệ mới cho nhân viên')
                     ->helperText('Giao cho người có quyền Liên hệ đang ít việc nhất, hẹn gọi lại sau 2 giờ làm việc (tính trong giờ T2–T7 8:00–17:00; ví dụ gửi 16:30 thì hẹn 9:30 hôm sau). Tắt thì liên hệ mới để chưa phân công.'),

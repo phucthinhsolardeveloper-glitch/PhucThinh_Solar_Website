@@ -6,6 +6,7 @@ use App\Domain\Leads\LeadSubmission;
 use App\Domain\Shipping\NhatTin\NtlStatus;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Support\FormToken;
+use App\Support\SiteSettings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -19,9 +20,14 @@ final class OrderLookup
     /** Wrong pairs one visitor may try per hour before being asked to wait. */
     private const MISSES_PER_HOUR = 10;
 
+    public function __construct(private readonly SiteSettings $settings) {}
+
     /** @return array{0: int, 1: array<string, mixed>} */
     public function handle(mixed $body, string $ip): array
     {
+        if (! $this->settings->orderLookupPublic()) {
+            return [404, ['error' => ['code' => 'LOOKUP_DISABLED', 'message' => 'Chức năng tra cứu đơn hàng đang tạm ẩn. Vui lòng gọi hotline để được hỗ trợ.']]];
+        }
         if (! is_array($body) || ! FormToken::valid($body['csrfToken'] ?? null)) {
             return [419, ['error' => ['code' => 'INVALID_SESSION', 'message' => 'Phiên tra cứu đã hết hạn. Vui lòng tải lại trang.']]];
         }

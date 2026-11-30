@@ -31,7 +31,7 @@ Chạy cô lập: mạng Docker `--internal` (không gọi được provider hay
 
 ## Khoảng trống đã biết
 
-- [.github/workflows/nuxt-integration.yml](../../.github/workflows/nuxt-integration.yml) còn gọi `scripts/tests/nuxt-cutover.test.mjs`, `tools/visual-tests/tests/*` (không có trong source) và `npm run smoke` viết cho cầu PHP; push trigger trỏ nhánh cũ. Không coi workflow này là cổng release.
+- [CI frontend](../../.github/workflows/nuxt-integration.yml) chạy test, typecheck, build rồi `npm audit`. Bước audit đang báo lỗi từ advisory của phụ thuộc (chưa nâng cấp).
 - Không có gate CI cho backend.
 
 Lịch sử: git show 5c35860f:docs/02-development/testing.md.
