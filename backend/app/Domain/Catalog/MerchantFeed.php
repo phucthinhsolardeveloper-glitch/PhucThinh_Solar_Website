@@ -133,6 +133,10 @@ final class MerchantFeed
             $absent = (bool) ($product->merchant_identifiers_absent ?? false);
             $availability = trim((string) ($product->merchant_availability ?? ''));
             $needs = $blockers;
+            // Advisory only: Merchant Center flags an all-capitals title (title_all_caps) but still serves the item.
+            if (self::isAllCaps(self::plain((string) $product->name, 150))) {
+                $needs[] = 'title_all_caps';
+            }
             if ($brand === '') {
                 $needs[] = 'brand';
             }
@@ -309,6 +313,11 @@ final class MerchantFeed
         }
 
         return implode(',', array_unique($urls));
+    }
+
+    private static function isAllCaps(string $title): bool
+    {
+        return preg_match('/\p{Lu}/u', $title) === 1 && preg_match('/\p{Ll}/u', $title) !== 1;
     }
 
     private static function plain(string $text, int $limit = 0): string

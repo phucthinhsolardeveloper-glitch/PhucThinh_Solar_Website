@@ -22,6 +22,7 @@ final class MerchantReadinessReport
         'image_too_small' => 'Ảnh nhỏ hơn 500 px (ảnh Shopping được ưu tiên)',
         'price_missing' => 'Nhập giá bán',
         'sale_not_below_price' => 'Giá khuyến mãi phải thấp hơn giá bán',
+        'title_all_caps' => 'Tên viết hoa toàn bộ (cảnh báo Merchant, không chặn feed): viết hoa kiểu câu, giữ tên hãng và mã model',
         'brand' => 'Gán thương hiệu theo nhãn/tài liệu hãng',
         'availability' => 'Xác minh sẵn sàng giao ngay (tab Google Merchant)',
         'gtin_invalid' => 'GTIN đã nhập sai: kiểm tra lại nhãn hãng',
