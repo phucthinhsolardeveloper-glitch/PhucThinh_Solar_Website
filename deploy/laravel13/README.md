@@ -74,8 +74,8 @@ khi mở Admin. File `.env` được loại khỏi Docker build context.
    `docker load` cùng manifest; đối chiếu SHA-256 file tar và image ID. Không
    build lại cùng tag trên VPS rồi giả định bytes giống nhau. Đo chỗ trống
    trước khi tạo tar. Sau đó `docker compose --env-file runtime/stack.env up -d db`.
-5. Nạp dump vào DB candidate qua `docker compose exec -T db`, rồi
-   `docker compose run --rm --no-deps backend php artisan migrate --force`.
+5. Nạp dump vào DB candidate qua `docker compose --env-file runtime/stack.env exec -T db`, rồi
+   `docker compose --env-file runtime/stack.env run --rm --no-deps backend php artisan migrate --force`.
    So counts, quan hệ, orphan, tiền, content inheritance, user/SEO/media.
    (Lệnh nhập từ PHP đã bỏ khỏi source ngày 10/11/2026; commit cuối còn lệnh là `b64dbfda`.)
 6. `docker compose --env-file runtime/stack.env up -d backend nuxt proxy`.

@@ -1,6 +1,6 @@
 # Bộ script kiểm tra giao diện
 
-Chạy từ `tools/visual-tests`. Mọi script chỉ đọc, không gửi form hay đơn hàng. **Không xóa script trong thư mục này**: lần sau dùng lại và nâng cấp tiếp thay vì viết mới.
+Chạy từ `tools/visual-tests`. Kiểm tra tác động của từng script trước khi chạy; không mặc định toàn bộ chỉ đọc. Hai script có ghi dữ liệu là `admin-products-states.cjs` (đổi trạng thái sản phẩm rồi hoàn tác) và `sandbox-rehearsal.cjs` (tạo đơn thử); chỉ chạy chúng trên môi trường local cô lập với dữ liệu thử, không dùng production. **Không xóa script trong thư mục này**: lần sau dùng lại và nâng cấp tiếp thay vì viết mới.
 
 ## Dùng thường xuyên
 

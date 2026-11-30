@@ -6,7 +6,7 @@ Vue 3, Tailwind CSS 4, Nuxt UI 4, motion-v. Quy t·∫Øc: [AGENTS.md](AGENTS.md) v√
 
 ```bash
 npm ci
-NUXT_API_ORIGIN=http://127.0.0.1:8090 npm run dev      # http://127.0.0.1:3100
+NUXT_LOCAL_API_PROXY=1 NUXT_API_ORIGIN=http://127.0.0.1:8090 npm run dev      # http://127.0.0.1:3100
 npm test                                               # node --test tests/*.test.mjs
 npm run typecheck
 npm run build
