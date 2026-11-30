@@ -36,3 +36,11 @@ test('the article page uses the shared author rule and the meta line shows the u
   assert.match(article, /newsUpdatedDate\(props\.article\.datePublished, props\.article\.dateModified\)/)
   assert.match(article, /<span v-if="updatedDate">Cập nhật <time :datetime="updatedDate">/)
 })
+
+test('a short company byline still matches when Admin stores the full legal entity name', () => {
+  const legalName = 'CÔNG TY TNHH CÔNG NGHỆ - THƯƠNG MẠI VÀ DỊCH VỤ PHÚC THỊNH SOLAR'
+  assert.equal(newsAuthorNode(brand, legalName, origin, [brand])['@type'], 'Organization')
+  assert.equal(newsAuthorNode(legalName, legalName, origin, [brand])['@type'], 'Organization')
+  assert.equal(newsAuthorNode('Mai Anh Tuấn', legalName, origin, [brand])['@type'], 'Person')
+  assert.equal(newsAuthorNode('Phúc Thịnh', legalName, origin, [brand])['@type'], 'Person')
+})

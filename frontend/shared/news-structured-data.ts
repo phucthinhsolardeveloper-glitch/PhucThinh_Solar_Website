@@ -4,9 +4,10 @@ const normalizeName = (value: string): string => value.normalize('NFC').trim().r
  * schema.org author for an article. An author named like the brand/site is the company itself, so it is an
  * Organization pointing at the site's organization node; any other name stays a Person.
  */
-export function newsAuthorNode(authorName: string, brandName: string, siteOrigin: string): Record<string, unknown> {
+export function newsAuthorNode(authorName: string, brandName: string, siteOrigin: string, brandAliases: readonly string[] = []): Record<string, unknown> {
   const name = authorName.trim()
-  if (brandName.trim() && normalizeName(name) === normalizeName(brandName)) {
+  const organizationNames = [brandName, ...brandAliases].map(normalizeName).filter(Boolean)
+  if (name && organizationNames.includes(normalizeName(name))) {
     return { '@type': 'Organization', '@id': `${siteOrigin}/#organization`, name }
   }
   return { '@type': 'Person', name }

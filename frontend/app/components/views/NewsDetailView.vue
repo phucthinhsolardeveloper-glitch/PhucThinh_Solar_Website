@@ -51,7 +51,7 @@ const articleJsonLd = computed(() => {
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     headline: article.title,
     url,
-    author: newsAuthorNode(article.author.name, site.value.brand.name || fallbackSite.brand.name, siteOrigin),
+    author: newsAuthorNode(article.author.name, site.value.brand.name, siteOrigin, [fallbackSite.brand.name]),
     publisher: { '@type': 'Organization', '@id': `${siteOrigin}/#organization`, name: 'Phúc Thịnh Solar' },
   }
   if (image) node.image = [image]
