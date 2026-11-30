@@ -3,7 +3,7 @@
 // The stand-in answers /api/v1/redirect from MOVES; every other API call is a 404, unless SITE_ORIGIN
 // is set (e.g. https://phucthinhsolar.com), then it is read from that site's public GET bridge.
 import { spawn } from 'node:child_process'
-import { createServer } from 'node:http'
+import { createServer, get as httpGet } from 'node:http'
 import { resolve } from 'node:path'
 
 const API_PORT = 8090
@@ -61,6 +61,18 @@ try {
     const location = response.headers.get('location')
     check(`301 ${from}`, response.status === 301 && location === to, `-> ${response.status} ${location ?? ''}`)
   }
+  for (const [from, to] of moved) {
+    const response = await fetch(`http://127.0.0.1:${APP_PORT}${from}`, { method: 'HEAD', redirect: 'manual', headers: { accept: 'text/html' } })
+    check(`301 HEAD ${from}`, response.status === 301 && response.headers.get('location') === to, `-> ${response.status}`)
+  }
+  // Node's fetch adds sec-fetch-mode, which Nuxt reads as a script request; crawlers do not send it.
+  const anyType = await new Promise((done, fail) => httpGet(`http://127.0.0.1:${APP_PORT}/tags-san-pham/blue-carbon/`, { headers: { accept: '*/*' } },
+    (response) => { response.resume(); done({ status: response.statusCode }) }).on('error', fail))
+  check('301 for a crawler that accepts anything', anyType.status === 301, `-> ${anyType.status}`)
+  const asApi = await fetch(`http://127.0.0.1:${APP_PORT}/tags-san-pham/blue-carbon/`, { redirect: 'manual', headers: { accept: 'application/json' } })
+  check('a JSON client keeps the JSON 404', asApi.status === 404 && /json/.test(asApi.headers.get('content-type') ?? ''), `-> ${asApi.status}`)
+  const unknownHead = await fetch(`http://127.0.0.1:${APP_PORT}/khong-co-trang-nay/a/b`, { method: 'HEAD', redirect: 'manual' })
+  check('HEAD of an unknown address stays 404', unknownHead.status === 404, `-> ${unknownHead.status}`)
   for (const path of ['/khong-co-trang-nay/a/b', '/product/khong-co-san-pham', '/__nuxt_error?url=/tags-san-pham/blue-carbon/']) {
     const response = await get(path)
     const expected = path.startsWith('/product/') && !process.env.SITE_ORIGIN ? [404, 502] : [404]

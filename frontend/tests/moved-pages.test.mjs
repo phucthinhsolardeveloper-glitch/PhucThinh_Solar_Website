@@ -14,7 +14,7 @@ test('moved pages are looked up for unmatched routes, rendered through the inter
   assert.match(plugin, /function samePath/)
 })
 
-test('only a GET answering 404 is redirected, so retired pages keep their 410', () => {
-  assert.match(plugin, /status !== 404 \|\| method !== 'GET'/)
+test('only a GET or HEAD answering 404 is redirected, so retired pages keep their 410', () => {
+  assert.match(plugin, /status !== 404 \|\| \(method !== 'GET' && method !== 'HEAD'\)/)
   assert.match(plugin, /const method = original\.method/)
 })

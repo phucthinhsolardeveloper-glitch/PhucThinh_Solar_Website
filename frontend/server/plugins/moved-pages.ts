@@ -64,7 +64,8 @@ export default defineNitroPlugin((nitroApp) => {
     if (!original) return
     const { url, status } = requested(event.path, response.statusCode, original)
     const method = original.method
-    if (status !== 404 || method !== 'GET') return
+    // HEAD (link checkers, preview crawlers) must answer like GET.
+    if (status !== 404 || (method !== 'GET' && method !== 'HEAD')) return
     const path = url.split('?')[0] || '/'
     if (!path.startsWith('/') || path.startsWith('/_') || path.startsWith('/api/') || path.length > 500) return
     try {
