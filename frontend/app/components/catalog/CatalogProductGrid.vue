@@ -26,6 +26,18 @@ function productImageSrcSet(product: PublicCatalogProduct): string | undefined {
   return [320, 480, 640].map((width) => `${thumbUrl(original, width, width)} ${width}w`).join(', ')
 }
 
+// A rail is a secondary list far down the page: its pictures must not compete with the main one. In the grid the
+// first cards are on screen at once.
+function isLeadCard(index: number): boolean {
+  return props.layout === 'grid' && index < 4
+}
+
+// Phone widths are the card's real width (two columns less the page padding and gap), so a 1.75x screen takes 320px
+// instead of 480px. The grid keeps two columns up to 820px.
+const cardSizes = computed(() => props.layout === 'rail'
+  ? '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, calc(50vw - 40px)'
+  : '(min-width: 1024px) 25vw, (min-width: 821px) 33vw, calc(50vw - 27px)')
+
 function scrollRail(direction: -1 | 1) {
   const rail = railRef.value
   if (!rail) return
@@ -207,12 +219,12 @@ onBeforeUnmount(() => clearTimeout(fullTimer))
           :srcset="productImageSrcSet(product)"
           :alt="product.name"
           class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
-          :loading="productIndex < 4 ? 'eager' : 'lazy'"
-          :fetchpriority="productIndex < 4 ? 'high' : 'auto'"
+          :loading="isLeadCard(productIndex) ? 'eager' : 'lazy'"
+          :fetchpriority="isLeadCard(productIndex) ? 'high' : 'auto'"
           decoding="async"
           width="640"
           height="640"
-          sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+          :sizes="cardSizes"
           @error="markImageError(product)"
         >
         <span v-else class="p-4 text-center text-sm text-slate-500">Chưa có hình ảnh</span>

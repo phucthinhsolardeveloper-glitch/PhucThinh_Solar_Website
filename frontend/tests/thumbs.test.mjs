@@ -32,3 +32,10 @@ test('dealer cards take the WebP rendition instead of the uploaded PNG or JPG', 
     assert.doesNotMatch(component, /'\/thumbs\/480x300x1' \+ src/)
   }
 })
+
+test('productPhotoSrcSet keeps the full size as the largest candidate and skips other sources', async () => {
+  const { productPhotoSrcSet } = await import('../app/utils/thumbs.ts')
+  assert.equal(productPhotoSrcSet('/upload/product/a.jpg'), '/thumbs/480x480x3/upload/product/a.jpg.webp 480w, /thumbs/750x750x3/upload/product/a.jpg.webp 750w, /thumbs/960x960x3/upload/product/a.jpg.webp 960w')
+  assert.equal(productPhotoSrcSet('https://example.test/a.jpg'), undefined)
+  assert.equal(productPhotoSrcSet(null), undefined)
+})

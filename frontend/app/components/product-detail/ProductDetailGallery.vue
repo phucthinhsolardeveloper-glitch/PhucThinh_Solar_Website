@@ -47,6 +47,16 @@ function retryMedia() {
   lightboxOpen.value = false
 }
 
+// Preloads must pick the same size as the picture on screen, or every photo is downloaded twice.
+function loadPhoto(probe: HTMLImageElement, image: string) {
+  const srcset = productPhotoSrcSet(image)
+  if (srcset) {
+    probe.sizes = PRODUCT_PHOTO_SIZES
+    probe.srcset = srcset
+  }
+  probe.src = optimizedImage(image, 960, 960)
+}
+
 // Swap only once the next photo is decoded, so the frame never shows an empty stage.
 let showToken = 0
 function selectMedia(index: number) {
@@ -54,7 +64,7 @@ function selectMedia(index: number) {
   if (!image) return
   const token = ++showToken
   const probe = new Image()
-  probe.src = optimizedImage(image, 960, 960)
+  loadPhoto(probe, image)
   probe.decode().catch(() => {}).finally(() => {
     if (token === showToken) selectedIndex.value = index
   })
@@ -69,7 +79,8 @@ function markMediaFailed(image: string) {
 function markDisplayedMediaFailed(element: HTMLImageElement | null) {
   if (!element || !import.meta.client) return
   const source = element.currentSrc || element.src
-  if (source === new URL(optimizedImage(selectedMedia.value, 960, 960), document.baseURI).href) markMediaFailed(selectedMedia.value)
+  const expected = [optimizedImage(selectedMedia.value, 960, 960), ...(productPhotoSrcSet(selectedMedia.value)?.split(', ').map((candidate) => candidate.split(' ')[0]!) ?? [])]
+  if (expected.some((url) => source === new URL(url, document.baseURI).href)) markMediaFailed(selectedMedia.value)
 }
 function handleDisplayedMediaError(event: Event) {
   markDisplayedMediaFailed(event.currentTarget as HTMLImageElement)
@@ -144,7 +155,8 @@ let viewerToken = 0
 watch([lightboxOpen, selectedMedia], ([open, image]) => {
   if (!open || !image) return
   const token = ++viewerToken
-  viewerSrc.value = optimizedImage(image, 960, 960)
+  const onScreen = displayedImage.value?.currentSrc
+  viewerSrc.value = onScreen && image === selectedMedia.value ? onScreen : optimizedImage(image, 960, 960)
   const full = viewerImage(image)
   const probe = new Image()
   probe.src = full
@@ -173,7 +185,7 @@ onMounted(() => {
     if (!image.trim()) return
     const probe = new Image()
     probe.onerror = () => markMediaFailed(image)
-    probe.src = optimizedImage(image, 960, 960)
+    loadPhoto(probe, image)
   })
   if ('requestIdleCallback' in window) window.requestIdleCallback(preload)
   else setTimeout(preload, 800)
@@ -230,6 +242,8 @@ function onStageClick(event: MouseEvent) {
             ref="displayedImage"
             :key="`${selectedMedia}-${retryVersion}`"
             data-cart-source
+            :sizes="productPhotoSrcSet(selectedMedia) ? PRODUCT_PHOTO_SIZES : undefined"
+            :srcset="productPhotoSrcSet(selectedMedia)"
             :src="optimizedImage(selectedMedia, 960, 960)"
             :alt="name"
             loading="eager"

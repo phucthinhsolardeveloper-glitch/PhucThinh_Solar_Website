@@ -17,6 +17,15 @@ export function optimizedImage(src: string | null | undefined, width: number, he
   return RESIZABLE.test(value) ? thumbUrl(value, width, height, 3) : value
 }
 
+// The product page photo: full screen width on phones, about half the page beside the details on desktop.
+// The square box makes the longer side of the picture the one that is shown, which is what each size bounds.
+export const PRODUCT_PHOTO_SIZES = '(max-width: 820px) 100vw, (min-width: 1321px) 46vw, 50vw'
+
+export function productPhotoSrcSet(src: string | null | undefined): string | undefined {
+  const value = src || ''
+  return RESIZABLE.test(value) ? [480, 750, 960].map((size) => `${thumbUrl(value, size, size, 3)} ${size}w`).join(', ') : undefined
+}
+
 // Full-screen photos use a large rendition rather than the upload: originals reach 15 MB and look the
 // same at this size. A phone or a 1080p screen stays at 1600px; sharper, larger screens get 2000px.
 export function viewerImage(src: string | null | undefined): string {

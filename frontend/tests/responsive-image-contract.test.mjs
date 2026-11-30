@@ -23,8 +23,22 @@ test('catalog media reserves intrinsic space and chooses responsive product size
   assert.match(products, /thumbUrl\(original, 640, 640\)/)
   assert.match(products, /productImageSrcSet\(product\)/)
   assert.match(products, /\[320, 480, 640\]/)
-  assert.match(products, /productIndex < 4 \? 'eager' : 'lazy'/)
-  assert.match(products, /productIndex < 4 \? 'high' : 'auto'/)
+  assert.match(products, /props\.layout === 'grid' && index < 4/)
+  assert.match(products, /isLeadCard\(productIndex\) \? 'eager' : 'lazy'/)
+  assert.match(products, /isLeadCard\(productIndex\) \? 'high' : 'auto'/)
+  assert.match(products, /:sizes="cardSizes"/)
+})
+
+test('product page photo offers smaller sizes and preloads the size it shows', () => {
+  const gallery = read('app/components/product-detail/ProductDetailGallery.vue')
+  assert.match(gallery, /:srcset="productPhotoSrcSet\(selectedMedia\)"/)
+  assert.match(gallery, /probe\.srcset = srcset/)
+  // Only the shared loader may start a download, apart from the full-screen viewer.
+  assert.equal(gallery.match(/loadPhoto\(probe, image\)/g)?.length, 2)
+  assert.equal(gallery.match(/probe\.src = /g)?.length, 2)
+  const page = read('app/pages/san-pham/[slug].vue')
+  assert.match(page, /imagesrcset: productPhotoSrcSet\(product\.value\.media\[0\]\)/)
+  assert.match(page, /imagesizes: .*PRODUCT_PHOTO_SIZES/)
 })
 
 test('catalog keeps the valid JD-V500 product image and falls back only after an image error', () => {

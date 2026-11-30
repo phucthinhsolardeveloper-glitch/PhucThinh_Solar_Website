@@ -6,8 +6,9 @@ export function usePublicLinks() {
   const external = (href: string): boolean => /^(?:https?:\/\/|mailto:|tel:)/i.test(href)
   const product = (slug: string): string => '/san-pham/' + slug
   const solution = (slug: string): string => '/giai-phap/' + slug + '/'
-  const news = (slug: string): string => '/' + slug + '/'
-  const project = (slug: string): string => '/' + slug + '/'
+  // Articles and projects declare their canonical and sitemap address without the trailing slash.
+  const news = (slug: string): string => '/' + slug
+  const project = (slug: string): string => '/' + slug
   const gallery = (slug: string): string => '/' + slug + '/'
   const brand = (slug: string): string => (SLUG.test(slug) ? '/thuong-hieu/' + slug + '/' : '/thuong-hieu/')
 
