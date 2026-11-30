@@ -41,3 +41,8 @@ test('project category route is Nuxt-owned, uses category API, and preserves CMS
   assert.match(projectsAdapter, /passThroughStatuses:\s*\[400, 404\]/)
 
 })
+
+test('an empty project category is not offered to search engines', () => {
+  const page = read('../app/components/projects/ProjectCategoryPage.vue')
+  assert.match(page, /projects\.value\.pagination\.total > 0 && !error\.value/)
+})

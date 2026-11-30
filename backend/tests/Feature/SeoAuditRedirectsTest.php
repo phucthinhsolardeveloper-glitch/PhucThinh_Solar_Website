@@ -39,3 +39,26 @@ it('sends an old bare category slug of an empty shelf straight to the live page 
     expect($status)->toBe(200)->and($body['canonicalPath'])->toBe('/danh-muc-san-pham/den-nlmt/');
     unset($empty);
 });
+
+it('sends the addresses reported by Search Console to their current page, with or without the slash', function () {
+    $migration = require database_path('migrations/2026_11_30_000100_redirect_old_paths_reported_by_search_console.php');
+    $migration->up();
+    $migration->up();
+    $article = '/4-luu-y-quan-trong-khi-lap-dat-va-su-dung-den-nang-luong-mat-troi';
+    $warranty = '/ho-tro/chinh-sach-bao-hanh-bao-tri-va-ho-tro-ky-thuat/';
+
+    foreach (['/solution'.$article, '/solution'.$article.'/'] as $old) {
+        $this->getJson('/api/v1/redirect?path='.urlencode($old))->assertOk()->assertExactJson(['location' => $article]);
+    }
+    foreach (['/ho-tro/chinh-sach-bao-hanh', '/ho-tro/chinh-sach-bao-hanh/'] as $old) {
+        expect(Redirects::find($old))->toBe($warranty);
+    }
+    // Only these exact addresses moved, and the destinations do not move again.
+    expect(Redirects::find('/solution/bai-khac/'))->toBeNull()
+        ->and(Redirects::find($article))->toBeNull()
+        ->and(Redirects::find($warranty))->toBeNull();
+
+    $migration->down();
+    expect(Redirects::find('/ho-tro/chinh-sach-bao-hanh/'))->toBeNull()
+        ->and(Redirects::find('/solution'.$article))->toBeNull();
+});

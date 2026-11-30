@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { thumbUrl } from '~/utils/thumbs'
 import type { PublicDealerPayload } from '#shared/contracts/public-dealer'
 import EditorialRichText from '~/components/editorial/EditorialRichText.vue'
 
@@ -76,7 +77,7 @@ watch(() => props.dealer.overview.products.length, () => nextTick(syncProductCon
 
 function cardImage(src: string): string {
   return /^\/upload\/(?:news|photo)\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpe?g|png|gif|webp|avif)$/i.test(src)
-    ? '/thumbs/480x300x1' + src
+    ? thumbUrl(src, 480, 300)
     : src
 }
 </script>

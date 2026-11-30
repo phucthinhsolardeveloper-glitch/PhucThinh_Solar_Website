@@ -23,3 +23,12 @@ test('every JPG/PNG site visual the thumbnails may ask for ships with the storef
   const names = readdirSync(new URL('../public/assets/images/site-visuals/', import.meta.url))
   assert.ok(names.some((name) => /\.(?:jpe?g|png)$/i.test(name)))
 })
+
+test('dealer cards take the WebP rendition instead of the uploaded PNG or JPG', async () => {
+  const { readFileSync } = await import('node:fs')
+  for (const name of ['DealerSections', 'DealerOverview']) {
+    const component = readFileSync(new URL(`../app/components/dealer/${name}.vue`, import.meta.url), 'utf8')
+    assert.match(component, /thumbUrl\(src, 480, 300\)/)
+    assert.doesNotMatch(component, /'\/thumbs\/480x300x1' \+ src/)
+  }
+})

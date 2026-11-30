@@ -2,6 +2,7 @@
 import type { PublicDealerPayload } from '#shared/contracts/public-dealer'
 import EditorialRichText from '~/components/editorial/EditorialRichText.vue'
 import { sentenceCase } from '~/utils/sentenceCase'
+import { thumbUrl } from '~/utils/thumbs'
 
 const props = defineProps<{ dealer: PublicDealerPayload }>()
 const oversizedSupportImages: Record<string, string> = {
@@ -14,7 +15,7 @@ const oversizedSupportImages: Record<string, string> = {
 function cardImage(src: string): string {
   if (oversizedSupportImages[src]) return oversizedSupportImages[src]
   return /^\/upload\/(?:news|photo)\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpe?g|png|gif|webp|avif)$/i.test(src)
-    ? '/thumbs/480x300x1' + src
+    ? thumbUrl(src, 480, 300)
     : src
 }
 

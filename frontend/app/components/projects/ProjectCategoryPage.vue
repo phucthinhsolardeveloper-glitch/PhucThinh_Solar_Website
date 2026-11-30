@@ -76,7 +76,8 @@ useSeoMeta({
   robots: computed(() => editorialPublicRouteRobots(
     true,
     config.public.projectsPublicRouteIndexable,
-    !!projects.value && !error.value,
+    // A category without a project is not in the sitemap and has nothing to index.
+    !!projects.value && projects.value.pagination.total > 0 && !error.value,
     'p' in route.query,
   )),
 })

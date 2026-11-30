@@ -15,6 +15,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 
+LEGACY_PREFIXES = ("/product/", "/solution/", "/tuyen-dung", "/ho-tro/chinh-sach-bao-hanh/", "/tags-san-pham/", "/chinh-sach/", "/category/")
+
+
 class PageHead(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
@@ -22,9 +25,12 @@ class PageHead(HTMLParser):
         self.title = ""
         self.canonical = ""
         self.robots = ""
+        self.links: set[str] = set()
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
+        if tag == "a" and values.get("href"):
+            self.links.add(values["href"] or "")
         if tag == "title":
             self.in_title = True
         if tag == "link" and values.get("rel", "").lower() == "canonical":
@@ -117,6 +123,7 @@ def main() -> int:
         time.sleep(delay)
 
     pages = []
+    internal_links: dict[str, str] = {}  # path -> first sitemap page linking to it
     for index, url in enumerate(dict.fromkeys(page_urls), start=1):
         parsed = urllib.parse.urlparse(url)
         if parsed.scheme != "https" or parsed.hostname != base.hostname:
@@ -129,6 +136,10 @@ def main() -> int:
         elif "html" in content_type.lower():
             head = PageHead()
             head.feed(body)
+            for href in head.links:
+                target = urllib.parse.urlparse(urllib.parse.urljoin(final, href))
+                if target.hostname == base.hostname:
+                    internal_links.setdefault(target.path, url)
             x_robots = headers.get("X-Robots-Tag", headers.get("x-robots-tag", ""))
             canonical = urllib.parse.urljoin(final, head.canonical) if head.canonical else ""
             row.update({"title": " ".join(head.title.split()), "canonical": head.canonical, "canonicalUrl": canonical,
@@ -153,7 +164,9 @@ def main() -> int:
         "pageStatusNot200": sum(row.get("status") != 200 for row in pages),
         "pageFinalUrlMismatch": len(redirects),
     }
-    report = {"checkedAt": checked_at, "sitemap": args.sitemap, "delaySeconds": delay,
+    legacy = {path: source for path, source in sorted(internal_links.items()) if path.startswith(LEGACY_PREFIXES)}
+    audit_summary["legacyInternalLinks"] = len(legacy)
+    report = {"legacyInternalLinks": legacy, "internalLinkPaths": sorted(internal_links), "checkedAt": checked_at, "sitemap": args.sitemap, "delaySeconds": delay,
               "sitemaps": sitemap_results, "declaredUrlCount": len(page_urls), "uniqueUrlCount": len({row['url'] for row in pages}),
               "auditSummary": audit_summary, "pages": pages}
     json_path = args.output / "sitemap-report.json"
@@ -171,6 +184,10 @@ def main() -> int:
         markdown.append(f"| {row.get('status')} | {row['url']} | {row.get('finalUrl', '')} | {row.get('robots', '')} | {row.get('canonical', '')} | {row.get('error', '')} |")
     if not failures:
         markdown.append("| — | None | — | — | — | All listed URLs returned 200 at their declared URL. |")
+    markdown += ["", "## Internal links to former addresses", ""]
+    markdown.extend(f"- `{path}` (on {source})" for path, source in legacy.items())
+    if not legacy:
+        markdown.append(f"None under {', '.join(LEGACY_PREFIXES)}.")
     md_path = args.output / "sitemap-report.md"
     md_path.write_text("\n".join(markdown) + "\n", encoding="utf-8")
     print(json.dumps({"sitemaps": len(sitemap_results), "declaredUrls": len(page_urls), "crawled": len(pages), "failures": len(failures), "json": str(json_path), "markdown": str(md_path)}, ensure_ascii=False))
