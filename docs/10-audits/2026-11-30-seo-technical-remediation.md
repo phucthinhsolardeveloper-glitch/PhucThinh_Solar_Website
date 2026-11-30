@@ -1,7 +1,9 @@
 # Sửa lỗi SEO kỹ thuật — 30/11/2026
 
 Nhánh `feat/pts-seo-technical-20261130`, trên `d7a794a7` (canonical/OG trang tra cứu đơn).
-Production chỉ gửi GET. **Chưa push, merge, deploy; không sửa database thật, không đổi Google.** Solar Roof 3D không đụng.
+Production chỉ gửi GET. Tại thời điểm viết báo cáo: chưa push, merge, deploy; không sửa database thật, không đổi Google. Solar Roof 3D không đụng.
+
+> Cập nhật: đã phát hành trong `6aef8b81` ngày 30/11/2026 ([nhật ký](../06-operations/deployment-log.md)). Nội dung dưới là bằng chứng trước phát hành.
 
 ## 1. Nguyên nhân đã tìm được: 301 đã khai nhưng không chạy
 

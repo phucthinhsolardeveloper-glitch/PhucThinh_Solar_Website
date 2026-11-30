@@ -949,3 +949,26 @@ Rủi ro còn lại:
 - Sau cutover: backend, worker, scheduler, Nuxt đều image `6aef8b81-candidate`; backend/Nuxt healthy; migration đúng 1 pending rồi DONE; `view:clear`, `cache:clear`, restart worker. Smoke 15 URL 200. Trình duyệt/Googlebot: `/solution/4-luu-y-…` (có/không `/`) 301 → bài, `/ho-tro/chinh-sach-bao-hanh/` 301 → trang bảo hành, `/tags-san-pham/blue-carbon/` 301. Ghi chú: client không gửi `Accept: text/html` (curl mặc định) nhận JSON 404 vì plugin moved-pages chỉ xử lý trang HTML. Trang sản phẩm có Product + Offer, bài viết có NewsArticle, ảnh thumbs 200; log 4 service không có lỗi 5 phút đầu.
 - Rollback: chép `releases/6aef8b81/stack.env.before` về `runtime/stack.env`, `up -d --no-deps --no-build --force-recreate backend worker scheduler nuxt` (-p pts-laravel13), `cache:clear`, restart worker. Giữ 2 dòng redirect; không restore DB.
 - Không thuộc release: patch nội dung CMS `docs/10-audits/2026-11-30-seo-growth-cms-patch.json`, việc đổi trả/bảo hành 3 SKU, địa chỉ kho 387/403 (chờ chủ website). Solar Roof 3D vẫn đóng băng.
+
+## 2026-11-30 (chiều) — sửa tồn đọng P0/P1 sau 6aef8b81, CHƯA phát hành
+
+Production vẫn chạy `6aef8b81-candidate` cả bốn service. Không ghi DB/CMS, không đổi container hay file trên VPS; chỉ đọc log, mount, bảng media/CMS và gửi GET/HEAD.
+
+**Scheduler `pts:media --prune-staging` thoát mã 1 (15:00).** Nguyên nhân: service `scheduler` chỉ mount `app_storage`; `Storage::disk('uploads')` cố tạo `/srv/upload`, user `www-data` không tạo được (`UnableToCreateDirectory`). Tái hiện đúng lỗi trong container cô lập; thêm thư mục upload ghi được thì lệnh thoát 0. Hệ quả cùng nguyên nhân trên production: `pts:media` (chỉ đọc) báo 0 tệp, chưa quét lần nào; `data_quality_daily` ngày 30/11 ghi `product.no_image` = 325 trên 325 sản phẩm đang hiện. Báo cáo tuần dùng cùng bộ kiểm nên số của scheduler không đáng tin. Sửa: `scheduler` dùng chung volume với `worker`; `verify-candidate.sh` kiểm mount.
+
+**Test backend.** 30 lỗi chung của lượt 6aef8b81 do DB dev lệch điều kiện test giả định: phương thức thanh toán đều `kind=other` (production đúng `cash`/`bank_transfer`/`cod`), bài biên tập đã nhập sẵn, `page_views` có sẵn, máy tính điện mặt trời đã bật, dòng redirect của migration đã có, `MAIL_ADMIN_TO` tùy máy. Chạy lại trên DB cô lập (chép DB dev, `migrate` 3 migration còn thiếu): 26 lỗi trước khi sửa; sau khi test tự dựng đầu vào: **608 pass, 0 fail, 2 skip** (610 test, 4353 assertion). Hai skip có sẵn trong code, do bản chép DB không có album và không giữ đúng văn bản Giải pháp 13/11. Sau lượt full còn sửa một dòng cấu hình trong `BankTransferTest`; chạy lại ShopFlow, LeadSubmission, OrderSheetMail, BankTransfer với `MAIL_ADMIN_TO` rỗng: 47/47. Không sửa code ứng dụng để cho test đạt, không thêm baseline, không bỏ test. Pint 515 file đạt; PHPStan (một tiến trình) 0 lỗi.
+
+**Redirect.** `HEAD` tới địa chỉ đã chuyển trả 404; nay 301 như `GET`. Đính chính ghi chú ở mục 6aef8b81: JSON 404 không phải do thiếu `Accept: text/html`. Client có UA trình duyệt hoặc bot với `*/*` hay không gửi `Accept` vẫn nhận 301; JSON 404 chỉ khi Nuxt coi là yêu cầu API (UA `curl/`, `Accept: application/json`, `sec-fetch-mode: cors`) và được giữ nguyên. API không đổi. Frontend `npm test` 591/591, typecheck và build đạt, `redirect-ssr.mjs` 25/25.
+
+**Shop flow** (backend và Nuxt build trên DB cô lập): `shop-flow.cjs` đạt cả 4 điều kiện, không lỗi 5xx; số đơn, lead, outbox trước và sau không đổi (8/12/0). Script không gửi biểu mẫu.
+
+**CMS.** Thêm `pts:cms-field-patch` (xem trước, apply, chạy lại không đổi, rollback, chặn cả lô khi một trường đã đổi) và manifest 13 mục `ready` (11 lần ghi, 2 ô phải còn trống). So với DB production 30/11 chiều: 13/13 khớp `before`. 5 test của lệnh đạt. Chưa chạy trên production.
+
+**Khi phát hành** (backend và Nuxt):
+
+1. File `docker-compose.yml` trên VPS có thêm 4 dòng `LEGACY_DB_*` không có trong repo: **không chép đè**; chỉ sửa phần `volumes` của `scheduler` (và anchor ở `worker`), lưu bản cũ, kiểm `docker compose config`.
+2. `up -d --no-deps --no-build --force-recreate backend worker scheduler nuxt` (`-p pts-laravel13`), `view:clear`, `cache:clear`, restart worker.
+3. Kiểm `docker exec pts-laravel13-scheduler test -w /srv/upload`; chạy một lần `pts:media --scan` và `pts:data-quality --record` bằng `www-data`; lượt prune đầu giờ sau phải thoát 0 trong log.
+4. Rollback: khôi phục `stack.env` và `docker-compose.yml` đã lưu, tạo lại bốn service. Không có migration mới.
+
+`verify-candidate.sh` chưa được chạy trọn trên candidate stack trong lượt này; chỉ kiểm cú pháp và cấu hình Compose.

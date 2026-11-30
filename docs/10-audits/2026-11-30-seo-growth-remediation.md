@@ -58,7 +58,12 @@ khai phát lại (`tools/visual-tests/audit/replay-public-api.mjs`), chặn GTM/
 ## 2. CTR và dữ liệu CMS (patch, chưa áp dụng)
 
 File: [2026-11-30-seo-growth-cms-patch.json](2026-11-30-seo-growth-cms-patch.json) — 19 mục có `record`, `field`,
-`before`, `after`, `status`, `evidence`. `before` lấy từ API công khai ngày 30/11 (HTML/văn bản **đã lọc**): sửa đúng
+`before`, `after`, `status`, `evidence`.
+
+> Cập nhật 30/11 (chiều): code của báo cáo này đã phát hành trong `6aef8b81`; patch CMS vẫn **chưa áp dụng**. 13 mục
+> `ready` đã được đối chiếu giá trị thô trên DB production và đóng gói thành manifest
+> [`backend/resources/cms-patch/2026-11-30-seo-growth.json`](../../backend/resources/cms-patch/2026-11-30-seo-growth.json)
+> (cách chạy ở mục 2.1). Mô tả Oriana 40W trong manifest bỏ cụm "và lối đi" vì bản ghi sản phẩm không nêu ứng dụng này. `before` lấy từ API công khai ngày 30/11 (HTML/văn bản **đã lọc**): sửa đúng
 đoạn thay đổi trong Admin, không dán đè cả trường; chép giá trị gốc trong Admin trước khi sửa. Không đổi giá, slug.
 File này **thay** bảng đề xuất on-page trong báo cáo product/merchant (bảng cũ dùng thông số chưa đối chiếu).
 
@@ -69,6 +74,23 @@ File này **thay** bảng đề xuất on-page trong báo cáo product/merchant 
 | `needs_owner_approval` | Dòng bảo hành của 3 SKU; nhãn đổi trả 7 ngày |
 
 Đo lại CTR và vị trí 28 ngày sau khi áp dụng, so với mốc GSC 01–26/11 trong các audit 30/11.
+
+### 2.1 Áp dụng 13 mục `ready`
+
+Chỉ chạy được sau khi release có lệnh `pts:cms-field-patch`, và chỉ khi chủ website cho phép ghi CMS. Backup DB trước.
+
+```bash
+M=resources/cms-patch/2026-11-30-seo-growth.json
+docker exec -u www-data pts-laravel13-backend php artisan pts:cms-field-patch --manifest=$M            # xem trước: 11 thay đổi
+docker exec -u www-data pts-laravel13-backend php artisan pts:cms-field-patch --manifest=$M --apply --allow-production --approval-ref=<mã duyệt>
+docker exec -u www-data pts-laravel13-backend php artisan pts:cms-field-patch --manifest=$M            # chạy lại: 0 thay đổi
+# Hoàn tác: dùng đúng đường dẫn Backup mà lệnh apply in ra
+docker exec -u www-data pts-laravel13-backend php artisan pts:cms-field-patch --rollback=<file backup> --apply --allow-production --approval-ref=<mã duyệt>
+```
+
+13 mục gồm 11 lần ghi và 2 ô tiêu đề SEO của quạt đang trống (giữ trống, tên trang theo tên sản phẩm). Một trường đã
+đổi so với bản duyệt thì cả danh sách dừng, không ghi trường nào. 2 mục chờ tem tấm pin và 4 mục chờ chủ duyệt không có
+trong manifest.
 
 ### Kiểm chứng thông số
 
