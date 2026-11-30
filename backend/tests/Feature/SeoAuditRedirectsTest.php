@@ -68,6 +68,8 @@ it('does not replace pre-existing redirects and keeps them when the migration is
     $article = '/solution/4-luu-y-quan-trong-khi-lap-dat-va-su-dung-den-nang-luong-mat-troi/';
     $warranty = '/ho-tro/chinh-sach-bao-hanh/';
     $oldTimestamp = now()->subDay();
+    // A migrated database already holds the rows the migration adds.
+    DB::table('redirects')->whereIn('from_path', [$article, $warranty])->delete();
 
     DB::table('redirects')->insert([
         ['from_path' => $article, 'to_path' => '/danh-muc-san-pham/', 'is_prefix' => false, 'source' => 'manual', 'hits' => 4, 'created_at' => $oldTimestamp, 'updated_at' => $oldTimestamp],

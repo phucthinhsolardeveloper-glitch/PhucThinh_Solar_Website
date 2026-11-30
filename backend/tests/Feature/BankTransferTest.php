@@ -27,8 +27,9 @@ function demoBank(): void
 }
 
 beforeEach(function () {
-    config(['session.driver' => 'file']);
+    config(['session.driver' => 'file', 'mail.admin_to' => 'sales@example.test']);
     Mail::fake();
+    arrangePaymentKinds();
     RateLimiter::clear('form:checkout|127.0.0.1');
     $GLOBALS['shopCookies'] = [];
 });

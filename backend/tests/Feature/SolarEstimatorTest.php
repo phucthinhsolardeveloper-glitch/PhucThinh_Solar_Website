@@ -14,6 +14,8 @@ function estimatorOn(array $overrides = []): void
 }
 
 it('stays hidden until the owner switches it on', function () {
+    DB::table('settings')->where('key', SolarEstimator::SETTING)->delete();
+    app(SiteSettings::class)->clear();
     $this->getJson('/api/v1/solar-estimator')->assertOk()->assertJsonPath('enabled', false);
     $this->postJson('/api/v1/solar-estimate', ['type' => 'household', 'bill' => 2000000, 'region' => 'nam'])->assertNotFound();
 });

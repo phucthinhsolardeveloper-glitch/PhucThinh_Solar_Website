@@ -36,6 +36,7 @@ function manifestSlugs(): array
 
 function relatedEditorialDrafts(): void
 {
+    arrangeEmptyKnowledgeSection();
     Storage::fake('upload_news');
     Artisan::call('pts:editorial-batch', ['--apply' => true]);
     Artisan::call('pts:editorial-calendar', ['--apply' => true]);

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\RateLimiter;
 
 // Every insert is rolled back after the test.
 beforeEach(function () {
+    config(['mail.admin_to' => 'sales@example.test']);
     Mail::fake();
     RateLimiter::clear('form:contact|127.0.0.1');
     RateLimiter::clear('form:newsletter-dealer|127.0.0.1');

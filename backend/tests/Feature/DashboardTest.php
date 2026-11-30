@@ -14,6 +14,9 @@ use Livewire\Livewire;
 
 const BROWSER = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1';
 
+// Counts and "top" lists are only predictable from an empty visit log.
+beforeEach(fn () => DB::table('page_views')->delete());
+
 it('counts public pages without keeping the address and leaves bots and admin out', function () {
     $hit = fn (array $body, string $agent = BROWSER) => $this->call('POST', '/api/v1/track', [], [], [], ['HTTP_USER_AGENT' => $agent, 'CONTENT_TYPE' => 'application/json', 'REMOTE_ADDR' => '203.0.113.9'], json_encode($body));
 

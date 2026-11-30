@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
+beforeEach(fn () => arrangeEmptyKnowledgeSection());
+
 it('imports 180 distinct scheduled slots for 60 days with sources and branded images', function () {
     Storage::fake('upload_news');
     expect(Artisan::call('pts:editorial-batch', ['--apply' => true]))->toBe(0);

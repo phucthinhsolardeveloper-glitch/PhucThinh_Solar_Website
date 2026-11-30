@@ -6,6 +6,8 @@ use App\Support\RichText;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
 
+beforeEach(fn () => arrangeEmptyKnowledgeSection());
+
 it('imports bundled knowledge articles as hidden drafts, preserves edits and is repeatable', function () {
     Storage::fake('upload_news');
     $command = ['--apply' => true];

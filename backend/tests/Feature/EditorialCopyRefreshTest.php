@@ -5,6 +5,8 @@ use App\Models\Post;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
 
+beforeEach(fn () => arrangeEmptyKnowledgeSection());
+
 function copyRefreshBaseline(Post $post): string
 {
     $path = tempnam(sys_get_temp_dir(), 'pts-editorial-baseline-');

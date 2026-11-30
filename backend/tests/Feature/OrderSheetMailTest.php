@@ -25,6 +25,7 @@ beforeEach(function () {
     RateLimiter::clear('form:checkout|127.0.0.1');
     $GLOBALS['shopCookies'] = [];
     DB::table('settings')->where('key', 'order_mail')->delete();
+    arrangePaymentKinds();
 });
 
 function mailSwitches(array $on): void

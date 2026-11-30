@@ -28,6 +28,7 @@ function ntlOrder(string $kind = 'cod'): Order
     $ward = DB::table('wards')->whereNotNull('tax_code')->first();
     DB::table('settings')->updateOrInsert(['key' => 'shipping_sender_ward_id'], ['value' => json_encode((string) $ward->id)]);
     app(SiteSettings::class)->clear();
+    arrangePaymentKinds();
     $method = DB::table('payment_methods')->where('kind', $kind)->value('id');
     $id = DB::table('orders')->insertGetId(['code' => 'NT'.strtoupper(bin2hex(random_bytes(2))), 'customer_name' => 'Khách', 'phone' => '0900000001', 'address' => '1 Đường Thử',
         'province_id' => $ward->province_id, 'ward_id' => $ward->id, 'payment_method_id' => $method, 'payment_code' => 'manual', 'payment_status' => 'unpaid',
