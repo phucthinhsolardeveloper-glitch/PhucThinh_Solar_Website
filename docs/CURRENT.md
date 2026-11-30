@@ -14,7 +14,7 @@ Nguồn: [release/deploy record](06-operations/deployment-log.md). Không suy ra
 
 - Đối soát thanh toán thủ công và Nhất Tín (cần thông tin nghiệp vụ/provider), finance/payment đang lưu archive; không tự bật API ngân hàng.
 - Nghiệm thu tra cứu đơn thật bởi chủ website, quyền editor, các bộ lọc đơn hàng còn lệch số đếm; preview toàn bộ nội dung chưa hoàn tất.
-- Solar Visual Calculator: worktree riêng còn WIP, không merge/xóa khi chưa nghiệm thu.
+- **Solar Roof 3D / Solar Visual Calculator: ĐÓNG BĂNG theo chỉ đạo chủ dự án 30/11/2026.** Không giao task mới, không tiếp tục code/render/build, merge, deploy, reset hoặc xóa WIP. Worktree máy công ty giữ nguyên; chỉ tiếp tục sau yêu cầu mới. Lần kiểm tra Git máy công ty sáng 30/11 bị gián đoạn kết nối WSL; chưa xác minh lại phiên Agent hiện tại.
 - Duyệt bài và bản nháp, xác nhận số liệu bằng nguồn thật. Theo dõi worker restart và kiểm tra email thật khi được phép.
 - Kiểm tra Git status, remote và worktree trực tiếp; không dùng tài liệu như số đếm realtime.
 
@@ -22,3 +22,7 @@ Nguồn: [release/deploy record](06-operations/deployment-log.md). Không suy ra
 
 ## Quy tắc cập nhật
 Khi merge: sửa snapshot local, scope, việc chưa xong; khi deploy: ghi SHA/image, môi trường, thời điểm, health/test, backup/rollback và điều chưa xác minh vào release log. Không ghi secret hoặc dữ liệu khách.
+
+## Rà soát SEO 30/11/2026
+
+Xem [bằng chứng và ưu tiên xử lý](10-audits/2026-11-30-seo-google-data.md). Đây là rà soát chỉ đọc dữ liệu Google và website thật; không suy ra trạng thái index từ HTTP 200. Bản production trong mục trên vẫn là revision xác minh ngày 28/11, chưa xác minh lại container hôm nay.
