@@ -16,6 +16,8 @@ const MOVES = {
   '/ho-tro/chinh-sach-bao-hanh': warranty,
   '/tags-san-pham/blue-carbon': '/thuong-hieu/blue-carbon/',
   '/mot/duong/dan/khong/co/trang': '/san-pham/',
+  '/loop/path': '/loop/path/',
+  '/unsafe-target': 'https://evil.example/',
 }
 
 const api = createServer(async (request, response) => {
@@ -64,6 +66,14 @@ try {
     const expected = path.startsWith('/product/') && !process.env.SITE_ORIGIN ? [404, 502] : [404]
     check(`keeps error ${path}`, expected.includes(response.status) && !response.headers.get('location'), `-> ${response.status}`)
   }
+  const directError = await get('/__nuxt_error?url=/tags-san-pham/blue-carbon/&status=404')
+  check('direct internal error endpoint cannot redirect a caller-selected path', directError.status === 404 && !directError.headers.get('location'), `-> ${directError.status} ${directError.headers.get('location') ?? ''}`)
+  const spoofedErrorPost = await fetch(`http://127.0.0.1:${APP_PORT}/__nuxt_error?url=/tags-san-pham/blue-carbon/&status=404`, { method: 'POST', redirect: 'manual', headers: { accept: 'text/html', 'x-pts-request-method': 'GET' } })
+  check('direct internal error endpoint ignores a spoofed method header', spoofedErrorPost.status !== 301 && !spoofedErrorPost.headers.get('location'), `-> ${spoofedErrorPost.status}`)
+  const loop = await get('/loop/path')
+  check('a self-targeting redirect does not create a slash loop', loop.status === 404 && !loop.headers.get('location'), `-> ${loop.status} ${loop.headers.get('location') ?? ''}`)
+  const unsafe = await get('/unsafe-target')
+  check('an external redirect target is rejected', unsafe.status === 404 && !unsafe.headers.get('location'), `-> ${unsafe.status} ${unsafe.headers.get('location') ?? ''}`)
   const posted = await fetch(`http://127.0.0.1:${APP_PORT}/tags-san-pham/blue-carbon/`, { method: 'POST', redirect: 'manual', headers: { accept: 'text/html', 'x-pts-request-method': 'GET' } })
   check('POST is not redirected', posted.status !== 301 && !posted.headers.get('location'), `-> ${posted.status}`)
   const lookup = await get('/tra-cuu-don-hang?ma=PTS-KHONG-CO')

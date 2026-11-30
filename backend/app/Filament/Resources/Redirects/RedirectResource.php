@@ -64,11 +64,15 @@ class RedirectResource extends Resource
                 TextColumn::make('from_path')->label('Link cũ')->searchable(),
                 $edit ? TextInputColumn::make('to_path')->label('Chuyển tới')->searchable()->rules(['required', 'string', 'max:500', 'starts_with:/', 'regex:/^\\/[^\\s?#]*$/']) : TextColumn::make('to_path')->label('Chuyển tới')->searchable(),
                 TextColumn::make('source')->label('Tạo bởi')->badge()->color('gray')
-                    ->formatStateUsing(fn ($state) => $state === 'auto' ? 'Tự động khi đổi đường dẫn' : 'Thêm tay'),
+                    ->formatStateUsing(fn ($state) => match ($state) {
+                        'auto' => 'Tự động khi đổi đường dẫn',
+                        'seo-20261130' => 'SEO Search Console 30/11',
+                        default => 'Thêm tay',
+                    }),
                 TextColumn::make('hits')->label('Lượt chuyển')->sortable()
                     ->description(fn (Redirect $record) => $record->last_hit_at ? 'gần nhất '.$record->last_hit_at->format('d/m/Y') : null),
             ])
-            ->filters([SelectFilter::make('source')->label('Tạo bởi')->options(['auto' => 'Tự động', 'manual' => 'Thêm tay'])])
+            ->filters([SelectFilter::make('source')->label('Tạo bởi')->options(['auto' => 'Tự động', 'manual' => 'Thêm tay', 'seo-20261130' => 'SEO Search Console 30/11'])])
             ->recordActions([PublicLink::row(), EditAction::make(), DeleteAction::make()]);
     }
 

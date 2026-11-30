@@ -62,3 +62,29 @@ it('sends the addresses reported by Search Console to their current page, with o
     expect(Redirects::find('/ho-tro/chinh-sach-bao-hanh/'))->toBeNull()
         ->and(Redirects::find('/solution'.$article))->toBeNull();
 });
+
+it('does not replace pre-existing redirects and keeps them when the migration is rolled back', function () {
+    $migration = require database_path('migrations/2026_11_30_000100_redirect_old_paths_reported_by_search_console.php');
+    $article = '/solution/4-luu-y-quan-trong-khi-lap-dat-va-su-dung-den-nang-luong-mat-troi/';
+    $warranty = '/ho-tro/chinh-sach-bao-hanh/';
+    $oldTimestamp = now()->subDay();
+
+    DB::table('redirects')->insert([
+        ['from_path' => $article, 'to_path' => '/danh-muc-san-pham/', 'is_prefix' => false, 'source' => 'manual', 'hits' => 4, 'created_at' => $oldTimestamp, 'updated_at' => $oldTimestamp],
+        ['from_path' => $warranty, 'to_path' => '/ho-tro/chinh-sach-bao-hanh-bao-tri-va-ho-tro-ky-thuat/', 'is_prefix' => false, 'source' => 'manual', 'hits' => 2, 'created_at' => $oldTimestamp, 'updated_at' => $oldTimestamp],
+    ]);
+
+    $migration->up();
+    $articleRow = DB::table('redirects')->where('from_path', $article)->first();
+    $warrantyRow = DB::table('redirects')->where('from_path', $warranty)->first();
+    expect($articleRow->to_path)->toBe('/danh-muc-san-pham/')
+        ->and($articleRow->source)->toBe('manual')
+        ->and($articleRow->hits)->toBe(4)
+        ->and($warrantyRow->to_path)->toBe('/ho-tro/chinh-sach-bao-hanh-bao-tri-va-ho-tro-ky-thuat/')
+        ->and($warrantyRow->source)->toBe('manual')
+        ->and($warrantyRow->hits)->toBe(2);
+
+    $migration->down();
+    expect(DB::table('redirects')->where('from_path', $article)->exists())->toBeTrue()
+        ->and(DB::table('redirects')->where('from_path', $warranty)->exists())->toBeTrue();
+});
