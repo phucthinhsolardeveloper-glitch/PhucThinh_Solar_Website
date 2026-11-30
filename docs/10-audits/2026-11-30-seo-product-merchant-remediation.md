@@ -121,3 +121,15 @@ Việc trên Google UI / quản trị:
 
 Chưa deploy. Revert commit của nhánh; không migration, không đổi dữ liệu. Patch CMS nếu áp dụng thì dán lại cột
 "Trước" (sao chép giá trị đầy đủ trong Admin trước khi sửa).
+
+## Bổ sung: quét câu bảo hành và đổi trả (325 trang sản phẩm, 30/11)
+
+Chi tiết từng SKU: [2026-11-30-warranty-return-wording.csv](2026-11-30-warranty-return-wording.csv). Trích bằng mẫu chữ
+trên HTML public, không đọc DB.
+
+- Câu chung "Bảo hành chính hãng 2 năm đến 5 năm (tùy sản phẩm)": 96 trang. 85 trang có số riêng nằm trong khoảng
+  (2, 3 hoặc 5 năm); 8 trang không thấy số riêng; 3 trang lệch: `JD-550L` (10 năm), quạt đứng Blue Carbon 20W
+  (1 năm), `PTS-000381` (động cơ + tấm pin 2 năm, phần còn lại 1 năm).
+- 229 trang không có câu chung; trong đó 39 trang không thấy số năm bảo hành nào.
+- "Đổi Trả 7 Ngày Lỗi Sản Xuất": cả 325 trang (khối `product.commitments`, một nguồn). "01 tháng": trang chính sách
+  đổi trả. Không thấy sản phẩm nào có thời hạn đổi trả riêng.
