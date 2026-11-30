@@ -1,0 +1,37 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Using nullsafe property access "\?\-\>description" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Console/Commands/ContentBatchPatch.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Console/Commands/ContentBatchPatch.php
+
+		-
+			message: '#^Offset ''color''\|''size'' on array\{product_id\: int, quantity\: int, color\: int, size\: int, code\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Leads/QuoteCartSummary.php
+
+		-
+			message: '#^Access to an undefined property Filament\\Tables\\Contracts\\HasTable\:\:\$inlineEdit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Support/InlineEdit.php
+
+		-
+			message: '#^Access to an undefined property Filament\\Tables\\Contracts\\HasTable\:\:\$inlineEdit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Support/PostResource.php
+
+		-
+			message: '#^Offset ''errors'' on array\{errors\: list\<string\>, warnings\: list\<string\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Filament/Support/PostResource.php

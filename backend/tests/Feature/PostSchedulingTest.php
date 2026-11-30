@@ -3,6 +3,7 @@
 use App\Domain\Content\PostVisibility;
 use App\Domain\Routing\PublicStatus;
 use App\Domain\Routing\PublicUrls;
+use App\Filament\Resources\Articles\Pages\CreateArticle;
 use App\Filament\Resources\Articles\Pages\ListArticles;
 use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Filament\Widgets\AttentionWidget;
@@ -10,6 +11,7 @@ use App\Models\Category;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 
 it('keeps a switched-on post with a future publish date off the website until the date comes', function () {
     $live = Post::query()->where('kind', 'article')->where('is_visible', true)->firstOrFail();
@@ -60,7 +62,7 @@ it('switches a new article on when a future publish time is picked, so the date 
     $owner = User::query()->create(['name' => 'Chủ', 'username' => 'sc-'.bin2hex(random_bytes(4)), 'password' => 'test-password',
         'role' => User::ROLE_OWNER, 'permissions' => [], 'is_active' => true]);
     $this->actingAs($owner, 'admin');
-    $page = Livewire\Livewire::test(\App\Filament\Resources\Articles\Pages\CreateArticle::class)->assertFormSet(['is_visible' => false]);
+    $page = Livewire\Livewire::test(CreateArticle::class)->assertFormSet(['is_visible' => false]);
     $page->set('data.published_at', now()->addDays(2)->format('Y-m-d H:i:s'))->assertFormSet(['is_visible' => true]);
 });
 
@@ -68,7 +70,7 @@ it('does not switch an article on for a past time', function () {
     $owner = User::query()->create(['name' => 'Chủ', 'username' => 'sp-'.bin2hex(random_bytes(4)), 'password' => 'test-password',
         'role' => User::ROLE_OWNER, 'permissions' => [], 'is_active' => true]);
     $this->actingAs($owner, 'admin');
-    Livewire\Livewire::test(\App\Filament\Resources\Articles\Pages\CreateArticle::class)
+    Livewire\Livewire::test(CreateArticle::class)
         ->set('data.published_at', now()->subDay()->format('Y-m-d H:i:s'))->assertFormSet(['is_visible' => false]);
 });
 
@@ -86,9 +88,9 @@ it('edits the publish date and the visible switch right on the article list once
 
     // A future date typed in the box: saved as that moment; a malformed one is refused and nothing changes.
     $page->call('updateTableColumnState', 'published_at', $key, '25/12/2026 08:30');
-    expect(Illuminate\Support\Carbon::parse($post->fresh()->published_at)->format('Y-m-d H:i'))->toBe('2026-12-25 08:30');
+    expect(Carbon::parse($post->fresh()->published_at)->format('Y-m-d H:i'))->toBe('2026-12-25 08:30');
     $page->call('updateTableColumnState', 'published_at', $key, 'hôm qua');
-    expect(Illuminate\Support\Carbon::parse($post->fresh()->published_at)->format('Y-m-d H:i'))->toBe('2026-12-25 08:30');
+    expect(Carbon::parse($post->fresh()->published_at)->format('Y-m-d H:i'))->toBe('2026-12-25 08:30');
 
     // Switching it on goes through the same publish checks as the edit form.
     $page->call('updateTableColumnState', 'is_visible', $key, true);

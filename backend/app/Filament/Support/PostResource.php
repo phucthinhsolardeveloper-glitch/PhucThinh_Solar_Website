@@ -232,7 +232,7 @@ abstract class PostResource extends Resource
 
     public static function table(Table $table): Table
     {
-        $edit = static::inlineEditing($table);
+        $edit = self::inlineEditing($table);
 
         return $table
             ->description($edit ? 'Đang sửa trên bảng: bật/tắt Hiển thị và đổi Ngày đăng, ô nào sửa là lưu ngay khi bấm ra ngoài. Tiêu đề và đường dẫn chỉ sửa trong từng bài. Bấm "Xong sửa" để thoát.' : null)

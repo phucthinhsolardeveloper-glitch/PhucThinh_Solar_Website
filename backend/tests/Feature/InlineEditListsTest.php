@@ -6,10 +6,10 @@ use App\Filament\Resources\Leads\Pages\ManageLeads;
 use App\Filament\Resources\Redirects\Pages\ManageRedirects;
 use App\Filament\Resources\SeoPages\Pages\ManageSeoPages;
 use App\Filament\Resources\Videos\Pages\ManageVideos;
-use App\Models\Banner;
 use App\Models\Brand;
 use App\Models\Lead;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 function inlineOwner(): User
@@ -59,7 +59,7 @@ it('changes a lead status and follow-up time from the list through the same audi
     $key = (string) $lead->getKey();
     $page = Livewire\Livewire::withQueryParams(['sua' => 1])->test(ManageLeads::class);
     $page->call('updateTableColumnState', 'follow_up_at', $key, '20/12/2026 09:30');
-    expect(Illuminate\Support\Carbon::parse($lead->fresh()->follow_up_at)->format('Y-m-d H:i'))->toBe('2026-12-20 09:30');
+    expect(Carbon::parse($lead->fresh()->follow_up_at)->format('Y-m-d H:i'))->toBe('2026-12-20 09:30');
     $page->call('updateTableColumnState', 'status', $key, 'contacted');
     expect($lead->fresh()->status)->toBe('contacted');
     $page->call('updateTableColumnState', 'status', $key, 'done');

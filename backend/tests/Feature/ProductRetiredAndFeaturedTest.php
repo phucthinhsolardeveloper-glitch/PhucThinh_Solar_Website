@@ -1,8 +1,10 @@
 <?php
 
 use App\Domain\Catalog\ProductDetail\ProductDetailAssembler;
+use App\Filament\Resources\Products\Pages\EditProduct;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\User;
 
 function retiredFixture(): array
 {
@@ -42,7 +44,11 @@ it('makes a preview link that lasts the days asked for and still shows the hidde
 
     $short = ProductDetailAssembler::previewUrl((int) $product->id);
     $long = ProductDetailAssembler::previewUrl((int) $product->id, 60 * 24 * 7);
-    $expires = fn (string $url) => (int) (function () use ($url) { parse_str((string) parse_url($url, PHP_URL_QUERY), $q); return $q['expires']; })();
+    $expires = fn (string $url) => (int) (function () use ($url) {
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $q);
+
+        return $q['expires'];
+    })();
 
     expect($expires($short))->toBeLessThan(now()->addMinutes(20)->timestamp)
         ->and($expires($long))->toBeGreaterThan(now()->addDays(6)->timestamp)->toBeLessThan(now()->addDays(8)->timestamp);
@@ -66,13 +72,13 @@ it('marks featured products on the card and puts them first under the Featured s
 });
 
 it('gives staff a "Link gửi khách" button that shows a 7-day link for the product', function () {
-    $owner = App\Models\User::query()->create(['name' => 'Chủ', 'username' => 'share-link-owner-'.bin2hex(random_bytes(3)), 'password' => 'test-password',
-        'role' => App\Models\User::ROLE_OWNER, 'permissions' => [], 'is_active' => true]);
+    $owner = User::query()->create(['name' => 'Chủ', 'username' => 'share-link-owner-'.bin2hex(random_bytes(3)), 'password' => 'test-password',
+        'role' => User::ROLE_OWNER, 'permissions' => [], 'is_active' => true]);
     $this->actingAs($owner, 'admin');
     [$tag, , $sub] = retiredFixture();
     $product = Product::query()->create(['name' => 'Đèn gửi khách '.$tag, 'slug' => 'den-gui-khach-'.$tag, 'category_id' => $sub->id, 'is_visible' => false]);
 
-    $page = Livewire\Livewire::test(App\Filament\Resources\Products\Pages\EditProduct::class, ['record' => $product->id])->assertActionExists('share')->mountAction('share');
+    $page = Livewire\Livewire::test(EditProduct::class, ['record' => $product->id])->assertActionExists('share')->mountAction('share');
     $link = $page->instance()->mountedActions[0]['data']['link'];
     parse_str((string) parse_url($link, PHP_URL_QUERY), $query);
 

@@ -73,8 +73,8 @@ final class NewFeatures
             }
         }
         if ($now !== $seen) {
-            DB::table($user->getTable())->where('id', $user->getKey())->update(['seen_features' => json_encode(array_values($now))]);
-            $user->setAttribute('seen_features', json_encode(array_values($now)));
+            DB::table($user->getTable())->where('id', $user->getKey())->update(['seen_features' => json_encode($now)]);
+            $user->setAttribute('seen_features', json_encode($now));
             $user->syncOriginal();
         }
     }

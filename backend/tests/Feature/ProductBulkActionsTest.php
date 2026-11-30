@@ -3,8 +3,10 @@
 use App\Domain\Catalog\ProductBulkUpdate;
 use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Models\Brand;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
+use Filament\Tables\Table;
 
 function bulkAdmin(array $permissions = []): User
 {
@@ -74,7 +76,7 @@ it('edits name, category, brand and prices right on the list once the pencil is 
     $this->actingAs(bulkAdmin(), 'admin');
     $product = pricedProducts(1)[0];
     $brand = Brand::query()->where('id', '<>', (int) $product->brand_id)->firstOrFail();
-    $category = App\Models\Category::query()->where('id', '<>', $product->category_id)->firstOrFail();
+    $category = Category::query()->where('id', '<>', $product->category_id)->firstOrFail();
     $key = (string) $product->getKey();
 
     Livewire\Livewire::test(ListProducts::class)->assertTableColumnDoesNotExist('regular_price');
@@ -101,5 +103,5 @@ it('edits name, category, brand and prices right on the list once the pencil is 
 it('offers 100 and 200 rows per page on lists', function () {
     $this->actingAs(bulkAdmin(), 'admin');
     Livewire\Livewire::test(ListProducts::class)->set('tableRecordsPerPage', 200)->assertSuccessful();
-    expect(Filament\Tables\Table::make(Livewire\Livewire::test(ListProducts::class)->instance())->getPaginationPageOptions())->toContain(100, 200);
+    expect(Table::make(Livewire\Livewire::test(ListProducts::class)->instance())->getPaginationPageOptions())->toContain(100, 200);
 });

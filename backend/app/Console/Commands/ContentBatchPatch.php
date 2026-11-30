@@ -349,7 +349,7 @@ final class ContentBatchPatch extends Command
             return ['error' => 'seo_title nếu có phải là chuỗi không trống'];
         }
         $relative = $proposed['markdown_file'];
-        if ($relative === '' || str_starts_with($relative, '/') || str_contains($relative, "\\")
+        if ($relative === '' || str_starts_with($relative, '/') || str_contains($relative, '\\')
             || in_array('..', explode('/', $relative), true)) {
             return ['error' => 'markdown_file phải là đường dẫn tương đối an toàn'];
         }

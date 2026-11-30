@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Domain\Analytics\CountedOrders;
 use App\Domain\Admin\DataQuality;
+use App\Domain\Analytics\CountedOrders;
 use App\Domain\Outbox\Outbox;
 use App\Mail\AdminNotification;
 use Illuminate\Console\Command;
