@@ -1,10 +1,37 @@
-# Admin — hiểu và làm cho nội dung sửa được từ Admin
+# Admin — hướng dẫn hiện hành (Filament)
 
-> **Cảnh báo kiến trúc:** một phần hướng dẫn thuộc PHP legacy. Chỉ thực thi lệnh đã đối chiếu với source hiện hành. Bắt đầu tại [Sổ tay](../SO-TAY-CHU-PROJECT.md), [CURRENT](../CURRENT.md) và [Laravel deploy](../../deploy/laravel13/README.md).
+Đối chiếu source `df4b2af9`. Admin ở `/admin` (Filament 5). Quyền: [auth-rbac](../05-security/auth-rbac.md). Ctrl/Cmd+K tìm đơn, khách, sản phẩm, bài viết; chuông ở đầu trang báo đơn, báo chuyển khoản, yêu cầu và đánh giá mới.
 
+## Việc gì ở đâu
 
-> **Lưu ý 2026-11-26:** Tài liệu này chứa chỉ dẫn từ kiến trúc PHP legacy. Không dùng đường dẫn hoặc mô hình dữ liệu cũ làm hướng dẫn sửa Laravel/Nuxt hiện hành. Xem [Sổ tay chủ project](../SO-TAY-CHU-PROJECT.md).
+| Nhóm menu | Màn | Quyền |
+|---|---|---|
+| (đầu menu) | Bảng điều khiển, Việc cần làm `/admin/viec-can-lam` | mọi tài khoản; nội dung theo quyền |
+| Bán hàng | Đơn hàng | `orders` (xác nhận tiền: `orders_payment`) |
+| Khách hàng | Yêu cầu, Đánh giá | `leads`; `reviews` (+ `reviews_moderate`) |
+| Sản phẩm | Sản phẩm, Danh mục, Thương hiệu, Khối mô tả, Chiến dịch khung, Nhập / xuất Excel `/admin/nhap-xuat-san-pham` | `catalog` (+ `catalog_bulk`) |
+| Nội dung | Bài viết, Giải pháp, Dự án, Trang hỗ trợ, Nhóm bài, Bản nháp `/admin/ban-nhap`, Mục nội dung, Bố cục trang `/admin/bo-cuc-trang`, Kế hoạch bài đăng, Lịch biên tập `/admin/lich-bien-tap` | `content` (+ `content_publish`) |
+| Hình ảnh & video | Ảnh vị trí, Album, Video, Tệp media | `media` |
+| Cài đặt bán hàng | Hình thức thanh toán, Tỉnh/thành, Phí giao hàng, Công cụ ước tính `/admin/cong-cu-uoc-tinh` | `orders`; công cụ ước tính `settings` |
+| Hệ thống | Thông tin website, SEO trang, Chuyển hướng, Chi nhánh, Mẫu email, Tích hợp `/admin/tich-hop` | `settings` |
+| Hệ thống | Chất lượng dữ liệu | `catalog` hoặc `content` |
+| Hệ thống | Tài khoản quản trị, Nhật ký thay đổi | chỉ owner |
 
+## Làm một khối nội dung sửa được từ Admin
+
+1. Xác định khối thuộc đâu: bài (`posts`), mục trang (`page_items`), ảnh vị trí (`banners`), bố cục (`page_layouts`), khối mô tả sản phẩm (`content_sections`) hay cài đặt (`settings`).
+2. Thêm migration nếu cần; thêm trường vào Resource/Page trong `backend/app/Filament`, đúng quyền.
+3. Đọc dữ liệu trong `backend/app/Domain/*`, đưa vào payload API.
+4. Cập nhật contract `frontend/shared/contracts` và component; dữ liệu rỗng phải ẩn an toàn.
+5. Test backend + frontend, rồi thao tác thử trong Admin local.
+
+Chi tiết theo màn: [danh sách sản phẩm](admin-product-list.md), [nhãn tính năng mới](../06-operations/admin-new-feature-labels.md), [giá công khai](public-price-mode.md).
+
+---
+
+# Lịch sử: hướng dẫn Admin PHP (trước 10/11/2026)
+
+> **Không còn áp dụng.** `administrator/`, `table_*`, `config-type` đã được thay bằng Filament. Giữ để truy nguyên.
 
 Cập nhật: 2026-09-17. Đường dẫn tính từ
 `domains/phucthinhsolar.com/public_html/`.

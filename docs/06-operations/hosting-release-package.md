@@ -1,5 +1,7 @@
 # Gói release đưa lên hosting
 
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Tài liệu thuộc hệ PHP/DirectAdmin hoặc giai đoạn chuyển VPS. Lệnh, script, đường dẫn `/srv/phucthinhsolar` và `public_html` trong bài không còn là hệ thống đang chạy. Hiện hành: [CURRENT](../CURRENT.md), [deploy Laravel](../../deploy/laravel13/README.md), [vận hành VPS](../06-operations/vps-operations.md), [backup](../06-operations/backup-restore.md).
+
 Script `scripts/package-hosting-release.sh` tạo hai archive từ đúng một commit
 Git, đặt ngoài webroot tại `backup/releases/`. Gói không lấy file chưa được Git
 theo dõi nên không chứa cấu hình thật, dữ liệu upload, log, cache, backup hoặc

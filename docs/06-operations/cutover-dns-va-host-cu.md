@@ -1,5 +1,7 @@
 # Cutover DNS và xử lý host cũ — hướng dẫn từng bước
 
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Tài liệu thuộc hệ PHP/DirectAdmin hoặc giai đoạn chuyển VPS. Lệnh, script, đường dẫn `/srv/phucthinhsolar` và `public_html` trong bài không còn là hệ thống đang chạy. Hiện hành: [CURRENT](../CURRENT.md), [deploy Laravel](../../deploy/laravel13/README.md), [vận hành VPS](../06-operations/vps-operations.md), [backup](../06-operations/backup-restore.md).
+
 Cập nhật: 2026-09-17. Mọi số liệu dưới đây **đo thật** từ DNS công khai
 (`dig @8.8.8.8`) và từ FTP host cũ, không lấy từ giao diện quản trị.
 

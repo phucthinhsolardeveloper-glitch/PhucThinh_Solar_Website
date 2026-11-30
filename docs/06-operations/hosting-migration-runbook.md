@@ -1,5 +1,7 @@
 # Runbook đổi hosting (phòng trường hợp nhà cung cấp cũ gây khó/phá host)
 
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Tài liệu thuộc hệ PHP/DirectAdmin hoặc giai đoạn chuyển VPS. Lệnh, script, đường dẫn `/srv/phucthinhsolar` và `public_html` trong bài không còn là hệ thống đang chạy. Hiện hành: [CURRENT](../CURRENT.md), [deploy Laravel](../../deploy/laravel13/README.md), [vận hành VPS](../06-operations/vps-operations.md), [backup](../06-operations/backup-restore.md).
+
 Ngày viết: 2026-09-12. Áp dụng cho `phucthinhsolar.com`, hosting DirectAdmin hiện
 tại (PHP 7.4.29, MariaDB 10.4.24, không SSH — chỉ FTP + phpMyAdmin).
 

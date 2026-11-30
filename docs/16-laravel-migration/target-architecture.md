@@ -1,5 +1,7 @@
 # Kiến trúc đích: backend thế hệ mới cho Nuxt
 
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Trạng thái/kế hoạch giai đoạn chuyển đổi. Hiện hành: [CURRENT](../CURRENT.md), [kiến trúc](../01-architecture/overview.md).
+
 Ngày 2026-11-07. Chủ website chốt: không chép backend cũ; dựng lại theo những gì frontend Nuxt mới
 cần, cho tùy biến sâu hơn và thông minh hơn. Tài liệu này là hướng thiết kế. Từng phần vẫn qua
 golden master trước khi thay PHP, để site không hỏng trong lúc chuyển.

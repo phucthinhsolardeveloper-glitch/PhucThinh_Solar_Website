@@ -1,5 +1,7 @@
 # Checklist bài viết — cập nhật 19/11/2026
 
+> **Hồ sơ theo mốc ngày (rà 30/11/2026):** số bài, trạng thái hiển thị và việc còn lại là tại thời điểm ghi; trạng thái hiện tại xem trong Admin và [CURRENT](../CURRENT.md).
+
 Ký hiệu đọc: ✔ mình đã đọc cả bài bản cuối · ◐ đã đọc một phần · ✘ chưa đọc bản cuối
 
 - [x] **#100** Phúc Thịnh Solar phân phối tấm pin Sharp tại Việt Nam — ĐANG HIỆN · đọc kỹ: ✔

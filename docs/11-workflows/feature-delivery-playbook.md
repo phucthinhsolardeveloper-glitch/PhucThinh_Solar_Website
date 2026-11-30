@@ -1,5 +1,7 @@
 # Playbook làm tính năng — từ yêu cầu tới production
 
+> **Nguyên tắc khảo sát và nội dung còn dùng; thứ tự triển khai, đường dẫn và lệnh là thời PHP (rà 30/11/2026).** Thứ tự hiện hành: migration Laravel → Filament (quyền) → `app/Domain` → API → contract + trang Nuxt → test → docs. Xem [Admin](../07-features/admin-guide.md), [testing](../02-development/testing.md), [deploy](../../deploy/laravel13/README.md).
+
 Cập nhật: 2026-09-17. Bổ sung chi tiết cho
 [development-workflow.md](development-workflow.md).
 

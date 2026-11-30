@@ -1,5 +1,7 @@
 # SKILLS, TOOLS & MODEL ROUTING — practical matrix
 
+> **LỊCH SỬ (rà 30/11/2026).** Ghi nhận công cụ trên máy ngày 03/11/2026; kiểm lại trước khi dùng.
+
 ## Current computer evidence (checked 2026-11-03)
 - Claude local frontend-design skill exists at ~/.claude/skills/frontend-design/SKILL.md.
 - Official Claude marketplace source exists; installation does not prove active plugin invocation.

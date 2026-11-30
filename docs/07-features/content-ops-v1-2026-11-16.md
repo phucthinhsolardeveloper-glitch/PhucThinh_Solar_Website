@@ -1,4 +1,6 @@
 # Phúc Thịnh Solar — Content Marketing Operating System v1
+
+> **Hồ sơ theo mốc ngày (rà 30/11/2026):** số bài, trạng thái hiển thị và việc còn lại là tại thời điểm ghi; trạng thái hiện tại xem trong Admin và [CURRENT](../CURRENT.md).
 Ngày: 2026-11-16 | Trạng thái: PILOT / READ-ONLY PRODUCTION | Chủ sở hữu phê duyệt: chưa ghi nhận
 
 ## 0. Mục tiêu và phạm vi

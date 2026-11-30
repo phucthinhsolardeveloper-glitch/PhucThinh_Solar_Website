@@ -1,5 +1,7 @@
 # Phúc Thịnh Solar — Kế hoạch 180 bài viết / 60 ngày
 
+> **Hồ sơ theo mốc ngày (rà 30/11/2026):** số bài, trạng thái hiển thị và việc còn lại là tại thời điểm ghi; trạng thái hiện tại xem trong Admin và [CURRENT](../CURRENT.md).
+
 ## Trạng thái triển khai
 
 - **Phạm vi:** 13/11/2026 – 11/01/2027, 3 khung giờ/ngày: **08:00, 12:00, 19:30** (Asia/Ho_Chi_Minh).

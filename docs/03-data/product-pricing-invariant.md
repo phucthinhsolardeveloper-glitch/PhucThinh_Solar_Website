@@ -1,24 +1,20 @@
-# Invariant giá sản phẩm
+# Quy tắc giá sản phẩm — Laravel hiện hành
 
-Cập nhật: 2026-09-01. Phạm vi: Admin local, chưa triển khai production.
+Đối chiếu source `df4b2af9`.
 
-`libraries/admin_product_pricing.php` là validator và normalizer dùng chung cho hai đường ghi giá sản phẩm:
+## Hiển thị
 
-- CRUD thủ công trong `administrator/sources/product.php::saveMan()`.
-- Preview/validate bulk import trong `administrator/sources/product_bulk.php`.
+[PricingPolicy](../../backend/app/Domain/Catalog/PricingPolicy.php) là quy tắc chung cho thẻ, trang sản phẩm và giỏ hàng: hiện giá khi công tắc toàn site bật, sản phẩm không `quote_only`, và có `regular_price` hoặc `sale_price`; ngược lại là báo giá. Xem [chế độ giá công khai](../07-features/public-price-mode.md).
 
-Quy tắc:
+## Đường ghi
 
-- `regular_price` và `sale_price` phải là số không âm; ô trống được chuẩn hóa thành 0.
-- Khi cả hai giá lớn hơn 0, `sale_price` không được lớn hơn `regular_price`.
-- `discount` không được tin từ input; hệ thống luôn tính lại bằng `round((regular_price - sale_price) / regular_price * 100)` và giới hạn trong khoảng 0–100.
-- Khi thiếu một trong hai giá hoặc hai giá bằng nhau, `discount = 0`.
+| Đường ghi | Kiểm tra trong source |
+|---|---|
+| Form sản phẩm Admin | không âm; `sale_price` ≤ `regular_price` ([ProductResource](../../backend/app/Filament/Resources/Products/ProductResource.php)) |
+| Sửa ngay trên danh sách | không âm; chặn `sale_price` > `regular_price` khi giá gốc > 0 (cùng file) |
+| Nhập Excel | lỗi dòng khi `regular_price` > 0 và `sale_price` > `regular_price` ([BulkPlanner](../../backend/app/Domain/Catalog/Bulk/BulkPlanner.php)) |
+| Đổi giá hàng loạt | theo phần trăm, làm tròn, không âm; bỏ qua sản phẩm chưa có giá gốc ([ProductBulkUpdate](../../backend/app/Domain/Catalog/ProductBulkUpdate.php)) |
 
-Form Admin chặn lưu nếu quan hệ giá không hợp lệ. Bulk import giữ hành vi chặn cũ nhưng dùng cùng helper, tránh hai đường ghi phát sinh invariant khác nhau.
+Phần trăm giảm được tính khi hiển thị, không nhập tay. Khi thêm đường ghi giá mới, giữ các kiểm tra trên và thêm test.
 
-Characterization và regression nằm trong:
-
-- `scripts/test-product-bulk.php`.
-- `scripts/test-product-pricing-admin-http.php`.
-
-Smoke HTTP dùng account/product fixture tạm, submit đúng form Admin và cleanup sau test. Tùy chọn `--repair-product=<id>` chỉ dùng khi có phê duyệt sửa một bản ghi local cụ thể qua form Admin; không dùng raw SQL để sửa product.
+Quy tắc thời PHP (`libraries/admin_product_pricing.php`): `git show df4b2af9:docs/03-data/product-pricing-invariant.md`.

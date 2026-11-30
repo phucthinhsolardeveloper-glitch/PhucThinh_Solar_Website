@@ -1,5 +1,7 @@
 # Báo cáo rà soát độc lập: mạch đọc và liên kết nội bộ của PTS-KT-001 đến 021
 
+> **Hồ sơ theo mốc ngày (rà 30/11/2026):** số bài, trạng thái hiển thị và việc còn lại là tại thời điểm ghi; trạng thái hiện tại xem trong Admin và [CURRENT](../CURRENT.md).
+
 Lần này mình chỉ đọc, không sửa file, không chạy lệnh, không truy vấn database. Slug bên dưới lấy từ mã nguồn (`FIRST_THREE` trong importer và cột `slug_draft` trong `calendar-180.csv`), **chưa đối chiếu với database local**. Coordinator cần tra `posts.slug` theo `editorial_plan_items.post_id` trước khi dùng. Trong `docs/07-features/` có sẵn một file `pts-content-reading-continuity-claude-cli-20261112.md.tmp` chưa được git theo dõi; file đó không phải do mình tạo và mình không đụng vào.
 
 **File nguồn đã đọc:** 21 bài `backend/resources/editorial/2026-11-12/articles/PTS-KT-0xx.md`, `calendar-180.csv`, `written-articles.json`, `photo-cover-selections.json`, `legacy-public/voice-knowledge.md`, `legacy-public/review-knowledge.json`, tiêu đề của `solutions/SOLUTION-*.md`, `backend/app/Console/Commands/EditorialCalendarImport.php`, `backend/app/Domain/News/NewsDetail.php`, `backend/app/Domain/Content/PostVisibility.php`, `backend/app/Models/Post.php` và `frontend/nuxt.config.ts`.

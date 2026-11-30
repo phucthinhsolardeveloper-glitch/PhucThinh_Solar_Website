@@ -1,5 +1,7 @@
 # Báo cáo sẵn sàng đưa website lên hosting — 2026-08-29
 
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Tài liệu thuộc hệ PHP/DirectAdmin hoặc giai đoạn chuyển VPS. Lệnh, script, đường dẫn `/srv/phucthinhsolar` và `public_html` trong bài không còn là hệ thống đang chạy. Hiện hành: [CURRENT](../CURRENT.md), [deploy Laravel](../../deploy/laravel13/README.md), [vận hành VPS](../06-operations/vps-operations.md), [backup](../06-operations/backup-restore.md).
+
 ## 1. Mục tiêu và phạm vi
 
 Tài liệu này là cổng kiểm soát trước khi đưa code và dữ liệu lên hosting production. Phạm vi hiện tại mới được xác minh trên Git và Docker local PHP 7.4; chưa có quyền triển khai, chạy migration hoặc import dữ liệu thật trên production.

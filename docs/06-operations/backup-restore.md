@@ -1,11 +1,13 @@
 # Backup / restore — Laravel hiện hành
 
-Nguồn: [backup.sh](../../deploy/laravel13/scripts/backup.sh), [backup-retention.sh](../../deploy/laravel13/scripts/backup-retention.sh), [release log](deployment-log.md). Source local 5c35860f, 26/11/2026.
+Nguồn: [backup.sh](../../deploy/laravel13/scripts/backup.sh), [backup-retention.sh](../../deploy/laravel13/scripts/backup-retention.sh), [systemd](../../deploy/laravel13/systemd). Đối chiếu `df4b2af9`; trên VPS ngày 30/11 `scripts/backup.sh` trùng SHA-256 với source.
 
-- Script backup production mặc định stack /srv/pts-laravel13, compose project pts-laravel13; yêu cầu root/sudo, runtime/stack.env và compose production đúng trên VPS. --full gồm DB, upload và Laravel storage; --db-only chỉ DB. Script dùng operation.lock, không chạy đồng thời deploy/restore.
-- runtime env chứa secret không được chép trong backup script; lưu riêng có kiểm soát quyền. Không xuất nội dung vào chat/log.
-- Xác nhận backup hoàn tất, checksum, dung lượng, phạm vi DB/media/storage; giữ bản trước release và off-host theo chính sách đã duyệt.
-- Restore rehearsal: dựng stack/DB/volume cô lập, đúng phiên bản image/schema, kiểm checksum trước giải nén, kiểm migration, health, sản phẩm, media, đơn hàng và quyền. Không overwrite DB thật; nếu cần restore production phải có quyết định và kế hoạch downtime/rollback riêng.
-- Release 63b9ff7e có backup ghi nhận trong release log; lượt tài liệu này không chạy backup/restore và chưa chứng minh bản backup khôi phục được.
+- Script cần root, stack `/srv/pts-laravel13`, compose project `pts-laravel13`, `runtime/stack.env` và `docker-compose.production.yml` (chỉ có trên VPS). Dùng `state/operation.lock`, không chạy đồng thời deploy/restore.
+- `--full`: DB, `upload/`, `storage/app`. `--db-only`: chỉ DB. Mỗi bản có `MANIFEST.txt` và `SHA256SUMS` tự kiểm.
+- Lịch: DB-only 00:15, 06:15, 12:15, 18:15; full 02:40 (Asia/Ho_Chi_Minh).
+- Giữ: 2 bản full mới nhất (`BACKUP_KEEP_FULL`), DB-only 7 ngày (`BACKUP_RETENTION_DAYS`). Helper retention phải nằm cạnh script; thiếu thì script lùi về xoay theo ngày.
+- `runtime/*.env` không nằm trong backup; giữ riêng. Không đưa nội dung vào chat/log.
+- **Chưa có bản sao ngoài VPS. Chưa ghi nhận diễn tập restore đầy đủ.**
+- Restore rehearsal: stack/DB/volume cô lập, đúng image/schema, kiểm checksum trước khi giải nén, kiểm migration, health, sản phẩm, media, đơn, quyền. Restore production cần quyết định và kế hoạch riêng; sẽ mất ghi phát sinh sau snapshot.
 
-Không dùng scripts/backup-local.sh của PHP cũ. Lịch sử: git show 5c35860f:docs/06-operations/backup-restore.md.
+Backup gần nhất thấy ngày 30/11 (chỉ liệt kê, không kiểm checksum): `20261129T194000Z-full`, `20261130T070502Z-full`, các bản DB cùng ngày. Lịch sử: `git show 5c35860f:docs/06-operations/backup-restore.md`.

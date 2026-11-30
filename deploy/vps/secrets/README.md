@@ -1,5 +1,7 @@
 # Secrets cần tạo trên VPS
 
+> **LỊCH SỬ (rà 30/11/2026).** Secret của stack PHP cũ. Hiện hành dùng `runtime/*.env` theo [deploy/laravel13](../../laravel13/README.md).
+
 Thư mục runtime: `/srv/phucthinhsolar/secrets`, owner `root`, mode `0700` —
 đây là lớp bảo vệ chính, trên host chỉ root vào được.
 

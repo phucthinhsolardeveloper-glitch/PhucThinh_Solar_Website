@@ -21,4 +21,4 @@ Một agent sở hữu một phạm vi thay đổi tại một thời điểm. N
 ## 5. Nghiệm thu và tích hợp
 Review diff theo scope, kiểm thử đúng rủi ro, xác minh ancestry khi merge. Người điều phối xác nhận không đè WIP. Tính năng chưa có bằng chứng production thì không được báo đã deploy. Cập nhật docs nghiệp vụ và trạng thái trong cùng PR/commit; không sao chép nội dung vào AGENTS, CLAUDE hay nhiều handoff.
 
-Xem [quy tắc bảo trì tài liệu](DOCUMENTATION.md).
+Xem [quy tắc bảo trì tài liệu](DOCUMENTATION.md) và [bảng phân loại](DOCUMENT-INVENTORY.md): chỉ tài liệu nhóm *hiện hành* được dùng làm chỉ dẫn.

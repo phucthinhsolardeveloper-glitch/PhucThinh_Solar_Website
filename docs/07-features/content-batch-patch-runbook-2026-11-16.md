@@ -1,5 +1,7 @@
 # Runbook: `pts:content-batch-patch`
 
+> **Rà 30/11/2026:** lệnh còn trong source; baseline, manifest và đường dẫn trong ví dụ thuộc từng đợt. Chạy xem trước, không ghi production khi chưa được phép.
+
 Lệnh này cập nhật hàng loạt nội dung bài Kiến thức (`posts.kind=article`) bằng manifest có baseline hash. Mặc định chỉ preview. Lệnh không tự duyệt: mọi item phải có `qa.state=approved`, nguồn và ảnh đã xác minh, `human_approved=true` và reviewer là người thật. Những cờ này là khai báo của quy trình biên tập; lệnh không xác minh danh tính reviewer hoặc bằng chứng nguồn thay cho con người.
 
 ## Manifest schema 1

@@ -1,5 +1,7 @@
 # QA liên kết sản phẩm cho bài Kiến thức — 2026-11-12
 
+> **Hồ sơ theo mốc ngày (rà 30/11/2026):** số bài, trạng thái hiển thị và việc còn lại là tại thời điểm ghi; trạng thái hiện tại xem trong Admin và [CURRENT](../CURRENT.md).
+
 Phạm vi: 21 bài ẩn `PTS-KT-001..021` và 12 bài live cũ. ID/tên sản phẩm trong cột đề xuất chỉ được chấp nhận khi truy vấn local xác nhận sản phẩm visible, danh mục visible, slug hợp lệ và có ảnh; không suy đoán theo tên. Manifest nguồn là `backend/resources/editorial/2026-11-12/related-products.json`.
 
 | ID | Chủ đề | Liên kết hiện có | Đề xuất verified live (ID — tên) | Lý do / rủi ro / opt-out |

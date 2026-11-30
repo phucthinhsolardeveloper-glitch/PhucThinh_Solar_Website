@@ -1,9 +1,258 @@
 # Triển khai Laravel 13 — rehearsal, staging và production
 
+Đối chiếu source `df4b2af9`, 30/11/2026. Revision đang chạy và việc chờ phát hành:
+[CURRENT](../../docs/CURRENT.md); từng lần phát hành: [deployment log](../../docs/06-operations/deployment-log.md).
+
+## Quy trình phát hành hiện hành (tóm tắt)
+
+1. Cây sạch, chọn SHA; chạy gate ở [testing](../../docs/02-development/testing.md).
+2. Build image `<sha8>-candidate` (`build-candidate.sh`), giữ manifest; chuyển đúng image đã kiểm lên VPS,
+   đối chiếu SHA-256 và image ID. Không build lại cùng tag.
+3. Migration chạy thử trên bản sao DB. Backup mới, kiểm checksum; lưu `stack.env` và danh sách image làm điểm lùi.
+4. Giữ `state/operation.lock`; đổi biến image/revision; `docker compose -p pts-laravel13 --env-file runtime/stack.env
+   -f docker-compose.yml -f docker-compose.production.yml up -d --no-deps --no-build` cho service thay đổi.
+5. `migrate --force` khi có migration; `cache:clear`; `view:clear` khi đổi Blade; khởi động lại worker.
+6. Smoke, kiểm log, ghi deployment log và CURRENT.
+
+Điểm khác giữa repo và VPS: `docker-compose.production.yml` chỉ có trên VPS; `docker-compose.yml` trên VPS có
+dòng bổ sung không có trong repo, **không chép đè** (chỉ sửa đúng phần cần đổi, lưu bản cũ, kiểm `compose config`).
+Chưa có script cutover một lệnh. Không chạm container, volume, Caddy block của hệ thống khác trên cùng VPS.
+
+`verify-candidate.sh` chỉ dành cho candidate cô lập (đòi tên DB có `candidate|staging|rehearsal`, proxy loopback,
+noindex), không chạy lên production.
+
+## Runtime và quyết định tạm thời
+
+`Caddy → Nuxt 4` cho trang public; `Caddy → Laravel 13/PHP 8.4 Apache` cho
+`/api/v1`, Admin/Livewire, upload, thumbnail, sitemap và health; `Laravel →
+MariaDB 10.11`. Nuxt gọi Laravel qua `NUXT_API_ORIGIN=http://backend:80`.
+Apache là baseline rehearsal vì repo đã có đường chạy PHP qua HTTP; quyết định
+giữa Apache, PHP-FPM và FrankenPHP để production cần benchmark cùng dữ liệu và
+tải. Không đổi runtime chỉ vì tên mới. Image backend và Nuxt phải gắn tag SHA
+bất biến; không dùng `latest` cho cutover/rollback.
+Snapshot API chuẩn nằm trong `backend/resources/api-snapshots` và được đóng
+vào backend image. Volume `app_storage` chỉ chứa state runtime; không dùng file
+còn sót từ một volume local cũ làm bằng chứng cho release mới. Các giá trị
+CSRF/checkout token biến động đã được thay bằng placeholder; mọi trường còn lại
+giữ nguyên so với bộ chuẩn cũ.
+
+View đã biên dịch cũng nằm trong `app_storage`. Bản phát hành (hoặc lùi) có đổi file `*.blade.php` phải chạy
+`php artisan view:clear` trong container backend và khởi động lại worker, nếu không có thể vẫn hiện giao diện cũ.
+
+Upload ở `${PTS_UPLOAD_DIR}` là bind mount **có thể ghi** cho Admin, nằm ngoài
+DocumentRoot PHP. `app_storage` chứa session/cache/log và `db_data` chứa MariaDB;
+không xóa chúng khi đổi image. Ảnh site có trong release và mount chỉ đọc cho
+Laravel sinh thumbnail. Kiểm quyền ghi của UID `www-data` trong upload trước
+khi mở Admin. File `.env` được loại khỏi Docker build context.
+
+## Chuẩn bị staging / candidate cô lập
+
+1. Chạy `df -h`, `du -x` theo thư mục release/upload/backup và `docker system df -v`.
+   Xác nhận đủ chỗ cho dump DB, bản sao upload, image mới và rollback image.
+2. Tạo `runtime/stack.env` từ `stack.env.example` và `runtime/backend.env` từ
+   `backend.env.example`, đều mode `0600`. Chỉ backend nhận app secrets;
+   Nuxt không nhận DB/root password hay APP_KEY. Giữ
+   `APP_LOCALE=vi` và `APP_TIMEZONE=Asia/Ho_Chi_Minh` **trước khi import**.
+   Thiếu timezone làm ngày sửa bài gần nửa đêm lệch một ngày trong snapshot.
+   Dùng APP_KEY,
+   mật khẩu DB và secret riêng của staging. Điền `APP_URL` đúng origin truy cập;
+   Giữ VNPay ở sandbox và
+   `VNPAY_ACTIVE=0` cho đến khi callback test đạt. Giữ `RECAPTCHA_ACTIVE=false`
+   chỉ trên staging; production phải có key và gate kiểm hoạt động. Mail dùng
+   `log`/hộp thử, không gửi khách thật. Vận chuyển chỉ còn Nhất Tín: giữ `NTL_MODE=mock`
+   (trên `APP_ENV=production` checkout dùng bảng phí khu vực, Admin không tạo vận đơn MOCK),
+   lên sandbox khi có tài khoản và đã đối chiếu mã tỉnh/phường.
+3. Chép upload và một dump database **vào thư mục staging riêng**, đối chiếu
+   checksum. Dump MariaDB nên dùng `--single-transaction --quick`, không chứa
+   `CREATE DATABASE`/`USE` để nạp vào DB candidate. Chỉ dùng dữ liệu được phép
+   trên staging; không đưa dump/ảnh chứa PII vào Git hoặc báo cáo.
+4. Chốt commit sạch, đặt `PTS_SOURCE_REVISION` bằng **SHA đầy đủ** của commit và
+   tag hai image theo 8 ký tự đầu (`<sha8>-candidate`). Từ thư mục này chạy
+   `./build-candidate.sh runtime/stack.env`. Script gắn revision label và ghi
+   image ID vào `runtime/release-manifest.json`. Để chạy đúng bản đã thử trên
+   VPS, chuyển **chính hai image** bằng registry digest hoặc `docker save` /
+   `docker load` cùng manifest; đối chiếu SHA-256 file tar và image ID. Không
+   build lại cùng tag trên VPS rồi giả định bytes giống nhau. Đo chỗ trống
+   trước khi tạo tar. Sau đó `docker compose --env-file runtime/stack.env up -d db`.
+5. Nạp dump vào DB candidate qua `docker compose exec -T db`, rồi
+   `docker compose run --rm --no-deps backend php artisan migrate --force`.
+   So counts, quan hệ, orphan, tiền, content inheritance, user/SEO/media.
+   (Lệnh nhập từ PHP đã bỏ khỏi source ngày 10/11/2026; commit cuối còn lệnh là `b64dbfda`.)
+6. `docker compose --env-file runtime/stack.env up -d backend nuxt proxy`.
+   Chạy `./verify-candidate.sh runtime/stack.env runtime/release-manifest.json`:
+   gate so image ID của **container đang chạy** với manifest, DB chỉ nằm trong
+   stack tách biệt, env contract (APP_KEY/URL/timezone/session/mail/VNPay),
+   quyền ghi upload/storage của `www-data`, migration không pending, snapshot
+   API khớp, route chính 200 và candidate noindex. Nếu fail thì giữ route cũ;
+   chẩn đoán DB/image/config
+   trước khi thử lại. Kiểm thêm `/upload/*`, `/thumbs/*` và response 404. Chạy
+   `site-audit`, `shop-flow`, `admin-screens`, bảo mật và benchmark trên origin
+   staging. Script Admin chỉ mở màn; CRUD/RBAC/save phải có kiểm riêng.
+
+Trước khi đưa staging ra tên miền, cấu hình Caddy đang phục vụ VPS để proxy
+hostname staging tới `127.0.0.1:18085`; giữ lớp noindex trong Caddy ứng viên.
+Không thay route của training/ZCRM. Kiểm hostname và TLS qua proxy thật.
+
+## Backup, cutover và rollback
+
+- Trước cutover: giữ dump DB, bản sao upload, checksum, image IDs,
+  Caddyfile đang chạy và release/commit cũ. Thử restore dump vào DB clone mới,
+  không chỉ kiểm file tồn tại. Phân biệt bản sao này với snapshot VPS CloudFly.
+- Mỗi release phải có **cùng image ID** ở candidate đã kiểm và VPS staging.
+  Ghi manifest, checksum tar/digest registry, migration batch, số dòng quan
+  trọng, kết quả snapshot và route smoke. Migration luôn chạy trên DB clone
+  trước; khi cutover được duyệt, tạo backup mới rồi mới áp migration lên DB đích.
+  Nếu migration đổi schema không tương thích image cũ, rollback cần DB snapshot
+  hoặc forward fix đã diễn tập, không chỉ đổi tag image.
+- `Caddyfile.production-site` chỉ là **site block ứng viên** để merge vào Caddy
+  hiện có sau duyệt. Kiểm network của Caddy cũ rồi mới nối tới container mới;
+  không thay toàn bộ Caddyfile. Chạy `caddy validate` trên cấu hình đã merge,
+  lưu bản trước, thử route bằng `--resolve`, rồi mới reload.
+- Rollback thường là đổi lại image và `stack.env` đã lưu. Nếu migration không tương thích image cũ, cần
+  forward fix hoặc kế hoạch restore riêng. Không tự restore DB production vì sẽ mất dữ liệu ghi sau snapshot.
+- Sau cutover cần giám sát 5xx, log, form, checkout, callback, SEO/404, media
+  và image ID đang chạy; giữ current + previous image/release và 1–2 backup đầy đủ.
+
+## Gate chưa đóng (ghi từ trước cutover, vẫn chưa có bằng chứng hoàn tất)
+
+Chưa có staging runtime trên VPS, benchmark Apache/FPM/FrankenPHP, diễn tập restore và
+rollback qua Caddy thật. Phải có chủ project duyệt rõ trước mọi thao tác production.
+
+## Cutover thật 2026-11-10
+
+Production đã chạy `pts-laravel13` (`f5aac548-candidate`) từ 11:12 ngày
+2026-11-10. Chi tiết và bằng chứng: `docs/06-operations/deployment-log.md`.
+Hai cái bẫy đã gặp, lần sau tránh:
+
+- **Caddyfile bind mount theo inode.** `/srv/phucthinhsolar/Caddyfile` được gắn
+  vào `phucthinhsolar-proxy-1` dạng bind một file. Nếu thay file bằng cách tạo
+  file mới (đổi inode), container vẫn đọc file cũ, `docker cp` báo *device or
+  resource busy* và ghi thẳng vào container báo *read-only file system*; chỉ
+  `caddy reload` thì nạp lại đúng cấu hình cũ. Cách đúng: ghi đè **tại chỗ**
+  (`cat mới > /srv/phucthinhsolar/Caddyfile`) rồi `caddy reload`, hoặc
+  `docker restart phucthinhsolar-proxy-1` để Docker gắn lại file hiện tại. So
+  inode hai phía (`stat -c %i`) trước khi kết luận cấu hình đã vào.
+- **Mạng `data` là `internal: true`.** Container chỉ nằm trên mạng này không có
+  đường ra Internet, nên `worker` không gửi được mail (DNS hỏng với máy chủ
+  SMTP). `worker` nay nằm trên `data` + `egress`. Dịch vụ mới nào cần gọi ra
+  ngoài phải có một mạng không internal. `scheduler` hiện chỉ ở mạng `data`:
+  nó đọc ghi DB và file, gửi mail qua hàng đợi cho `worker`. Riêng
+  `pts:shipments-track` gọi API Nhất Tín, nên trước khi bật Nhất Tín ở chế độ
+  gọi thật phải cho `scheduler` đường ra ngoài.
+- **`scheduler` phải mount giống `worker` (upload, assets, storage).** Thiếu
+  `/srv/upload` thì `pts:media` thoát mã 1 và `pts:data-quality`, báo cáo tuần
+  đếm mọi sản phẩm là thiếu ảnh. `verify-candidate.sh` kiểm điều kiện này. File
+  `docker-compose.yml` trên VPS phải được cập nhật cùng release rồi tạo lại
+  `scheduler`; chỉ đổi image là chưa đủ.
+
+Rollback: stack PHP cũ **đã gỡ** ngày 2026-11-10 theo yêu cầu chủ website, sau
+khi tải bản lưu đầy đủ về máy chủ sở hữu. Quay lại bản PHP nay phải dựng lại từ
+tag `legacy-php-before-laravel13`, ảnh `phucthinhsolar-web:2d151211971a` /
+`phucthinhsolar-nuxt:2d151211971a` (vẫn còn trên VPS),
+`docker-compose.yml.pre-laravel-20261110`, `Caddyfile.pre-laravel-20261110T034425Z`
+và dump DB trong bản lưu — tính bằng giờ, không phải bằng phút.
+
+## Trang bảo trì
+
+`maintenance.html` là trang khách thấy khi website tạm dừng. Nó tự chứa hoàn toàn (logo nhúng
+thẳng dạng webp base64, không gọi phông chữ hay script bên ngoài) vì lúc bật thì Laravel và Nuxt
+có thể đang tắt.
+
+```bash
+/srv/pts-laravel13/app/deploy/laravel13/scripts/maintenance.sh on      # bật
+/srv/pts-laravel13/app/deploy/laravel13/scripts/maintenance.sh status  # xem đang ở chế độ nào
+/srv/pts-laravel13/app/deploy/laravel13/scripts/maintenance.sh off     # mở lại
+```
+
+Khi bật: trang công khai trả **503 + Retry-After** (Google hiểu là tạm thời, giữ nguyên thứ hạng;
+trả 200 hay 404 mới là cái làm mất hạng), kèm `noindex` và `no-store`. `/admin`, `/api/v1/*`,
+`/upload`, `/thumbs` vẫn chạy nên vẫn vào Admin làm việc và kiểm tra được trong lúc bảo trì.
+
+Script tự kiểm tra cấu hình bằng `caddy validate` trước khi nạp, và ghi đè **tại chỗ** lên
+`/srv/phucthinhsolar/Caddyfile` (xem bẫy inode ở phần Cutover).
+
+Đã diễn tập bật/tắt trên container Caddy riêng ngày 2026-11-10: 200 → 503 → 200, Admin và API giữ 200.
+
+## Backup của stack production
+
+`scripts/backup.sh` (cài ở `/srv/pts-laravel13/scripts/backup.sh`) và hai unit
+trong `systemd/`:
+
+| Việc | Lịch | Nội dung |
+|---|---|---|
+| `pts-laravel13-db-backup.timer` | 00:15, 06:15, 12:15, 18:15 | dump `pts_app` (~1,8 MB) |
+| `pts-laravel13-backup.timer` | 02:40 hằng ngày | dump + `upload` + `storage/app` (~1,1 GB) |
+
+Giữ 2 bản full mới nhất (`BACKUP_KEEP_FULL`) và bản DB-only 7 ngày (`BACKUP_RETENTION_DAYS`),
+theo `scripts/backup-retention.sh` cài cạnh `backup.sh`. Mỗi bản có `SHA256SUMS` tự kiểm ngay sau
+khi tạo và `MANIFEST.txt` ghi `source_revision`. Script **không** chép
+`runtime/*.env` vì file đó chứa mật khẩu.
+
+Chạy tay: `systemctl start pts-laravel13-backup.service` hoặc
+`/srv/pts-laravel13/scripts/backup.sh --db-only`.
+
+**Chưa có bản sao ứng dụng ngoài VPS.** Script in cảnh báo mỗi lần chạy và không gọi uploader nào;
+bản sao ngoài máy chủ cần được triển khai riêng. Snapshot của nhà cung cấp VPS là lớp bảo vệ khác.
+
+## Incremental release 2026-11-10 — d2c529e0
+
+> Lịch sử: “current images” trong mục này là tại 10/11.
+
+- Exact backend/Nuxt images were built locally, verified on the isolated
+  production-data candidate, and loaded from the checksummed archive recorded in
+  the deployment log. Production `stack.env` was saved first at
+  `/srv/pts-laravel13/releases/rollback-d2c529e0/stack.env.before`.
+- Full backup before migration:
+  `/srv/pts-laravel13/backups/20261110T085016Z-full` (all checksums passed).
+- Migrations `2026_11_10_001700`, `001800` and `001900` completed. Product count
+  remained 399; orphan count 0; 68 garden lights moved to four child groups. Old
+  category paths return 301, new paths and representative PDP URLs return 200.
+- Current images are `pts-laravel13-backend:d2c529e0-candidate` and
+  `pts-laravel13-nuxt:d2c529e0-candidate`. Rollback images remain
+  `f5aac548-candidate`; restore the saved environment file and recreate only
+  backend, Nuxt, worker and scheduler. Keep the migrated DB unless a reviewed
+  data recovery plan says otherwise.
+- No dedicated staging VPS, off-host backup, or full Caddy rollback rehearsal
+  was completed in this release. The candidate used a separate DB restored from
+  the current production backup. The desktop Products table audit reported a
+  24 px internal overflow; row actions remained visible and no server/JS errors
+  were found.
+
+## Editorial content release — 180 bài / 60 ngày (2026-11-12)
+
+> Lịch sử đợt nhập 12/11; không chạy lại nếu chưa đối chiếu dữ liệu hiện tại.
+
+Release source gồm 180 vị trí bài viết (13/11/2026 – 11/01/2027), 21 bản thảo ẩn,
+177 bìa kế hoạch có logo chính thức cùng các ảnh/infographic của đợt trước.
+Phải chạy bước nhập dữ liệu sau khi deploy backend/Nuxt; build image **không tự nhập** CSV/Markdown vào database.
+
+Trên máy triển khai sau khi xác nhận bản backup DB + upload hợp lệ:
+
+```bash
+bash deploy/laravel13/scripts/release-editorial-content.sh --preview
+PTS_EDITORIAL_BACKUP_VERIFIED=1 bash deploy/laravel13/scripts/release-editorial-content.sh --apply
+```
+
+Màn Admin local: `/admin/editorial-plan-items` (kế hoạch) và `/admin/lich-bien-tap` (lịch tháng).
+Cả 21 bài vẫn `is_visible=false`, ngày giờ chỉ là dự kiến và không tự công khai.
+Thông tin và checklist: `docs/07-features/editorial-plan-180-2026-11-12.md`.
+
+### Nội dung 21 bài và sản phẩm liên quan
+
+Các bài PTS-KT-016..021 đã có thân bài nhưng thiếu ảnh cuối cùng được cấp quyền, chưa được xuất bản. Sau khi nhập dữ liệu lịch bằng release-editorial-content.sh và xác nhận danh mục sản phẩm thực tế, xem trước kết quả gợi ý bằng lệnh (không ghi DB):
+
+    docker exec pts-laravel13-backend php artisan pts:editorial-product-links
+
+Bước --apply cho sản phẩm chỉ được chạy riêng sau khi duyệt báo cáo, DB backup và bảo đảm quyền. Production còn yêu cầu --production-approved. Không để một bước deploy image tự bật hiển thị hay ghi đè lựa chọn sản phẩm thủ công.
+
+## Lịch sử: trạng thái ghi trong README ngày 12/11 và trước đó
+
+> Các mốc dưới đây không phải trạng thái hiện tại.
+
 > **Cập nhật 2026-11-26:** release mới nhất ghi nhận là 63b9ff7e; xem [CURRENT](../../docs/CURRENT.md) và [deployment log](../../docs/06-operations/deployment-log.md). Snapshot 12/11 bên dưới là lịch sử.
 
 
-## Trạng thái hiện tại — 2026-11-12
+### Trạng thái hiện tại — 2026-11-12
 
 Production đang chạy release `f62158bb` (Laravel 13 + Nuxt 4; trước đó `83a74afa`) trên stack
 `pts-laravel13`. Source release đã push `master`; backend, Nuxt, worker và
@@ -122,228 +371,3 @@ bảng thông số hiển thị trên trang không đổi dòng nào, chạy l�
 **Khi lên production (theo thứ tự, sau backup DB):** `php artisan migrate --force` → `php artisan pts:normalize-specs`
 (xem thử) → `php artisan pts:normalize-specs --apply` → `php artisan cache:clear`. Sau đó mở trang chủ xem nguồn có
 `GTM-57TJSRVM`, mở `/google-shopping.xml` (chỉ có sản phẩm đã có ảnh Shopping ≥ 500 px, có mã, có giá; 404 khi đang ẩn giá).
-
-## Runtime và quyết định tạm thời
-
-`Caddy → Nuxt 4` cho trang public; `Caddy → Laravel 13/PHP 8.4 Apache` cho
-`/api/v1`, Admin/Livewire, upload, thumbnail, sitemap và health; `Laravel →
-MariaDB 10.11`. Nuxt gọi Laravel qua `NUXT_API_ORIGIN=http://backend:80`.
-Apache là baseline rehearsal vì repo đã có đường chạy PHP qua HTTP; quyết định
-giữa Apache, PHP-FPM và FrankenPHP để production cần benchmark cùng dữ liệu và
-tải. Không đổi runtime chỉ vì tên mới. Image backend và Nuxt phải gắn tag SHA
-bất biến; không dùng `latest` cho cutover/rollback.
-Snapshot API chuẩn nằm trong `backend/resources/api-snapshots` và được đóng
-vào backend image. Volume `app_storage` chỉ chứa state runtime; không dùng file
-còn sót từ một volume local cũ làm bằng chứng cho release mới. Các giá trị
-CSRF/checkout token biến động đã được thay bằng placeholder; mọi trường còn lại
-giữ nguyên so với bộ chuẩn cũ.
-
-View đã biên dịch cũng nằm trong `app_storage`. Bản phát hành (hoặc lùi) có đổi file `*.blade.php` phải chạy
-`php artisan view:clear` trong container backend và khởi động lại worker, nếu không có thể vẫn hiện giao diện cũ.
-
-Upload ở `${PTS_UPLOAD_DIR}` là bind mount **có thể ghi** cho Admin, nằm ngoài
-DocumentRoot PHP. `app_storage` chứa session/cache/log và `db_data` chứa MariaDB;
-không xóa chúng khi đổi image. Ảnh site có trong release và mount chỉ đọc cho
-Laravel sinh thumbnail. Kiểm quyền ghi của UID `www-data` trong upload trước
-khi mở Admin. File `.env` được loại khỏi Docker build context.
-
-## Chuẩn bị staging ngắn nhất
-
-1. Chạy `df -h`, `du -x` theo thư mục release/upload/backup và `docker system df -v`.
-   Xác nhận đủ chỗ cho dump DB, bản sao upload, image mới và rollback image.
-2. Tạo `runtime/stack.env` từ `stack.env.example` và `runtime/backend.env` từ
-   `backend.env.example`, đều mode `0600`. Chỉ backend nhận app secrets;
-   Nuxt không nhận DB/root password hay APP_KEY. Giữ
-   `APP_LOCALE=vi` và `APP_TIMEZONE=Asia/Ho_Chi_Minh` **trước khi import**.
-   Thiếu timezone làm ngày sửa bài gần nửa đêm lệch một ngày trong snapshot.
-   Dùng APP_KEY,
-   mật khẩu DB và secret riêng của staging. Điền `APP_URL` đúng origin truy cập;
-   Compose gắn kết nối `legacy` vào chính DB candidate để import `table_*`
-   trong clone. Giữ VNPay ở sandbox và
-   `VNPAY_ACTIVE=0` cho đến khi callback test đạt. Giữ `RECAPTCHA_ACTIVE=false`
-   chỉ trên staging; production phải có key và gate kiểm hoạt động. Mail dùng
-   `log`/hộp thử, không gửi khách thật. Vận chuyển chỉ còn Nhất Tín: giữ `NTL_MODE=mock`
-   (trên `APP_ENV=production` checkout dùng bảng phí khu vực, Admin không tạo vận đơn MOCK),
-   lên sandbox khi có tài khoản và đã đối chiếu mã tỉnh/phường.
-3. Chép upload và một dump legacy **vào thư mục staging riêng**, đối chiếu
-   checksum. Dump MariaDB nên dùng `--single-transaction --quick`, không chứa
-   `CREATE DATABASE`/`USE` để nạp vào DB candidate. Chỉ dùng dữ liệu được phép
-   trên staging; không đưa dump/ảnh chứa PII vào Git hoặc báo cáo.
-4. Chốt commit sạch, đặt `PTS_SOURCE_REVISION` bằng **SHA đầy đủ** của commit và
-   tag hai image theo 8 ký tự đầu (`<sha8>-candidate`). Từ thư mục này chạy
-   `./build-candidate.sh runtime/stack.env`. Script gắn revision label và ghi
-   image ID vào `runtime/release-manifest.json`. Để chạy đúng bản đã thử trên
-   VPS, chuyển **chính hai image** bằng registry digest hoặc `docker save` /
-   `docker load` cùng manifest; đối chiếu SHA-256 file tar và image ID. Không
-   build lại cùng tag trên VPS rồi giả định bytes giống nhau. Đo chỗ trống
-   trước khi tạo tar. Sau đó `docker compose --env-file runtime/stack.env up -d db`.
-5. Nạp dump vào DB candidate qua `docker compose exec -T db`, rồi
-   `docker compose run --rm --no-deps backend php artisan migrate --force`.
-   So counts, quan hệ, orphan, tiền, content inheritance, user/SEO/media.
-   (Lệnh nhập từ bản PHP cũ `pts:import-legacy` đã bỏ khỏi mã nguồn ngày
-   2026-11-10 sau khi chuyển hệ thống xong; cần đọc lại thì lấy ở lịch sử git,
-   commit cuối còn lệnh này là `b64dbfda`.)
-6. `docker compose --env-file runtime/stack.env up -d backend nuxt proxy`.
-   Chạy `./verify-candidate.sh runtime/stack.env runtime/release-manifest.json`:
-   gate so image ID của **container đang chạy** với manifest, DB chỉ nằm trong
-   stack tách biệt, env contract (APP_KEY/URL/timezone/session/mail/VNPay),
-   quyền ghi upload/storage của `www-data`, migration không pending, snapshot
-   API khớp, route chính 200 và candidate noindex. Nếu fail thì giữ route cũ;
-   chẩn đoán DB/image/config
-   trước khi thử lại. Kiểm thêm `/upload/*`, `/thumbs/*` và response 404. Chạy
-   `site-audit`, `shop-flow`, `admin-screens`, bảo mật và benchmark trên origin
-   staging. Script Admin chỉ mở màn; CRUD/RBAC/save phải có kiểm riêng.
-
-Trước khi đưa staging ra tên miền, cấu hình Caddy đang phục vụ VPS để proxy
-hostname staging tới `127.0.0.1:18085`; giữ lớp noindex trong Caddy ứng viên.
-Không thay route của training/ZCRM. Kiểm hostname và TLS qua proxy thật.
-
-## Backup, cutover và rollback
-
-- Trước import/cutover: giữ dump DB legacy, bản sao upload, checksum, image IDs,
-  Caddyfile đang chạy và release/commit cũ. Thử restore dump vào DB clone mới,
-  không chỉ kiểm file tồn tại. Phân biệt bản sao này với snapshot VPS CloudFly.
-- Mỗi release phải có **cùng image ID** ở candidate đã kiểm và VPS staging.
-  Ghi manifest, checksum tar/digest registry, migration batch, số dòng quan
-  trọng, kết quả snapshot và route smoke. Migration luôn chạy trên DB clone
-  trước; khi cutover được duyệt, tạo backup mới rồi mới áp migration lên DB đích.
-  Nếu migration đổi schema không tương thích image cũ, rollback cần DB snapshot
-  hoặc forward fix đã diễn tập, không chỉ đổi tag image.
-- `Caddyfile.production-site` chỉ là **site block ứng viên** để merge vào Caddy
-  hiện có sau duyệt. Kiểm network của Caddy cũ rồi mới nối tới container mới;
-  không thay toàn bộ Caddyfile. Chạy `caddy validate` trên cấu hình đã merge,
-  lưu bản trước, thử route bằng `--resolve`, rồi mới reload.
-- Rollback route/image chỉ an toàn nếu chưa có write trên Laravel. Khi Admin,
-  lead hoặc order đã ghi vào DB mới, quay lại PHP cũ sẽ tạo hai nguồn dữ liệu;
-  cần đóng băng write, đối soát và kế hoạch replay/restore cụ thể trước cutover.
-  Không tự restore DB production vì sẽ mất write phát sinh sau snapshot.
-- Sau cutover cần giám sát 5xx, log, form, checkout, callback, SEO/404, media
-  và image ID đang chạy; giữ current + previous image/release và 1–2 backup đầy đủ.
-
-## Gate chưa đóng trước cutover ngày 2026-11-10 (lịch sử)
-
-Chưa có staging runtime trên VPS, benchmark Apache/FPM/FrankenPHP, restore và
-rollback rehearsal qua Caddy thật. Phải có chủ project duyệt rõ trước mọi thao
-tác production.
-
-## Cutover thật 2026-11-10
-
-Production đã chạy `pts-laravel13` (`f5aac548-candidate`) từ 11:12 ngày
-2026-11-10. Chi tiết và bằng chứng: `docs/06-operations/deployment-log.md`.
-Hai cái bẫy đã gặp, lần sau tránh:
-
-- **Caddyfile bind mount theo inode.** `/srv/phucthinhsolar/Caddyfile` được gắn
-  vào `phucthinhsolar-proxy-1` dạng bind một file. Nếu thay file bằng cách tạo
-  file mới (đổi inode), container vẫn đọc file cũ, `docker cp` báo *device or
-  resource busy* và ghi thẳng vào container báo *read-only file system*; chỉ
-  `caddy reload` thì nạp lại đúng cấu hình cũ. Cách đúng: ghi đè **tại chỗ**
-  (`cat mới > /srv/phucthinhsolar/Caddyfile`) rồi `caddy reload`, hoặc
-  `docker restart phucthinhsolar-proxy-1` để Docker gắn lại file hiện tại. So
-  inode hai phía (`stat -c %i`) trước khi kết luận cấu hình đã vào.
-- **Mạng `data` là `internal: true`.** Container chỉ nằm trên mạng này không có
-  đường ra Internet, nên `worker` không gửi được mail (DNS hỏng với máy chủ
-  SMTP). `worker` nay nằm trên `data` + `egress`. Dịch vụ mới nào cần gọi ra
-  ngoài phải có một mạng không internal. `scheduler` hiện chỉ ở mạng `data`:
-  nó đọc ghi DB và file, gửi mail qua hàng đợi cho `worker`. Riêng
-  `pts:shipments-track` gọi API Nhất Tín, nên trước khi bật Nhất Tín ở chế độ
-  gọi thật phải cho `scheduler` đường ra ngoài.
-- **`scheduler` phải mount giống `worker` (upload, assets, storage).** Thiếu
-  `/srv/upload` thì `pts:media` thoát mã 1 và `pts:data-quality`, báo cáo tuần
-  đếm mọi sản phẩm là thiếu ảnh. `verify-candidate.sh` kiểm điều kiện này. File
-  `docker-compose.yml` trên VPS phải được cập nhật cùng release rồi tạo lại
-  `scheduler`; chỉ đổi image là chưa đủ.
-
-Rollback: stack PHP cũ **đã gỡ** ngày 2026-11-10 theo yêu cầu chủ website, sau
-khi tải bản lưu đầy đủ về máy chủ sở hữu. Quay lại bản PHP nay phải dựng lại từ
-tag `legacy-php-before-laravel13`, ảnh `phucthinhsolar-web:2d151211971a` /
-`phucthinhsolar-nuxt:2d151211971a` (vẫn còn trên VPS),
-`docker-compose.yml.pre-laravel-20261110`, `Caddyfile.pre-laravel-20261110T034425Z`
-và dump DB trong bản lưu — tính bằng giờ, không phải bằng phút.
-
-## Trang bảo trì
-
-`maintenance.html` là trang khách thấy khi website tạm dừng. Nó tự chứa hoàn toàn (logo nhúng
-thẳng dạng webp base64, không gọi phông chữ hay script bên ngoài) vì lúc bật thì Laravel và Nuxt
-có thể đang tắt.
-
-```bash
-/srv/pts-laravel13/app/deploy/laravel13/scripts/maintenance.sh on      # bật
-/srv/pts-laravel13/app/deploy/laravel13/scripts/maintenance.sh status  # xem đang ở chế độ nào
-/srv/pts-laravel13/app/deploy/laravel13/scripts/maintenance.sh off     # mở lại
-```
-
-Khi bật: trang công khai trả **503 + Retry-After** (Google hiểu là tạm thời, giữ nguyên thứ hạng;
-trả 200 hay 404 mới là cái làm mất hạng), kèm `noindex` và `no-store`. `/admin`, `/api/v1/*`,
-`/upload`, `/thumbs` vẫn chạy nên vẫn vào Admin làm việc và kiểm tra được trong lúc bảo trì.
-
-Script tự kiểm tra cấu hình bằng `caddy validate` trước khi nạp, và ghi đè **tại chỗ** lên
-`/srv/phucthinhsolar/Caddyfile` (xem bẫy inode ở phần Cutover).
-
-Đã diễn tập bật/tắt trên container Caddy riêng ngày 2026-11-10: 200 → 503 → 200, Admin và API giữ 200.
-
-## Backup của stack production
-
-`scripts/backup.sh` (cài ở `/srv/pts-laravel13/scripts/backup.sh`) và hai unit
-trong `systemd/`:
-
-| Việc | Lịch | Nội dung |
-|---|---|---|
-| `pts-laravel13-db-backup.timer` | 00:15, 06:15, 12:15, 18:15 | dump `pts_app` (~1,8 MB) |
-| `pts-laravel13-backup.timer` | 02:40 hằng ngày | dump + `upload` + `storage/app` (~1,1 GB) |
-
-Giữ 7 ngày (`BACKUP_RETENTION_DAYS`). Mỗi bản có `SHA256SUMS` tự kiểm ngay sau
-khi tạo và `MANIFEST.txt` ghi `source_revision`. Script **không** chép
-`runtime/*.env` vì file đó chứa mật khẩu.
-
-Chạy tay: `systemctl start pts-laravel13-backup.service` hoặc
-`/srv/pts-laravel13/scripts/backup.sh --db-only`.
-
-**Chưa có bản sao ngoài VPS.** Script in cảnh báo mỗi lần chạy; muốn bỏ cảnh báo
-thì đặt `/usr/local/sbin/pts-backup-offsite` như stack cũ từng dự tính.
-
-## Incremental release 2026-11-10 — d2c529e0
-
-- Exact backend/Nuxt images were built locally, verified on the isolated
-  production-data candidate, and loaded from the checksummed archive recorded in
-  the deployment log. Production `stack.env` was saved first at
-  `/srv/pts-laravel13/releases/rollback-d2c529e0/stack.env.before`.
-- Full backup before migration:
-  `/srv/pts-laravel13/backups/20261110T085016Z-full` (all checksums passed).
-- Migrations `2026_11_10_001700`, `001800` and `001900` completed. Product count
-  remained 399; orphan count 0; 68 garden lights moved to four child groups. Old
-  category paths return 301, new paths and representative PDP URLs return 200.
-- Current images are `pts-laravel13-backend:d2c529e0-candidate` and
-  `pts-laravel13-nuxt:d2c529e0-candidate`. Rollback images remain
-  `f5aac548-candidate`; restore the saved environment file and recreate only
-  backend, Nuxt, worker and scheduler. Keep the migrated DB unless a reviewed
-  data recovery plan says otherwise.
-- No dedicated staging VPS, off-host backup, or full Caddy rollback rehearsal
-  was completed in this release. The candidate used a separate DB restored from
-  the current production backup. The desktop Products table audit reported a
-  24 px internal overflow; row actions remained visible and no server/JS errors
-  were found.
-
-## Editorial content release — 180 bài / 60 ngày (2026-11-12)
-
-Release source gồm 180 vị trí bài viết (13/11/2026 – 11/01/2027), 21 bản thảo ẩn,
-177 bìa kế hoạch có logo chính thức cùng các ảnh/infographic của đợt trước.
-Phải chạy bước nhập dữ liệu sau khi deploy backend/Nuxt; build image **không tự nhập** CSV/Markdown vào database.
-
-Trên máy triển khai sau khi xác nhận bản backup DB + upload hợp lệ:
-
-```bash
-bash deploy/laravel13/scripts/release-editorial-content.sh --preview
-PTS_EDITORIAL_BACKUP_VERIFIED=1 bash deploy/laravel13/scripts/release-editorial-content.sh --apply
-```
-
-Màn Admin local: `/admin/editorial-plan-items` (kế hoạch) và `/admin/lich-bien-tap` (lịch tháng).
-Cả 21 bài vẫn `is_visible=false`, ngày giờ chỉ là dự kiến và không tự công khai.
-Thông tin và checklist: `docs/07-features/editorial-plan-180-2026-11-12.md`.
-
-### Nội dung 21 bài và sản phẩm liên quan
-
-Các bài PTS-KT-016..021 đã có thân bài nhưng thiếu ảnh cuối cùng được cấp quyền, chưa được xuất bản. Sau khi nhập dữ liệu lịch bằng release-editorial-content.sh và xác nhận danh mục sản phẩm thực tế, xem trước kết quả gợi ý bằng lệnh (không ghi DB):
-
-    docker exec pts-laravel13-backend php artisan pts:editorial-product-links
-
-Bước --apply cho sản phẩm chỉ được chạy riêng sau khi duyệt báo cáo, DB backup và bảo đảm quyền. Production còn yêu cầu --production-approved. Không để một bước deploy image tự bật hiển thị hay ghi đè lựa chọn sản phẩm thủ công.

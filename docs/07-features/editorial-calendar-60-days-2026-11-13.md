@@ -1,5 +1,7 @@
 # Lịch nội dung Phúc Thịnh Solar — 180 bài / 60 ngày
 
+> **Hồ sơ theo mốc ngày (rà 30/11/2026):** số bài, trạng thái hiển thị và việc còn lại là tại thời điểm ghi; trạng thái hiện tại xem trong Admin và [CURRENT](../CURRENT.md).
+
 **Thời gian:** 13/11/2026 – 11/01/2027 · 08:00 / 12:00 / 19:30 (Asia/Ho_Chi_Minh).
 
 **21 bài đầu đã soạn nội dung và có bản nháp ẩn trong CMS.**

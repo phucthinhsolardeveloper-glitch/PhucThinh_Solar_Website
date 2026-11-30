@@ -1,5 +1,7 @@
 # Quy chuẩn nội dung sản phẩm và kế hoạch nối lại Admin–UI
 
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Kế hoạch 03/09/2026 cho Admin PHP. Hiện hành: [Admin](admin-guide.md).
+
 Ngày lập: 2026-09-03. Phạm vi: source và Docker local; chưa thay đổi dữ liệu hoặc production.
 
 ## 1. Kết luận hiện trạng

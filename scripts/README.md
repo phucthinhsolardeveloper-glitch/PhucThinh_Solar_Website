@@ -4,9 +4,14 @@ Các lệnh nghiệp vụ là lệnh Artisan trong `backend/` (chạy trong cont
 
 | Lệnh | Tác động | Dùng khi |
 |---|---|---|
-| `php artisan pts:import-legacy [--fresh]` | Ghi database `pts_app` | Nhập dữ liệu một lần từ database site cũ |
 | `php artisan pts:snapshot [api] [--save]` | Chỉ đọc (`--save` ghi file mốc local) | So 27 API với câu trả lời đã lưu |
 | `php artisan pts:data-health` | Chỉ đọc | Tìm sản phẩm thiếu ảnh, sai giá, trùng đường dẫn |
+
+Danh sách đầy đủ lệnh `pts:*`: `php artisan list pts` hoặc `backend/app/Console/Commands/`. Lệnh ghi dữ liệu
+(`--apply`, `pts:media --scan`, `pts:data-quality --record`) không chạy trên production khi chưa được phép.
+
+`content/` chứa script dữ liệu và ảnh chạy một lần cho từng đợt (đặt tên theo ngày). Chúng là lịch sử thao tác,
+không chạy lại nếu chưa đọc nội dung và đối chiếu dữ liệu đích.
 
 Script đo giao diện ở `tools/visual-tests/audit/` (xem README trong đó).
 

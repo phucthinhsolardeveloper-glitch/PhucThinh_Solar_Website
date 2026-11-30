@@ -1,5 +1,7 @@
 # PTS Solar — QA nội dung vòng hai (12/11/2026)
 
+> **Hồ sơ theo mốc ngày (rà 30/11/2026):** số bài, trạng thái hiển thị và việc còn lại là tại thời điểm ghi; trạng thái hiện tại xem trong Admin và [CURRENT](../CURRENT.md).
+
 ## Trạng thái được kiểm chứng trên CMS local
 
 Snapshot `/home/admin01/orca/artifacts/PTS-CONTENT-REWORK-BASELINE-20261112.json`: **39 Post** = 33 article (12 công khai, 21 ẩn) + 6 solution (5 công khai, 1 ẩn).

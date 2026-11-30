@@ -1,35 +1,52 @@
 # Local setup — Laravel/Nuxt hiện hành
 
-Source đặt trong WSL ~/src/Web_PTS_PHP. Trước khi chạy xác nhận git status, branch và không trùng port/container với worktree đang QA.
+Đối chiếu `docker-compose.yml`, `package.json` và `scripts/` ở source `df4b2af9`. Source đặt trong WSL
+`~/src/Web_PTS_PHP`. Trước khi chạy: `git status`, branch, và không trùng port/container với phiên khác.
+
+## Điều kiện
+
+- `.env` ở gốc repo có `PTS_LOCAL_DB_ROOT_PASSWORD`.
+- `backend/.env` (không commit; mẫu biến: [backend.env.example](../../deploy/laravel13/backend.env.example), đặt `APP_ENV=local`, `DB_HOST=db`, `DB_DATABASE=pts_app`).
+- Volume Docker ngoài `web_pts_php_pts_web_upload` (media, mount chỉ đọc).
+- Node 24 ([.nvmrc](../../.nvmrc)). PHP, Composer, Artisan chạy trong container; không cài PHP lên máy.
 
 ## Backend
+
 ```bash
-cd ~/src/Web_PTS_PHP
-docker compose config --services
 docker compose ps
-# Khi đã xác nhận local DB/volume và env phù hợp:
-docker compose up -d
+docker compose up -d                       # pts-laravel13-local :8090, pts-mariadb-local
 docker exec pts-laravel13-local php artisan migrate:status
-# chỉ khi cần migration và đã xác nhận DB local:
-# docker exec pts-laravel13-local php artisan migrate
+# chỉ trên DB local đã xác nhận:
+docker exec pts-laravel13-local php artisan migrate
 ```
 
-docker-compose.yml khai báo laravel13 (pts-laravel13-local, 127.0.0.1:8090 → 8000), db (pts-mariadb-local, MariaDB 10.11), db_data và legacy_upload. Không chạy import legacy --fresh trên DB có dữ liệu. Không overwrite env hoặc đưa secret production vào local. Xem [README](../../README.md) và [compose](../../docker-compose.yml).
+DB trống (volume mới): `docker compose up -d db` rồi `bash scripts/maintenance/local-db-init.sh [dump.sql]`.
+Script tạo `pts_app`, `pts_app_test` và user theo `backend/.env`. Không chạy `docker compose down -v`,
+`migrate:fresh` hay nạp đè trên dữ liệu cần giữ.
 
 ## Frontend
+
 ```bash
-cd ~/src/Web_PTS_PHP/frontend
+cd frontend
 npm ci
-NUXT_API_ORIGIN=http://127.0.0.1:8090 npm run dev
+NUXT_API_ORIGIN=http://127.0.0.1:8090 NUXT_LOCAL_API_PROXY=1 npm run dev     # :3100
+# bản build:
+npm run build
+NUXT_LOCAL_API_PROXY=1 NITRO_PORT=3110 NUXT_API_ORIGIN=http://127.0.0.1:8090 node .output/server/index.mjs
 ```
-npm run dev dùng 127.0.0.1:3100; README có cách chạy bản build ở 3110 với NITRO_PORT. Admin ở http://127.0.0.1:8090/admin. Kiểm port thực tế, không giả định 3110 là dev mặc định.
+
+Thiếu `NUXT_LOCAL_API_PROXY=1` thì đặt hàng và form (POST `/api/v1/*`) trả 404 ở local. Origin API phải
+nằm trong `apiOriginAllowlist` của [nuxt.config.ts](../../frontend/nuxt.config.ts). Admin:
+http://127.0.0.1:8090/admin. Đặt `SITE_PUBLIC_URL` trong `backend/.env` để nút “Xem trên website” trỏ đúng Nuxt.
 
 ## Kiểm tra / lỗi
+
 ```bash
-docker compose ps
 docker compose logs --tail=100 laravel13
 curl -fsS http://127.0.0.1:8090/health
 ```
-Nếu 8090 không có service, kiểm docker ps, worktree đang chạy QA và port trước khi khởi động lại. Không restart container của agent khác. 502 từ Nuxt: kiểm backend origin, endpoint và payload contract; 401/419: cookie, session, CSRF, không tắt bảo vệ. [Testing](testing.md).
 
-Tại thời điểm khảo sát chỉ thấy pts-cms-qa và pts-mariadb-local đang chạy; chưa chạy lại stack trong đợt docs. Hướng dẫn cũ: git show 5c35860f:docs/02-development/local-setup.md.
+Không restart container của agent khác. 502 từ Nuxt: kiểm backend origin, endpoint và contract.
+401/419: cookie, session, token form; không tắt bảo vệ. Tiếp theo: [testing](testing.md).
+
+Hướng dẫn trước migration: `git show 5c35860f:docs/02-development/local-setup.md`.

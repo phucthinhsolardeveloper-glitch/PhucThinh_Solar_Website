@@ -1,4 +1,6 @@
 # QA sơ bộ — 20 bài Kiến thức đang công khai
+
+> **Hồ sơ theo mốc ngày (rà 30/11/2026):** số bài, trạng thái hiển thị và việc còn lại là tại thời điểm ghi; trạng thái hiện tại xem trong Admin và [CURRENT](../CURRENT.md).
 Thời điểm kiểm tra: 2026-11-16T04:01:37.960426+00:00. Chỉ static QA, **không coi là fact-check/duyệt xuất bản**.
 
 - Bản nháp đã có: **19/20**, HOLD: **1**, còn thiếu: **0**.

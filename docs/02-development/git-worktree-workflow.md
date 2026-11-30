@@ -21,10 +21,9 @@ Xác định bằng evidence:
 - WIP/untracked/ignored state của mọi worktree liên quan;
 - integration target thật từ docs/remote/branch map, không đoán theo tên.
 
-Trong checkout hiện tại, `master` là nhánh tích hợp của mã PHP và frontend Nuxt
-đã được chấp nhận. Production vẫn chạy PHP cho tới khi có task cutover/deploy
-riêng. Không lấy một nhánh tiến độ hoặc checkout cũ làm baseline thay cho
-`master`; xác minh target theo task và trạng thái remote hiện tại.
+`master` là nhánh tích hợp của `backend/` (Laravel) và `frontend/` (Nuxt). Đã merge/push không đồng nghĩa
+đã phát hành: revision đang chạy ghi ở [CURRENT](../CURRENT.md). Không lấy nhánh tiến độ hoặc checkout cũ làm
+baseline thay `master`; xác minh theo task và trạng thái remote hiện tại.
 
 ## 2. Ownership và isolation
 

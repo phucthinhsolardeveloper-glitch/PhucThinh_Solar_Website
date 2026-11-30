@@ -10,8 +10,9 @@ INSPECT -> UNDERSTAND -> PLAN -> IMPLEMENT -> TEST -> DEBUG -> VERIFY -> DOCUMEN
 ```
 
 Hệ thống: website public Nuxt 4 (`frontend/`), API + Admin Filament + media trên Laravel 13
-(`backend/`), MariaDB. Site PHP cũ đã được thay hẳn; dữ liệu cũ chỉ còn là nguồn cho lệnh
-`php artisan pts:import-legacy`. Kiến trúc và cách chạy: `docs/16-laravel-migration/README.md`.
+(`backend/`), MariaDB. Site PHP cũ đã được thay hẳn và lệnh nhập dữ liệu cũ đã bỏ khỏi source (10/11/2026).
+Kiến trúc: `docs/01-architecture/overview.md`; cách chạy: `docs/02-development/local-setup.md`.
+`docs/16-laravel-migration/` là lịch sử chuyển đổi.
 
 Không mặc định hành vi hiện có là chủ ý. Trước thay đổi đáng kể phải đọc route/source/template/API, schema/config liên quan, xác định dữ liệu bị tác động, test và rollback.
 
@@ -52,11 +53,13 @@ Không mặc định hành vi hiện có là chủ ý. Trước thay đổi đá
   lại cùng một quy trình ở từng công cụ.
 - Trước khi chạy lệnh, phân loại phạm vi: `docs-only`, frontend rủi ro thấp,
   backend/API/commerce/Admin, migration/schema, security/hạ tầng. Chọn cách làm
-  nhỏ nhất phù hợp: `AUTO` cho deploy thường ngày; `FAST` chỉ cho frontend hẹp;
-  `SAFE` cho backend, dữ liệu, migration, bảo mật, hạ tầng hoặc khi chưa chắc.
-- Không chạy full SAFE cho thay đổi nhỏ chỉ vì thói quen. Ngược lại, không dùng
-  FAST để né test khi thay đổi có thể ảnh hưởng dữ liệu, auth, checkout, Admin
-  hoặc layout toàn cục.
+  nhỏ nhất phù hợp: kiểm tra hẹp chỉ cho frontend hẹp; kiểm tra đầy đủ, backup và
+  rollback point cho backend, dữ liệu, migration, bảo mật, hạ tầng hoặc khi chưa chắc.
+  Script một lệnh `AUTO/SAFE/FAST` thuộc stack PHP đã gỡ; deploy hiện hành theo
+  `deploy/laravel13/README.md`.
+- Không chạy kiểm tra và quy trình nặng cho thay đổi nhỏ chỉ vì thói quen. Ngược
+  lại, không rút gọn để né test khi thay đổi có thể ảnh hưởng dữ liệu, auth,
+  checkout, Admin hoặc layout toàn cục.
 - Với tác vụ dài: chạy một quy trình có checkpoint rõ ràng, theo dõi tiến độ từ
   log/process hiện có và chẩn đoán lỗi tại điểm dừng; không lặp lại cùng một lệnh
   hoặc yêu cầu chủ project cung cấp output mà agent có thể tự đọc. Nếu timeout là
@@ -67,7 +70,7 @@ Không mặc định hành vi hiện có là chủ ý. Trước thay đổi đá
   chẩn đoán hoặc cách chạy.
 - Cleanup phải theo thứ tự: đo trước → xác định current/previous/rollback → chỉ
   xóa mục cụ thể. Mặc định giữ 1–2 full backup ứng dụng, current + previous +
-  tối đa một rollback release/image; không xóa `shared/upload`, DB volume,
+  tối đa một rollback release/image; không xóa thư mục `upload/`, DB volume,
   secrets hoặc state reference. Docker build cache có thể prune sau khi kiểm tra;
   không dùng `docker system prune -a --volumes` trên production.
 - Bảo trì disk/Docker phải bắt đầu bằng `df -h`, `du -x` theo từng thư mục và
@@ -141,7 +144,7 @@ tắc thẩm mỹ cũ trong đó đã được cập nhật theo ngôn ngữ thi
 - Mỗi section cần phục vụ một mục tiêu. Trang dài có thể phối media, nền, surface và khoảng trắng để tạo nhịp; nội dung marketing biến đổi phải lấy từ Admin hoặc nguồn đã duyệt, có fallback/visibility phù hợp. Không dùng card rỗng hay claim giả để bù chỗ trống.
 - Ảnh sản phẩm dùng khung vuông 1:1 và `object-fit: contain`; logo/chứng nhận cũng dùng `contain`, không crop. Ảnh tin tức 16:9, dự án 4:3, ảnh nội dung/đại lý/liên hệ 8:5 hoặc tỷ lệ được ghi rõ tại field Admin; ảnh campaign catalog dùng 16:5. Không kéo giãn, không phóng ảnh nhỏ vượt kích thước tự nhiên, không chèn chữ trực tiếp vào ảnh khi frontend đã render chữ.
 - Ảnh cover phải giữ chủ thể trong vùng an toàn trung tâm 70–75% để crop responsive không che/cắt chi tiết quan trọng. Không dùng ảnh AI/stock làm bằng chứng khách hàng, dự án, chứng nhận hoặc năng lực thực tế; các vị trí đó chỉ dùng dữ liệu có thể xác minh.
-- Trang Giải pháp và bài Kiến thức dùng CKEditor cho nội dung biên tập dài với H2/H3, đoạn văn, danh sách, bảng và ảnh; không tái sử dụng composer khối dành cho mô tả sản phẩm. Hero, điều hướng, sản phẩm/dự án liên quan, CTA/form và dữ liệu có quan hệ phải do template/Admin field chuyên trách render, không chép cứng vào CKEditor.
+- Trang Giải pháp và bài Kiến thức dùng trình soạn rich text của Admin (Filament RichEditor) cho nội dung biên tập dài với H2/H3, đoạn văn, danh sách, bảng và ảnh; không tái sử dụng composer khối dành cho mô tả sản phẩm. Hero, điều hướng, sản phẩm/dự án liên quan, CTA/form và dữ liệu có quan hệ phải do template/Admin field chuyên trách render, không chép cứng vào ô soạn thảo.
 - `Giải pháp` và `Danh mục sản phẩm` đều có landing page truy cập được. Menu con là lối tắt, không được biến nhãn cha thành trigger hover-only; trên mobile phải có lối `Tất cả giải pháp`/`Xem tất cả sản phẩm`. Card/menu Giải pháp ưu tiên đi thẳng landing nội dung, không bắt người dùng qua trang nhóm trung gian khi nhóm chỉ có một nội dung đại diện.
 
 Báo cáo cho chủ project bằng tiếng Việt: kết quả, file thay đổi, test, rủi ro còn lại, deploy và rollback.

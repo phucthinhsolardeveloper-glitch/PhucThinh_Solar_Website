@@ -1,5 +1,7 @@
 # PTS Experience Design System
 
+> **LỊCH SỬ (rà 30/11/2026).** Token của đợt experience W4; thư mục `experience-research` được dẫn không có trong source. Design language hiện hành: [bản 2026-11](../15-design-delivery/12-PTS-DESIGN-LANGUAGE-2026-11.md).
+
 Phạm vi W4-03: bộ token và composition primitive dùng cho các experience Nuxt
 giai đoạn 3–4. Creative direction lấy từ
 `docs/design/experience-research/PTS-CREATIVE-ATLAS-V3.md`; các giá trị nhận diện

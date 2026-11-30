@@ -1,7 +1,6 @@
 # Deploy production cho chủ website
 
-> **Cảnh báo kiến trúc:** một phần hướng dẫn thuộc PHP legacy. Chỉ thực thi lệnh đã đối chiếu với source hiện hành. Bắt đầu tại [Sổ tay](../SO-TAY-CHU-PROJECT.md), [CURRENT](../CURRENT.md) và [Laravel deploy](../../deploy/laravel13/README.md).
-
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Tài liệu thuộc hệ PHP/DirectAdmin hoặc giai đoạn chuyển VPS. Lệnh, script, đường dẫn `/srv/phucthinhsolar` và `public_html` trong bài không còn là hệ thống đang chạy. Hiện hành: [CURRENT](../CURRENT.md), [deploy Laravel](../../deploy/laravel13/README.md), [vận hành VPS](../06-operations/vps-operations.md), [backup](../06-operations/backup-restore.md).
 
 > **Cập nhật 16/11/2026 — đọc trước.** Quy trình một lệnh trong tài liệu này
 > (`scripts/deploy-production.sh`, `/srv/phucthinhsolar/...`, `deploy-release.sh`,
@@ -14,7 +13,6 @@
 > lịch sử từng lần ở [`deployment-log.md`](deployment-log.md). Backup: xem
 > [`backup-restore.md`](backup-restore.md). VPS dùng chung với Zalo CRM,
 > sales-training và hyans-mcp; chỉ thao tác tài nguyên của `pts-laravel13`.
-
 
 Tài liệu này là đường ngắn để tự deploy khi không có AI/developer hỗ trợ. Các
 runbook dài vẫn là tài liệu cứu hộ; thao tác hằng ngày dùng script một lệnh.

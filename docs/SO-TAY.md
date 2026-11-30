@@ -1,7 +1,6 @@
 # Sổ tay Phúc Thịnh Solar — đọc vào là làm được
 
-> **Cảnh báo 2026-11-26:** Nội dung bên dưới chứa snapshot lịch sử, không phải bằng chứng trạng thái production hiện tại. Đọc [Sổ tay chủ project](SO-TAY-CHU-PROJECT.md) và kiểm chứng source/release/runtime trước khi làm theo.
-
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Sổ tay trước cutover; các câu “production hiện tại”, IP, PHP và bản đồ file không còn đúng. Dùng [sổ tay chủ project](SO-TAY-CHU-PROJECT.md).
 
 Cập nhật: 2026-11-07.
 

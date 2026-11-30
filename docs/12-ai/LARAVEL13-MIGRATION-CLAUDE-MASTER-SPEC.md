@@ -1,4 +1,7 @@
 # PTS Solar — Claude Migration Master Spec
+
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Đặc tả trước khi chuyển đổi (07/11/2026); không phải mô tả hệ thống đã dựng. Hiện hành: [kiến trúc](../01-architecture/overview.md).
+
 ## Legacy PHP 8.1 → Laravel 13 + PHP 8.4 + Filament 5 + Nuxt 4
 
 Ngày cập nhật: 07/11/2026

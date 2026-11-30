@@ -1,5 +1,7 @@
 # ADR 0005: Trang Giải pháp dùng CKEditor và module động của template
 
+> **Rà 30/11/2026:** CKEditor thuộc Admin PHP. Admin hiện hành dùng Filament RichEditor ([Fields::rich](../../backend/app/Filament/Support/Fields.php)); HTML xuất ra được [RichText](../../backend/app/Support/RichText.php) lọc. Quyết định tách nội dung dài khỏi module động của template vẫn áp dụng.
+
 - Ngày: 2026-09-15
 - Owner: Chủ project
 - Trạng thái: Đã duyệt

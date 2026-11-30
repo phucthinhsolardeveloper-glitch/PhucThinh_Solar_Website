@@ -1,5 +1,7 @@
 # Roadmap
 
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Roadmap Theme V2 (PHP). Việc tiếp theo hiện hành: [CURRENT](CURRENT.md).
+
 Trạng thái giao diện gần nhất nằm tại
 `docs/13-handoffs/2026-09-12-homepage-redesign-continuation-report.md` và
 `docs/13-handoffs/2026-09-14-about-page-redesign-report.md`. Checklist

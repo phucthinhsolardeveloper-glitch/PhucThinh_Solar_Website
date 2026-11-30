@@ -1,5 +1,13 @@
 # Documentation changelog
 
+## 2026-11-30 — rà toàn bộ tài liệu theo source df4b2af9
+
+- Cập nhật tài liệu hiện hành theo source (lối vào, kiến trúc, dữ liệu, API, quyền/bảo mật, deploy/backup,
+  chức năng, tích hợp, Admin, storefront); tách bốn mức source / đã phát hành / đã bật / đã nghiệm thu.
+- Gắn cảnh báo lịch sử cho tài liệu PHP và migration; thêm README cho các thư mục lịch sử và
+  `DOCUMENT-INVENTORY.md`.
+- Chỉ đổi tài liệu. Chi tiết: `06-operations/documentation-maintenance.md`.
+
 ## 2026-11-07
 
 - Sổ tay storefront Nuxt (`02-development/nuxt-storefront-guide.md`) và vòng làm việc

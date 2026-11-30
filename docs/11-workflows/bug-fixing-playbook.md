@@ -1,5 +1,7 @@
 # Playbook sửa lỗi — đo, đừng đoán
 
+> **Phương pháp còn dùng; ví dụ, lệnh và đường dẫn là thời PHP (rà 30/11/2026).** Lệnh kiểm tra hiện hành: [testing](../02-development/testing.md).
+
 Cập nhật: 2026-09-17. Thay thế cách làm mô tả trong
 [debugging-workflow.md](debugging-workflow.md) ở mức chi tiết hơn; file đó vẫn
 đúng về nguyên tắc chung.

@@ -1,4 +1,6 @@
 # PTS SOLAR VISUAL LANGUAGE — composition reference
+
+> **LỊCH SỬ (rà 30/11/2026).** Bị thay về quy tắc thị giác bởi [bản 2026-11](12-PTS-DESIGN-LANGUAGE-2026-11.md).
 Status: composition and page-family reference. For current tokens, materials, radius, shadows and motion, use [12-PTS-DESIGN-LANGUAGE-2026-11.md](12-PTS-DESIGN-LANGUAGE-2026-11.md). Durable production behavior and accessibility contracts remain in `docs/02-development/public-ui-ux-design-system.md`.
 
 ## 1. Personality and design thesis

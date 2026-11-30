@@ -1,5 +1,7 @@
 # Bộ triển khai VPS Phúc Thịnh Solar
 
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Hạ tầng của stack PHP/Apache đã gỡ ngày 10/11/2026. Hiện hành: [deploy/laravel13](../laravel13/README.md). VPS dùng chung nhiều hệ thống; không chạy script trong thư mục này.
+
 Hạ tầng chuẩn cho Ubuntu 24.04, dùng được cho CloudFly hiện tại và lần chuyển
 VPS sau. Runbook đầy đủ: `docs/06-operations/vps-cloudfly-runbook.md`.
 Hướng dẫn dành cho chủ hệ thống, gồm cả vận hành hằng ngày và cứu hộ:

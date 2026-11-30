@@ -1,5 +1,7 @@
 # Đề xuất nâng cấp hướng thương mại điện tử (tham chiếu Kitawa)
 
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Đề xuất 31/08/2026. Chức năng hiện hành: [danh sách](README.md).
+
 Phân tích trang đối thủ **Kitawa Solar Light** và đề xuất các hạng mục nâng cấp cho Phúc Thịnh Solar. Mỗi mục có ước lượng công sức, phụ thuộc và mức độ rủi ro để chủ project chọn ưu tiên.
 
 Ngày lập: 2026-08-31. Trạng thái: chờ chủ project chốt phạm vi.

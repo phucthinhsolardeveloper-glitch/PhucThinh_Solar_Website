@@ -1,5 +1,7 @@
 # Phúc Thịnh Solar — Inventory và kế hoạch biên tập hàng loạt (16/11/2026)
 
+> **Hồ sơ theo mốc ngày (rà 30/11/2026):** số bài, trạng thái hiển thị và việc còn lại là tại thời điểm ghi; trạng thái hiện tại xem trong Admin và [CURRENT](../CURRENT.md).
+
 ## Nguồn và nguyên tắc
 - Đã đọc API public https://phucthinhsolar.com/_api/news-detail cho 33 slug đang có trên local; dữ liệu trong `content-public-snapshot-2026-11-16.json`. Snapshot chỉ là HTML *đã sanitize*, KHÔNG tương đương body raw DB; tuyệt đối không dùng SHA của snapshot làm baseline SQL.
 - Production: 20 bài đang công khai (100–111, 136–143); 13 bài chưa công khai (144–156).

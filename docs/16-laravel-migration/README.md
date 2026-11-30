@@ -1,5 +1,7 @@
 # Chuyển đổi backend sang Laravel 13
 
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Nhật ký chuyển đổi PHP → Laravel (đã cutover 10/11/2026). Các mục “production hiện tại”, nhánh, DB và lệnh bên dưới thuộc từng mốc. Hiện hành: [CURRENT](../CURRENT.md), [kiến trúc](../01-architecture/overview.md).
+
 Tài liệu đặc tả gốc: [../12-ai/LARAVEL13-MIGRATION-CLAUDE-MASTER-SPEC.md](../12-ai/LARAVEL13-MIGRATION-CLAUDE-MASTER-SPEC.md).
 Thư mục này ghi trạng thái thật của quá trình chuyển đổi.
 
@@ -128,6 +130,7 @@ Dự án và Chính sách cũng có **Bản nháp Giải pháp / Dự án / Chí
 dung, SEO, thông tin Dự án và thiết bị liên quan, kiểm xung đột, xuất bản và
 khôi phục phiên bản trước. Tạo mới bởi editor chỉ lưu ở trạng thái ẩn. Ảnh,
 thư viện và URL vẫn quản lý ở bản gốc; luồng này chưa có xem trước trên Nuxt.
+*(Rà 30/11: câu này đúng tại mốc ghi; source hiện có preview bản nháp trên Nuxt qua `/xem-truoc/`.)*
 Section tree chưa vào workflow phiên bản.
 
 Địa chỉ giao hàng có màn **Tỉnh/thành phố** tại `/admin/provinces` để tạo/sửa

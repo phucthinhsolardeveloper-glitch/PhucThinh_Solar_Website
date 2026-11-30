@@ -1,6 +1,8 @@
 # Living Energy 3D trên trang chủ
 
-Trạng thái: tích hợp vào Nuxt, chưa deploy production.
+Trạng thái (rà 30/11/2026): có trong trang chủ (`HomePageContent` → `EnergyStageSection`); HTML trang chủ production
+tham chiếu poster của mô hình. Các câu “chưa deploy / production chưa thay đổi” và số đo bên dưới thuộc mốc tích hợp
+06/11; chất lượng trên GPU điện thoại thật chưa được xác minh lại.
 
 ## Vị trí và trải nghiệm
 

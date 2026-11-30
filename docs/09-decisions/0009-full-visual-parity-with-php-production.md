@@ -1,5 +1,7 @@
 # ADR 0009: Khôi phục Full Visual Parity giao diện Nuxt theo chuẩn PHP Production
 
+> **Rà 30/11/2026:** PHP production đã gỡ ngày 10/11/2026, nên không còn baseline đang chạy để so parity. Yêu cầu giữ các section nghiệp vụ trang chủ vẫn theo AGENTS và design language hiện hành.
+
 - Ngày: 2026-10-29
 - Trạng thái: Đã duyệt theo chỉ đạo trực tiếp của Chủ project
 - Owner: Chủ project Phúc Thịnh Solar

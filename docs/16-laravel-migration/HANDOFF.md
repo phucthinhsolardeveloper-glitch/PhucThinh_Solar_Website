@@ -1,5 +1,7 @@
 # Bàn giao nhánh Laravel (cập nhật sau deploy 2026-11-10)
 
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Trạng thái/kế hoạch giai đoạn chuyển đổi. Hiện hành: [CURRENT](../CURRENT.md), [kiến trúc](../01-architecture/overview.md).
+
 ## Trạng thái hiện tại
 
 - Repo: `/home/admin01/src/Web_PTS_PHP`, branch `master`, commit `d2c529e0`;

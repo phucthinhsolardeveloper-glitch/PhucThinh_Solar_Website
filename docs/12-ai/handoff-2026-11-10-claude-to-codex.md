@@ -1,5 +1,7 @@
 # Bàn giao Claude → Codex (2026-11-10, tối)
 
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Bàn giao tại thời điểm ghi. Trạng thái hiện hành: [CURRENT](../CURRENT.md).
+
 Đọc trước: `AGENTS.md` → `docs/12-ai/context-map.md`. File này chỉ ghi trạng thái lúc bàn giao.
 
 ## Cập nhật sau khi tiếp quản — 2026-11-10

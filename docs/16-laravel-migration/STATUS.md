@@ -1,5 +1,7 @@
 # Trạng thái chuyển đổi Laravel
 
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Trạng thái/kế hoạch giai đoạn chuyển đổi. Hiện hành: [CURRENT](../CURRENT.md), [kiến trúc](../01-architecture/overview.md).
+
 **Cập nhật 2026-11-10:** production đã chạy Laravel 13 + Nuxt, release
 `d2c529e0`; migrations `001700`–`001900` đã áp dụng. Xem backup, image IDs và
 post-deploy verification trong [`deployment-log.md`](../06-operations/deployment-log.md).

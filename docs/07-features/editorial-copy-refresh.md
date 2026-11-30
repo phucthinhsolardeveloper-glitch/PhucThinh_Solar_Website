@@ -1,5 +1,7 @@
 # Đồng bộ bản nháp bài Kiến thức an toàn
 
+> **Rà 30/11/2026:** lệnh còn trong source; baseline, manifest và đường dẫn trong ví dụ thuộc từng đợt. Chạy xem trước, không ghi production khi chưa được phép.
+
 Lệnh `pts:editorial-copy-refresh` cập nhật nội dung (body), summary và mô tả SEO cho
 bài **PTS-KT-004..021** theo mặc định. Để cập nhật **PTS-KT-001..003** từ HTML
 cũ sang Markdown đã biên tập, bắt buộc dùng thêm flag `--include-initial-three`.

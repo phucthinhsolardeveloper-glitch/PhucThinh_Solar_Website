@@ -4,7 +4,7 @@ about: "Create a verifiable design/UX outcome, not just a task prompt."
 title: "[PTS UI] "
 ---
 
-Read docs/15-design-delivery/00-START-HERE.md and 02-PTS-VISUAL-LANGUAGE.md.
+Read docs/15-design-delivery/00-START-HERE.md and 12-PTS-DESIGN-LANGUAGE-2026-11.md.
 
 ## Outcome and user task
 Who benefits, and what must visibly improve?

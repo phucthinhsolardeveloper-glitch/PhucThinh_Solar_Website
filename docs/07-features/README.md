@@ -1,17 +1,23 @@
-# Feature inventory hiện hành
+# Chức năng hiện hành
 
-Source 5c35860f, 2026-11-26. IMPLEMENTED dưới đây nghĩa là tìm thấy implementation, không phải xác nhận production/UAT.
+Source `df4b2af9`. **Có code** nghĩa là tìm thấy implementation và test trong source, không phải đã nghiệm thu trên production. Trạng thái bật: [CURRENT](../CURRENT.md), [tích hợp](../08-integrations/README.md).
 
-| Nhóm | Source | Trạng thái |
-|---|---|---|
-| Catalogue, giá, specs, so sánh | backend/app/Domain/Catalog; frontend/app/components/catalog, product-detail, compare | IMPLEMENTED |
-| Nội dung, dự án, giải pháp | Domain/News, Projects, Solutions, Content; Filament Resources | IMPLEMENTED |
-| CMS, media, revisions, audit | Filament; Domain/Admin, Media, Audit | IMPLEMENTED; CMS workflow và lịch biên tập đã merge/deploy, preview theo bài viết |
-| Giỏ, checkout, báo đã chuyển, kế toán xác nhận | Domain/Commerce/Shop, BankTransfer, ManualPayment, OrderLifecycle | IMPLEMENTED; bank API auto-confirm chưa được xác nhận |
-| Tra cứu đơn hàng | Domain/Commerce; frontend/app/pages/tra-cuu-don-hang.vue | IMPLEMENTED; production route đã kiểm HTTP 200, chưa nghiệm thu tra cứu đơn thật |
-| Nhất Tín | Domain/Shipping/NhatTin, Shipments, NtlWebhookController | IMPLEMENTED; sandbox/live acceptance chưa xác minh |
-| Lead/UTM/email, outbox | Domain/Leads, Forms, Outbox, Analytics | IMPLEMENTED |
-| SEO/Merchant/sitemap | Domain/Seo, Catalog/MerchantFeed, MerchantFeedController | IMPLEMENTED; feed diagnostics riêng |
-| Ước tính solar | Domain/Solar/SolarEstimator, frontend/app/components/estimator | IMPLEMENTED; 3D nâng cấp worktree riêng |
+| Nhóm | Public (Nuxt) | Backend | Ghi chú trạng thái |
+|---|---|---|---|
+| Danh mục, chi tiết, giá, so sánh, tìm kiếm | `/san-pham/`, `/danh-muc-san-pham/…`, `/thuong-hieu/`, `/so-sanh-san-pham/`, `/tim-kiem/` | `Domain/Catalog`, `Routing` | đang chạy |
+| Giỏ, đặt hàng, trang cảm ơn | `/gio-hang/`, `/thanh-toan/`, `/cam-on/` | `Domain/Commerce` | đang chạy; đối soát tay |
+| Tra cứu đơn | `/tra-cuu-don-hang/` | `OrderLookup` | route trả 200; chủ website chưa nghiệm thu bằng đơn thật |
+| Phiếu đơn hàng PDF, email đơn | Admin | `OrderSheet`, `CustomerOrderMail` | email trạng thái mặc định tắt theo release a4be39d1; cấu hình hiện tại chưa kiểm |
+| Vận chuyển | checkout | `Domain/Shipping` | phí theo Phường/Xã; Nhất Tín chưa bật |
+| Lead, đại lý, liên hệ, UTM | form, popup | `Domain/Leads`, `Forms`, `Outbox` | đang chạy; chuyển CRM chưa bật |
+| Đánh giá | trang sản phẩm | `Domain/Reviews` | có duyệt trong Admin |
+| Nội dung: kiến thức, tin, giải pháp, dự án, thư viện, video, chính sách, giới thiệu | các route tương ứng | `Domain/News`, `Solutions`, `Projects`, `Content`, `Pages`, `About` | đang chạy; bản nháp, preview, lịch biên tập |
+| Công cụ ước tính | `/uoc-tinh-dien-mat-troi/` | `Domain/Solar` | mặc định tắt trong code; **production trả `enabled: true` ngày 30/11**; số liệu cần chủ website duyệt (chưa ghi nhận) |
+| SEO, sitemap, feed, redirect | server routes | `Domain/Seo`, `MerchantFeed` | đang chạy; chỉ số Google cần dữ liệu tài khoản |
+| Thống kê lượt xem, GTM | plugins | `Domain/Analytics` | đang chạy |
+| Admin, chất lượng dữ liệu, media, audit | `/admin` | `Filament`, `Domain/Admin`, `Media`, `Audit` | [hướng dẫn Admin](admin-guide.md); số liệu ảnh từ scheduler đang sai trên production |
+| Solar Roof 3D / Visual Calculator | — | — | **đóng băng**, không có trên `master` |
 
-[Sổ tay](../SO-TAY-CHU-PROJECT.md) có link cụ thể đến code/test. [CURRENT](../CURRENT.md) là trạng thái release và việc tiếp theo. Không biến code tồn tại thành claim đã tích hợp provider hoặc đã deploy. Lịch sử PHP: git show 5c35860f:docs/07-features/README.md.
+Trang `/experience-design-system`, `/experience-energy-v3`, `/xem-truoc/*` là trang thử hoặc preview, không phải nội dung công khai chính thức.
+
+Các file `editorial-*`, `pts-content-*`, `content-*` có ngày là hồ sơ từng đợt nội dung; phân loại ở [bảng kiểm kê](../DOCUMENT-INVENTORY.md). Bản PHP: `git show 5c35860f:docs/07-features/README.md`.

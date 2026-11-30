@@ -1,5 +1,7 @@
 # Bàn giao Claude → Claude (2026-11-13): SEO, Merchant, bán hàng, mobile
 
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Bàn giao tại thời điểm ghi. Trạng thái hiện hành: [CURRENT](../CURRENT.md).
+
 Đọc trước: `AGENTS.md` → `docs/12-ai/context-map.md`. Báo cáo chủ website bằng tiếng Việt, không eyebrow label.
 
 ## Trạng thái

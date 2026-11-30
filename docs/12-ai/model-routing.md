@@ -56,7 +56,7 @@ Sub-agent phải đọc lại ngữ cảnh từ đầu nên chỉ tách khi vi�
 
 ## Chống đọc lại
 
-- Trước khi mở lại module: xem `docs/16-laravel-migration/STATUS.md`. Mục CHỐT không rà lại nếu không có lỗi mới.
-- Xong phần nào: test, commit, chuyển dòng sang CHỐT kèm commit, xóa file tạm.
+- Trước khi mở lại module: xem `docs/CURRENT.md` và `git log`. Bảng CHỐT trong `docs/16-laravel-migration/STATUS.md` là lịch sử đợt chuyển đổi.
+- Xong phần nào: test, commit, cập nhật `docs/CURRENT.md` khi trạng thái đổi, xóa file tạm.
 - Đọc theo mục tiêu (grep, đoạn dòng), không đọc cả file khi chỉ cần một hàm.
 - Lệnh chạy lâu: chỉ in dòng cuối hoặc dòng lỗi.

@@ -1,36 +1,26 @@
-# Phúc Thịnh Solar — Nuxt frontend (worktree only)
+# Frontend — website công khai (Nuxt 4)
 
-This application is **not** the production website and must **not** be routed
-publicly yet. PHP/CMS, checkout, session and MariaDB are unchanged.
-
-## Run locally (WSL)
-```bash
-cd /home/admin01/src/pts-nuxt-integration-20261027/frontend
-npm ci
-npm run dev
-# http://127.0.0.1:3100/migration-hub-preview
-```
-
-## Migration gates
-1. Lock PHP source/data/visual baseline.
-2. Introduce versioned **read-only** PHP data endpoints using existing business logic.
-3. Rebuild approved components and pages with real API data.
-4. Compare screenshots and full behavioral tests, including SEO and 404/301.
-5. Switch allowlisted Caddy GET routes only after explicit approval.
-
-No legacy global CSS/JS import. No PHP direct DB access from Nuxt.
-No production deploy without an explicit separate authorization.
-
-## Capture PHP baseline screenshots (read-only)
-Run from the migration worktree, with the existing shared Playwright browser binaries:
+Đây là website đang chạy tại phucthinhsolar.com. SSR/Nitro; dữ liệu lấy từ Laravel, Nuxt không đọc database.
+Vue 3, Tailwind CSS 4, Nuxt UI 4, motion-v. Quy tắc: [AGENTS.md](AGENTS.md) và
+[sổ tay storefront](../docs/02-development/nuxt-storefront-guide.md).
 
 ```bash
-cd tools/visual-tests
 npm ci
-PLAYWRIGHT_BROWSERS_PATH=/home/admin01/src/Web_PTS_PHP/tools/visual-tests/.browsers \
-  node scripts/capture-migration-baseline.cjs
+NUXT_API_ORIGIN=http://127.0.0.1:8090 npm run dev      # http://127.0.0.1:3100
+npm test                                               # node --test tests/*.test.mjs
+npm run typecheck
+npm run build
 ```
 
-Reports are local-only at `frontend/.migration-artifacts/legacy-baseline/`.
-The initial capture compares first-fold layouts; product detail and interactive
-states require further tests before claiming visual parity.
+Chạy bản build và proxy `/api/v1/*` ở local: [local-setup](../docs/02-development/local-setup.md).
+
+| Thư mục | Nội dung |
+|---|---|
+| `app/pages`, `app/components` | Trang và component |
+| `app/composables`, `app/plugins`, `app/middleware` | Trạng thái, hành vi phía client, điều kiện route |
+| `server/routes` | Cầu Nitro `/_api/*`, upload, thumbnail, sitemap, feed |
+| `server/plugins/moved-pages.ts` | 301 cho địa chỉ đã đổi |
+| `shared/contracts` | Hợp đồng dữ liệu với backend |
+| `tests/` | Test hợp đồng (đọc source) |
+
+`scripts/smoke-preview.mjs` (`npm run smoke`) còn viết cho cầu PHP cũ; không dùng làm cổng kiểm tra hiện hành.

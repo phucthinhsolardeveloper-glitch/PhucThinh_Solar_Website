@@ -3,10 +3,10 @@
 > **Cảnh báo kiến trúc:** một phần hướng dẫn thuộc PHP legacy. Chỉ thực thi lệnh đã đối chiếu với source hiện hành. Bắt đầu tại [Sổ tay](../SO-TAY-CHU-PROJECT.md), [CURRENT](../CURRENT.md) và [Laravel deploy](../../deploy/laravel13/README.md).
 
 
-Cập nhật: 2026-11-16. Website production hiện chạy Nuxt 4 + Laravel 13 tại
+Cập nhật: 2026-11-30. Website production hiện chạy Nuxt 4 + Laravel 13 tại
 /srv/pts-laravel13; stack PHP cũ /srv/phucthinhsolar đã ngừng phục vụ website.
-Lần dựng/chuyển VPS xem vps-cloudfly-runbook.md, quy trình deploy hằng ngày xem
-deploy-production-owner.md.
+Deploy và rollback theo [deploy/laravel13](../../deploy/laravel13/README.md);
+`vps-cloudfly-runbook.md` và `deploy-production-owner.md` là hướng dẫn thời PHP.
 
 VPS dùng chung với Zalo CRM, sales-training và hyans-mcp staging. Chỉ thao tác
 trên tài nguyên pts-laravel13; không dừng, xóa hoặc prune container, volume,

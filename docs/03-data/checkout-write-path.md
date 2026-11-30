@@ -1,6 +1,6 @@
 # Checkout write path — Laravel hiện hành
 
-Source 5c35860f, 26/11/2026. [Shop.php](../../backend/app/Domain/Commerce/Shop.php), [OrderLifecycle.php](../../backend/app/Domain/Commerce/OrderLifecycle.php), [ManualPayment.php](../../backend/app/Domain/Commerce/ManualPayment.php).
+Đối chiếu `df4b2af9` ngày 30/11/2026 (route và service; không tạo đơn thử). [Shop.php](../../backend/app/Domain/Commerce/Shop.php), [OrderLifecycle.php](../../backend/app/Domain/Commerce/OrderLifecycle.php), [ManualPayment.php](../../backend/app/Domain/Commerce/ManualPayment.php).
 
 1. Shop::placeOrder xác minh input/cart/checkout token; transaction ghi đơn, dòng hàng và payment liên quan. Tìm persistedOrder và finishExistingOrder khi điều tra retry. Đọc đầy đủ điều kiện validate trước khi sửa.
 2. BankTransfer::issue tạo chỉ dẫn chuyển khoản; việc có QR không chứng minh tiền đã về.

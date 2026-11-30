@@ -1,5 +1,7 @@
 # Hướng dẫn bàn giao nhập dữ liệu và ảnh sản phẩm
 
+> **Rà 30/11/2026:** màn hiện hành là Admin → Sản phẩm → **Nhập / xuất Excel** (`/admin/nhap-xuat-san-pham`, quyền `catalog_bulk`). Một bảng tính cho dữ liệu; xem trước rồi áp dụng; ảnh ZIP và tải nhiều ảnh nằm cùng màn. Tên nút và giới hạn tệp bên dưới viết cho màn cũ ở một số chỗ: đối chiếu thông báo trên màn trước khi làm; giới hạn bảng tính hiện ghi trong [ProductBulkPage](../../backend/app/Filament/Pages/ProductBulkPage.php).
+
 Tài liệu dành cho người được giao cập nhật sản phẩm tại **Admin → Sản phẩm → Nhập / xuất hàng loạt**. Luôn thao tác trên file xuất mới nhất và dùng bước xem trước; không import thẳng database.
 
 ## 1. Chọn đúng công cụ

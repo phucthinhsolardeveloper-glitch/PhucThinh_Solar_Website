@@ -972,3 +972,5 @@ Production vẫn chạy `6aef8b81-candidate` cả bốn service. Không ghi DB/C
 4. Rollback: khôi phục `stack.env` và `docker-compose.yml` đã lưu, tạo lại bốn service. Không có migration mới.
 
 `verify-candidate.sh` chưa được chạy trọn trên candidate stack trong lượt này; chỉ kiểm cú pháp và cấu hình Compose.
+
+**Đính chính (rà tài liệu 30/11, theo audit Codex):** câu “không thêm baseline” ở mục trên chỉ đúng cho lượt sửa test. Trong khoảng `6aef8b81..df4b2af9`, commit `d2b10af9` đã thêm `backend/phpstan-baseline.neon` (6 mục đã biết) và nạp nó trong `phpstan.neon`; “PHPStan 0 lỗi” là sau khi áp baseline này.

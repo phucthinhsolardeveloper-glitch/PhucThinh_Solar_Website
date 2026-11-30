@@ -31,7 +31,7 @@ Yêu cầu -> Task (owner + file scope + DoD)
 4. Định nghĩa task: mục tiêu, owner, đường dẫn worktree, branch, file scope, base SHA, test, tiêu chí DONE và các file cấm sửa.
 5. Ghi task và giao vào **worktree cụ thể**. Không đưa task sửa feature mới vào checkout `main/master`.
 6. Đối với checkout mới: trong Orca dùng `worktree create`, **không** chỉ `agent launch` trong checkout tích hợp. Chọn `--base-branch` có chủ đích; Git HEAD commit không bao gồm WIP chưa commit.
-7. Trước khi agent viết, chạy `bash scripts/dev/agent-preflight.sh` trong thư mục worktree. Lỗi chặn phải giải quyết rồi mới phát triển.
+7. Trước khi agent viết, tự kiểm `git status`, branch, base SHA và `git worktree list` trong thư mục worktree (script `agent-preflight.sh` được đề xuất trước đây không có trong source). Vấn đề chặn phải giải quyết rồi mới phát triển.
 
 Ví dụ dành cho người điều phối (thay repo, tên task, base theo từng dự án):
 ```bash

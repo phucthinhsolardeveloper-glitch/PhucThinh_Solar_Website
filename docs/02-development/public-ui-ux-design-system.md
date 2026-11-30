@@ -10,6 +10,10 @@ composition, radius, shadow và motion — nằm trong
 Cách đặt CSS vào đúng lớp cascade nằm ở [frontend-guide.md](frontend-guide.md);
 các quyết định lịch sử và phạm vi còn hiệu lực nằm ở [ADR](../09-decisions/README.md).
 
+> **Rà 30/11/2026:** website public là Nuxt, nội dung lấy từ Laravel. Những chỗ trong bài nhắc “CKEditor”
+> hiểu là trình soạn rich text của Admin (Filament); “template/PHP lint/PHP parity” thuộc giai đoạn migration:
+> nay kiểm bằng test và typecheck ở [testing](testing.md). Class hoặc file CSS thời PHP được nêu làm ví dụ lịch sử.
+
 ## 1. Thẩm quyền và cách đọc trạng thái
 
 Đây là nguồn chuẩn cho các hợp đồng UX và kỹ thuật được nêu trong tài liệu này;
@@ -560,7 +564,7 @@ Một thay đổi chỉ hoàn tất khi:
 4. không overflow ở 320px và không lệch container ở 1920/2560px;
 5. kiểm tra keyboard, focus, contrast, label/alt và touch target;
 6. kiểm tra dữ liệu dài/ngắn/trống, ảnh dọc/ngang/thiếu và fallback;
-7. chạy PHP lint đúng phiên bản nếu sửa template, Playwright liên quan và
+7. chạy `npm test`, typecheck, Playwright liên quan (backend thì Pest/Pint/PHPStan) và
    `git diff --check`;
 8. cập nhật docs/ADR/test khi thay hợp đồng dùng chung;
 9. báo cáo file, test, rủi ro, deploy và rollback bằng tiếng Việt.

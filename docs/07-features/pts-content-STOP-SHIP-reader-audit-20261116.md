@@ -1,4 +1,6 @@
 # PTS Solar — STOP-SHIP REVIEW: Chất lượng content từ góc nhìn độc giả
+
+> **Hồ sơ theo mốc ngày (rà 30/11/2026):** số bài, trạng thái hiển thị và việc còn lại là tại thời điểm ghi; trạng thái hiện tại xem trong Admin và [CURRENT](../CURRENT.md).
 **Ngày:** 16/11/2026 · **Trạng thái:** CHƯA ĐƯỢC PHÉP XUẤT BẢN · **Người đánh giá:** phản biện độc lập trong phiên làm việc, không tự phê duyệt nội dung
 
 ## 1. Phạm vi & giới hạn

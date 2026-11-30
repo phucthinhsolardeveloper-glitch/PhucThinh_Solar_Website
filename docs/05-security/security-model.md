@@ -1,37 +1,24 @@
-# Security baseline
+# Mô hình bảo mật — Laravel/Nuxt hiện hành
 
-> **Lịch sử trước Laravel:** các phát hiện bên dưới thuộc baseline PHP cũ, không mặc định còn tồn tại. Điểm vào bảo mật hiện hành: [auth-rbac.md](auth-rbac.md), [API](../04-api/overview.md). Chưa thực hiện pentest mới.
+Đối chiếu source `df4b2af9`. Đây là mô tả cơ chế có trong code, **không phải** kết quả pentest.
 
+| Bề mặt | Cơ chế | Source |
+|---|---|---|
+| Admin | session, chống CSRF, quyền theo khu vực/thao tác | [auth-rbac](auth-rbac.md) |
+| Giỏ hàng, đặt hàng | cookie session + token form; giới hạn tần suất đặt đơn | [Shop](../../backend/app/Domain/Commerce/Shop.php) |
+| Form lead, đánh giá | token HMAC không trạng thái (2 giờ), giới hạn theo IP; lead có reCAPTCHA v3 khi bật | [FormToken](../../backend/app/Support/FormToken.php), [LeadSubmission](../../backend/app/Domain/Leads/LeadSubmission.php) |
+| Tra cứu đơn | throttle route và giới hạn lần tra sai | [OrderLookup](../../backend/app/Domain/Commerce/OrderLookup.php) |
+| Preview | URL ký, throttle | [api.php](../../backend/routes/api.php) |
+| Webhook Nhất Tín | 503 khi chưa đặt token; so token bằng `hash_equals`; giới hạn kích thước | [NtlWebhookController](../../backend/app/Http/Controllers/NtlWebhookController.php) |
+| VNPay callback | kiểm chữ ký | [Payments](../../backend/app/Domain/Commerce/Payments.php) |
+| Media public | chặn đường dẫn có thư mục/file ẩn, whitelist phần mở rộng, `nosniff`, CSP cho SVG | [MediaController](../../backend/app/Http/Controllers/MediaController.php) |
+| Upload đánh giá | kiểm nội dung ảnh/video, MIME, kích thước | [ReviewSubmission](../../backend/app/Domain/Reviews/ReviewSubmission.php) |
+| Cầu Nuxt → Laravel | allowlist origin chính xác (chống SSRF) | [backend-api.ts](../../frontend/server/utils/backend-api.ts) |
+| Header public | `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` | [nuxt.config.ts](../../frontend/nuxt.config.ts) |
+| IP người dùng | chỉ tin proxy trong `TRUSTED_PROXIES` | [bootstrap/app.php](../../backend/bootstrap/app.php) |
+| Bí mật | chỉ ở env backend (0600); Nuxt không nhận DB/app secret; log lọc dữ liệu khách ([LogSafe](../../backend/app/Support/LogSafe.php)) | [deploy](../../deploy/laravel13/README.md) |
+| Mạng | DB ở mạng `internal`, không publish cổng | [compose](../../deploy/laravel13/docker-compose.yml) |
 
-## P0
+Chưa có quét phụ thuộc tự động cho backend. Báo cáo rà soát có ngày nằm ở `docs/10-audits/`.
 
-- `phucthinhsolar_com.sql`, `codientumanhdat.com.zip`, `logs/*.txt` trong webroot và production trả HTTP 200. Dump chứa PII và auth hashes.
-
-## P1
-
-- Admin mới dùng `password_hash()`; hash MD5 cũ chỉ còn nhánh tương thích và
-  được nâng tự động sau lần đăng nhập hợp lệ đầu tiên.
-- File-manager `component.php` legacy chỉ còn stub 404, không giữ credential
-  hoặc implementation chết trong source; credential cũ phải được rotate ngoài
-  source nếu từng dùng trên môi trường thật.
-- CKFinder license không còn hard-code; production phải cấp qua constant trong
-  config ngoài Git hoặc biến môi trường và không ghi giá trị vào log/artifact.
-- RBAC granular đã bật trong source; vẫn phải kiểm chứng bằng tài khoản nghiệp
-  vụ trên staging/hosting với `debug-developer=false`.
-- CSRF đã có cho form POST Admin, controller save/delete/upload/sync/create, các API mutation đang dùng, checkout và review. Request đọc không yêu cầu token; login giữ cơ chế xác thực riêng.
-- Một số SQL ghép input đã `htmlspecialchars` nhưng không bind, ví dụ brand/origin filter; blacklist `AntiSQLInjection` không thay thế parameterization.
-
-## P2
-
-- SMTP đã bắt buộc verify peer/name và từ chối self-signed; certificate, CA và
-  gửi thư thật vẫn cần xác minh trên hosting.
-- HTML CMS được decode/render trực tiếp; quyền CMS compromise có thể dẫn tới stored XSS/script injection.
-- Upload contact cho phép archive/office file; cần MIME/size/storage review.
-- Logs public và permission file 0644 làm tăng blast radius nếu web config sai.
-
-## P3/quality
-
-- PHP 8.1 và nhiều library legacy đã hết vòng đời hỗ trợ.
-- Không có automated security/dependency scanning.
-
-Tìm kiếm baseline không xác nhận webshell trong vùng upload; đây không phải full penetration test. Không ghi secret/PII cụ thể vào tài liệu.
+Baseline thời PHP (các phát hiện về webroot cũ, không mô tả hệ thống hiện hành): `git show df4b2af9:docs/05-security/security-model.md`.

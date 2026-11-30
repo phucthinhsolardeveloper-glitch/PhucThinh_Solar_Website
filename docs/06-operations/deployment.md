@@ -1,12 +1,10 @@
 # Deployment
 
-> **Điểm vào production hiện hành:** [Laravel deploy](../../deploy/laravel13/README.md) và [release log](deployment-log.md). Không dùng wrapper AUTO/SAFE/FAST cũ nếu chưa xác minh script còn tồn tại.
+> **Điểm vào production hiện hành:** [Laravel deploy](../../deploy/laravel13/README.md) và [release log](deployment-log.md). Script AUTO/SAFE/FAST không còn trong source.
 
 
-Production hiện chạy trên VPS Docker/Caddy. Chủ website hoặc người trực deploy
-dùng [Deploy production AUTO/SAFE/FAST một lệnh](deploy-production-owner.md). Tài
-liệu bên dưới về DirectAdmin là bối cảnh hosting cũ, không phải đường deploy
-production hiện hành.
+Production chạy Nuxt + Laravel trên VPS Docker/Caddy. Chưa có script deploy một lệnh cho stack này:
+build candidate, verify, backup, cutover và rollback theo tài liệu Laravel ở trên. Phần dưới là lịch sử.
 
 ## Bối cảnh host DirectAdmin cũ (lịch sử)
 

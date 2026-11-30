@@ -1,5 +1,7 @@
 # Editorial release 11/11/2026 — Phúc Thịnh Solar
 
+> **Hồ sơ theo mốc ngày (rà 30/11/2026):** số bài, trạng thái hiển thị và việc còn lại là tại thời điểm ghi; trạng thái hiện tại xem trong Admin và [CURRENT](../CURRENT.md).
+
 ## Trạng thái
 
 - Source-controlled content batch: `backend/resources/editorial/2026-11-11/manifest.json` và 3 tệp Markdown tại `articles/`.

@@ -1,6 +1,6 @@
 # Vòng làm việc với chủ website
 
-Cập nhật: 2026-11-07. Quy trình chuẩn cho việc giao diện: chủ website gửi ảnh chụp
+Cập nhật: 2026-11-30. Quy trình chuẩn cho việc giao diện: chủ website gửi ảnh chụp
 kèm vài dòng, agent sửa trên local, chỉ deploy khi được bảo. Kiến thức kỹ thuật nằm ở
 [nuxt-storefront-guide.md](../02-development/nuxt-storefront-guide.md).
 
@@ -11,7 +11,7 @@ kèm vài dòng, agent sửa trên local, chỉ deploy khi được bảo. Kiế
 | Nhận | Xác định trang, độ rộng màn hình, trạng thái trong ảnh. "Kiểm tra tương tự" nghĩa là rà toàn site cùng loại lỗi | Đoán từ một ảnh rồi sửa đúng một chỗ |
 | Tái hiện | Viết hoặc mở rộng script trong `tools/visual-tests/audit/` để đo ra lỗi | Kết luận chỉ bằng đọc code |
 | Sửa | Sửa tận gốc ở chỗ dùng chung, rồi rà các component cùng kiểu | Vá riêng từng trang |
-| Kiểm | Typecheck, `npm test`, build lại preview 3100, script vừa viết, `site-audit`, `test:nuxt` | Báo xong khi chưa build lại preview |
+| Kiểm | Typecheck, `npm test`, build lại preview local, script vừa viết, `site-audit`, smoke Playwright ([testing](../02-development/testing.md)) | Báo xong khi chưa build lại preview |
 | Báo | Tiếng Việt, ngắn: đã làm, đã đo, chưa kiểm được gì, cần chủ quyết gì | Gọi việc là xong khi chưa nhìn ảnh chụp thật |
 | Ghi | Lưu kiến thức đúng chỗ, xem mục 3 | Để kiến thức chỉ nằm trong cuộc trò chuyện |
 

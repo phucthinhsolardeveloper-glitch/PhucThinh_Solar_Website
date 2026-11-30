@@ -1,22 +1,21 @@
 # Sổ tay storefront Nuxt
 
-Cập nhật runtime: 2026-11-08. Website public dùng Nuxt; nhánh chuyển đổi hiện dùng
-Laravel 13 cho Admin, dữ liệu và API. Production vẫn ở PHP cho đến khi cutover. Tài liệu này là điểm vào cho mọi việc giao diện public. Quy
-trình làm việc với chủ website nằm ở
-[owner-feedback-loop.md](../11-workflows/owner-feedback-loop.md).
+Đối chiếu source `df4b2af9`, 30/11/2026. Website public (Nuxt) và Admin, dữ liệu, API (Laravel 13) đều đã chạy
+production; revision đang chạy ở [CURRENT](../CURRENT.md). Đây là điểm vào cho mọi việc giao diện public. Quy
+trình làm việc với chủ website: [owner-feedback-loop.md](../11-workflows/owner-feedback-loop.md).
 
 ## 1. Hệ thống trong một hình
 
 ```text
-Trình duyệt → Caddy candidate → Nuxt (frontend/, SSR)
-                                └─ Nitro /_api/* → Laravel API → MariaDB
-Admin, upload, đơn hàng, form → Laravel 13 trên nhánh migration
+Trình duyệt → Caddy → Nuxt (frontend/, SSR) → Nitro /_api/* → Laravel → MariaDB
+                   └→ Laravel: /api/v1/*, /admin, /upload, /thumbs, sitemap, feed
 ```
 
-- Nitro chỉ là cầu GET gọi DTO Laravel, không đọc database; mutation trình duyệt đi thẳng `/api/v1/*`.
-- Nội dung marketing lấy từ Admin qua API. Ngoại lệ có chủ đích: nội dung phần
-  Lịch sử hình thành viết trong `components/about/AboutHistory.vue`. API giới thiệu
-  trả danh sách mốc rỗng, vì dòng CMS cũ ghi năm 2019 không còn đúng.
+- Nitro gọi API Laravel, không đọc database. `/_api/*` phục vụ đọc và giỏ hàng (có session); đặt hàng, form,
+  đánh giá, tra cứu đơn, ước tính, đếm lượt xem từ trình duyệt đi thẳng `/api/v1/*`.
+- Bản đọc công khai được cache 10 giây, không trả bản hết hạn ([nuxt.config.ts](../../frontend/nuxt.config.ts)).
+- Nội dung marketing lấy từ Admin qua API. Ngoại lệ có chủ đích: phần Lịch sử hình thành viết trong
+  `components/about/AboutHistory.vue`.
 
 ## 2. Code nằm ở đâu
 
@@ -39,24 +38,16 @@ Khi đổi `frontend/public/pts-living-energy/`, tăng `v=` trong `index.html` v
 
 ## 3. Chạy và kiểm tra trên máy
 
-Preview cổng 3100 là bản build, không tự cập nhật. Sau mỗi lần sửa, chạy từ gốc repo:
+Lệnh chạy đầy đủ: [local-setup](local-setup.md). Bản build không tự cập nhật: sửa xong phải build lại và chạy lại
+tiến trình `.output/server/index.mjs` trước khi đo.
 
-```bash
-set -a; . ./.env; set +a
-(cd frontend && npm run build)
-P=$(ss -ltnp | grep ':3100' | sed -n 's/.*pid=\([0-9]*\).*/\1/p'); kill $P
-python3 scripts/nuxt-preview-launch.py
-```
-
-Trong lúc build, người đang xem có thể gặp lỗi 500 chốc lát. Lỗi đó chỉ có ở local.
-
-| Kiểm tra | Lệnh | Mốc gần nhất |
-|---|---|---|
-| Kiểu dữ liệu | `cd frontend && npx nuxt typecheck` | 0 lỗi |
-| Test hợp đồng giao diện | `cd frontend && npm test` | 478 đạt trên nhánh Laravel |
-| Test trình duyệt trên Nuxt | `cd tools/visual-tests && npm run test:nuxt` | 45 đạt, 25 bỏ qua |
-| Quét cả site | `node audit/site-audit.cjs` | 0 lỗi trên 19 trang |
-| Script đo theo vấn đề | xem [audit/README.md](../../tools/visual-tests/audit/README.md) | |
+| Kiểm tra | Lệnh |
+|---|---|
+| Kiểu dữ liệu | `cd frontend && npm run typecheck` |
+| Test hợp đồng giao diện | `cd frontend && npm test` (591 đạt ngày 30/11 trên `df4b2af9`) |
+| Smoke trình duyệt trên Nuxt local | `cd tools/visual-tests && PTS_NUXT_BASE_URL=http://127.0.0.1:3110 npm test` |
+| Quét cả site | `cd tools/visual-tests && AUDIT_BASE=http://127.0.0.1:3110 node audit/site-audit.cjs` |
+| Script đo theo vấn đề | [audit/README.md](../../tools/visual-tests/audit/README.md) |
 
 Test hợp đồng đọc mã nguồn bằng regex. Khi đổi class có chủ đích, sửa test cùng
 lúc và ghi lý do trong báo cáo.
@@ -139,26 +130,11 @@ Có hiệu lực từ 2026-11-07 và áp dụng cho toàn site. Có ngoại lệ
 
 ## 6. Trước khi deploy
 
-Chỉ deploy khi chủ website nói rõ. Lệnh và chế độ ở
-[deploy-production-owner.md](../06-operations/deploy-production-owner.md).
+Chỉ deploy khi chủ website nói rõ. Quy trình và rollback: [deploy/laravel13](../../deploy/laravel13/README.md).
 
-1. Gom nhánh tính năng vào `master`. Cây làm việc phải sạch: tạm chuyển file không
-   thuộc release, ví dụ `docs/15-design-delivery/PTS_Solar_Roof_Studio_Blueprint.md`,
-   ra ngoài repo rồi trả lại sau.
-2. Bật container Nuxt diễn tập trước, vì bước predeploy
-   (`scripts/test-admin-crud-lifecycle.php`) gọi `http://pts-nuxt-service-rehearsal:3000`.
-   Lệnh: `docker compose -f docker-compose.nuxt-service.yml up -d --build`. Lần deploy
-   2026-11-07 dừng ở bước này vì container chưa chạy.
-   Docker trên máy này chạy bằng `docker.exe` nên không nhận biến môi trường của
-   WSL. Truyền cấu hình bằng `--env-file` trỏ Nuxt diễn tập vào `http://pts-php81-local:80`.
-   Đừng trỏ vào `pts-nuxt-api-bridge`: container đó có bộ nhớ đệm riêng, nên bài
-   kiểm tra sửa và xóa tin tức sẽ báo FAIL.
-3. Bất kỳ file nào trong `migrations/` cũng làm `--fast` từ chối, kể cả khi migration
-   đã chạy tay trên production. Khi đó dùng `--safe`.
-4. Có thay đổi file PHP API, ví dụ `pts_v1_home.php` hay `pts_v1_about.php`, thì release
-   phải mang theo cả PHP.
-5. Ngay sau khi đổi container, Caddy có thể trả 503 khoảng 1 phút, đến lượt health
-   check kế tiếp. Nếu script dừng ở bước "Verify stack" với lỗi 503, kiểm lại site
-   sau 1 phút trước khi nghĩ tới rollback, rồi chạy tay phần kiểm tra còn lại.
-6. Sau deploy, ghi vào [deployment-log.md](../06-operations/deployment-log.md) và kiểm
-   trên site thật bằng `AUDIT_BASE=https://phucthinhsolar.com node audit/site-audit.cjs`.
+1. Cây làm việc sạch (`build-candidate.sh` yêu cầu); image gắn tag theo SHA.
+2. Payload đổi thì phát hành backend và Nuxt cùng một revision.
+3. Sau deploy, ghi [deployment-log.md](../06-operations/deployment-log.md) và kiểm trên site thật bằng
+   `AUDIT_BASE=https://phucthinhsolar.com node audit/site-audit.cjs` (chỉ đọc).
+
+Cách deploy thời PHP: `git show df4b2af9:docs/02-development/nuxt-storefront-guide.md`.

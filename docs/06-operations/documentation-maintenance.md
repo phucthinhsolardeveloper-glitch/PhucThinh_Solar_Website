@@ -32,6 +32,25 @@ và liên kết về runbook đang có hiệu lực.
 
 ## Lịch sử rà soát
 
+### 2026-11-30 — rà toàn bộ docs theo `master` df4b2af9
+
+- Kiểm kê mọi file trong phạm vi và phân loại: [DOCUMENT-INVENTORY.md](../DOCUMENT-INVENTORY.md). Claude chỉnh sửa; Codex audit độc lập chỉ đọc.
+- Đối chiếu `package.json`, `composer.json`, route, controller/service, migrations, quyền Admin, Compose,
+  mẫu env, lịch chạy, script backup, CI. Production đọc chỉ đọc lúc 30/11 16:11: image/revision, mount,
+  log scheduler, `migrate:status`, cờ cấu hình không bí mật, một số GET/HEAD.
+- Sai lệch đã sửa: lệnh `pts:import-legacy` và kết nối `legacy` không còn trong source; script deploy
+  AUTO/SAFE/FAST, `nuxt-preview-launch.py`, `docker-compose.nuxt-service.yml`, `agent-preflight.sh` không tồn tại;
+  Nitro không chỉ GET; Admin dùng Filament RichEditor thay CKEditor; công cụ ước tính đang bật trên production;
+  retention backup là 2 bản full + DB 7 ngày; API thiếu `order-lookup`; README backend là mẫu Laravel.
+- Phát hiện ngoài phạm vi docs (chưa sửa): `.github/workflows/nuxt-integration.yml` gọi file không tồn tại;
+  `frontend/scripts/smoke-preview.mjs` theo cầu PHP; comment `RichText.php` còn nhắc CKEditor.
+- Link: kiểm link tương đối của tài liệu hiện hành; link hỏng còn lại nằm trong hồ sơ lịch sử/audit
+  (đường dẫn `/tmp`, file PHP đã gỡ) và được giữ nguyên.
+- Đối chiếu audit Codex `/tmp/pts-docs-review-20261130.md` (13 điểm): đã sửa các điểm có bằng chứng; điểm
+  baseline PHPStan được xác nhận đúng và đính chính trong deployment log.
+- Không đổi code, database, production; không build/deploy. Chạy `npm test` frontend 591/591; không chạy backend test.
+- Việc rà kế tiếp: sau phát hành `df4b2af9` cập nhật CURRENT, tích hợp, testing.
+
 ### 2026-11-08 — tiếp quản Laravel 13 và rehearsal triển khai riêng
 
 - Đối chiếu HEAD `7265b9ad` với runtime/test: cập nhật `16-laravel-migration/README.md`,

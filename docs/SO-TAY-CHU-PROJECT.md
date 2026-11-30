@@ -3,9 +3,9 @@
 > [Trạng thái hiện hành](CURRENT.md) · [Quy chuẩn bảo trì tài liệu](DOCUMENTATION.md). Ưu tiên trạng thái ở CURRENT.md thay cho snapshot/roadmap cũ trong tài liệu chi tiết. AI dùng [AI-START.md](AI-START.md).
 
 
-Bản đồ kỹ thuật gốc 2026-11-26 (5c35860f); bổ sung luồng CMS và tra cứu đơn 2026-11-28 (596ce498). Trạng thái mới nhất xem CURRENT.md.
+Bản đồ đối chiếu source `df4b2af9` ngày 30/11/2026. Trạng thái phát hành xem CURRENT.md.
 
-Đọc trước khi sửa code. Đây là bản đồ thao tác cho người, không phải prompt AI. Các đường dẫn dưới đây được chọn từ cây source local; runtime và độ bao phủ test chưa được nghiệm thu trong đợt tài liệu này.
+Đọc trước khi sửa code. Đây là bản đồ thao tác cho người, không phải prompt AI. Đường dẫn được kiểm tồn tại; độ bao phủ test và nghiệm thu nghiệp vụ không thuộc đợt rà tài liệu.
 
 ## 1. Hiểu hệ thống
 
@@ -26,6 +26,7 @@ CMS hiện có đường dẫn từ Bố cục trang / Nội dung các trang đ�
 | CMS/Admin | [Filament Pages](../backend/app/Filament/Pages), [Resources](../backend/app/Filament/Resources) | [Admin](../backend/app/Domain/Admin), [AdminScreensTest](../backend/tests/Feature/AdminScreensTest.php), [AdminQuickHandlingTest](../backend/tests/Feature/AdminQuickHandlingTest.php) |
 | SEO, Merchant, sitemap, analytics | [useDataLayer](../frontend/app/composables/useDataLayer.ts), [server routes](../frontend/server/routes) | [MerchantFeed](../backend/app/Domain/Catalog/MerchantFeed.php), [Seo](../backend/app/Domain/Seo), [Analytics](../backend/app/Domain/Analytics) |
 | Form tư vấn, UTM, lead | [useLeadForm](../frontend/app/composables/useLeadForm.ts) | [Leads](../backend/app/Domain/Leads), [LeadSubmissionTest](../backend/tests/Feature/LeadSubmissionTest.php), [CrmLeadForwardingTest](../backend/tests/Feature/CrmLeadForwardingTest.php) |
+| Lịch chạy, outbox, vận hành | Admin → Việc cần làm | [routes/console.php](../backend/routes/console.php), [Outbox](../backend/app/Domain/Outbox), [OutboxTest](../backend/tests/Feature/OutboxTest.php) |
 | Ước tính điện mặt trời | [estimator](../frontend/app/components/estimator), [uoc-tinh-dien-mat-troi.vue](../frontend/app/pages/uoc-tinh-dien-mat-troi.vue) | [SolarEstimator](../backend/app/Domain/Solar/SolarEstimator.php) |
 
 Database: [migrations](../backend/database/migrations), [models](../backend/app/Models). Cấu hình nghiệp vụ: [config](../backend/config). Tìm controller thật từ route, đừng suy đoán theo tên module.
@@ -39,7 +40,7 @@ Database: [migrations](../backend/database/migrations), [models](../backend/app/
 
 ## 4. Chạy local, test, triển khai
 
-Đọc [README](../README.md) cho lệnh Docker và Nuxt; theo cấu hình README: backend 8090, frontend 3110, admin /admin. Đây là port theo tài liệu, không phải xác nhận đang chạy.
+Lệnh Docker và Nuxt: [local-setup](02-development/local-setup.md). Backend 8090 (`/admin`), `npm run dev` ở 3100, bản build theo README ở 3110. Đây là port theo tài liệu, không phải xác nhận đang chạy.
 
 ```bash
 docker compose ps
@@ -53,19 +54,19 @@ npm test
 npx nuxi typecheck
 ```
 
-Deploy Laravel: [deploy/laravel13/README.md](../deploy/laravel13/README.md), [build-candidate.sh](../deploy/laravel13/build-candidate.sh), [verify-candidate.sh](../deploy/laravel13/verify-candidate.sh), [backup scripts](../deploy/laravel13/scripts). Kiểm tra script hiện hành và release log trước khi chạy; hướng dẫn deploy PHP cũ không tự động còn đúng. Không chạy import legacy --fresh trên DB có dữ liệu.
+Deploy Laravel: [deploy/laravel13/README.md](../deploy/laravel13/README.md), [build-candidate.sh](../deploy/laravel13/build-candidate.sh), [verify-candidate.sh](../deploy/laravel13/verify-candidate.sh), [backup scripts](../deploy/laravel13/scripts). Kiểm tra script hiện hành và release log trước khi chạy; hướng dẫn deploy PHP cũ không còn dùng. Không `migrate:fresh` hay nạp đè DB có dữ liệu.
 
 ## 5. Bước tiếp theo (đề xuất, chưa xác nhận nghiệm thu)
 
 | Ưu tiên | Việc | Tiêu chí xong |
 |---|---|---|
-| P0 | Đối chiếu release production Laravel và log | Ghi commit/image thật, health, rollback, backup |
+| P0 | Phát hành sửa scheduler và HEAD redirect (chờ phép) | Theo bước trong deployment log 30/11 chiều |
 | P0 | CMS workflow | Nghiệm thu từng thao tác Admin với người sử dụng; kiểm tra quyền và dữ liệu |
 | P0 | Thanh toán/chuyển khoản/vận chuyển | Kế toán đối soát, audit, trạng thái đơn và xuất dữ liệu; test provider sandbox khi có |
 | P1 | Ước tính điện và 3D | Công thức đúng, giao diện dễ dùng, tải nhanh, kiểm thử mobile |
 | P1 | SEO/Merchant | Xác minh feed, lỗi nguồn dữ liệu thật, GA4 event và Search Console |
 
-Worktree quan sát: CMS `feat/pts-cms-workflow-20261126`, mô phỏng `feat/pts-solar-visual-calculator-20261126`, commerce `feat/pts-order-lookup-20261126`. Không coi thay đổi trên các nhánh này là đã merge/deploy.
+Worktree thấy trên máy ngày 30/11 ngoài `master`: `feat/pts-solar-visual-calculator-20261126` (**đóng băng**, không chạm). Kiểm lại bằng `git worktree list`; thay đổi trên nhánh chưa merge không phải của `master`.
 
 Tài liệu [sổ tay cũ](SO-TAY.md), [status cũ](00-project/status.md) và [migration](16-laravel-migration/README.md) còn giá trị lịch sử; xác minh từng hướng dẫn với source Laravel/Nuxt hiện hành. [Index đầy đủ](README.md).
 

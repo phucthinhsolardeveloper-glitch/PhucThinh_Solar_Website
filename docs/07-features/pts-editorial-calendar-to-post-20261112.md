@@ -1,5 +1,7 @@
 # Editorial calendar → hidden CMS post (12/11/2026)
 
+> **Hồ sơ theo mốc ngày (rà 30/11/2026):** số bài, trạng thái hiển thị và việc còn lại là tại thời điểm ghi; trạng thái hiện tại xem trong Admin và [CURRENT](../CURRENT.md).
+
 ## Trạng thái đã kiểm kê
 
 - `calendar-180.csv` có 180 slot duy nhất từ 13/11/2026 đến 11/01/2027, ba giờ mỗi ngày: 08:00, 12:00 và 19:30 (Asia/Ho_Chi_Minh).

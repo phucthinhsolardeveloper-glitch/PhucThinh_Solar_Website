@@ -1,5 +1,7 @@
 # Báo cáo readiness chạy quảng cáo và cập nhật hosting — 2026-08-31
 
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Tài liệu thuộc hệ PHP/DirectAdmin hoặc giai đoạn chuyển VPS. Lệnh, script, đường dẫn `/srv/phucthinhsolar` và `public_html` trong bài không còn là hệ thống đang chạy. Hiện hành: [CURRENT](../CURRENT.md), [deploy Laravel](../../deploy/laravel13/README.md), [vận hành VPS](../06-operations/vps-operations.md), [backup](../06-operations/backup-restore.md).
+
 ## Kết luận hiện tại
 
 - **Code và Docker local:** đạt baseline kỹ thuật.

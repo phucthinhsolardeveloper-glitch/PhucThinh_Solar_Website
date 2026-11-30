@@ -1,4 +1,6 @@
 # Audit chất lượng nội dung Kiến thức — Phúc Thịnh Solar
+
+> **Hồ sơ theo mốc ngày (rà 30/11/2026):** số bài, trạng thái hiển thị và việc còn lại là tại thời điểm ghi; trạng thái hiện tại xem trong Admin và [CURRENT](../CURRENT.md).
 Ngày rà soát: 12/11/2026 · Phạm vi: PTS-KT-001..021 · Chỉ đánh giá, **chưa sửa nội dung đăng**.
 
 ## 1. Dữ liệu đã xem

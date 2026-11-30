@@ -15,6 +15,8 @@ Tests             -> backend/tests, frontend package scripts, tools/visual-tests
 Worktree          -> docs/02-development/git-worktree-workflow.md
 Deploy Laravel    -> deploy/laravel13/README.md, docs/06-operations/deployment-log.md
 Rollback          -> release record + scripts đúng release; kiểm tra runtime
+Integrations      -> docs/08-integrations/README.md
+Doc classification-> docs/DOCUMENT-INVENTORY.md
 Legacy migration  -> docs/16-laravel-migration (lịch sử, không phải runtime hiện tại)
 ```
 
@@ -24,4 +26,4 @@ Legacy migration  -> docs/16-laravel-migration (lịch sử, không phải runti
    xung đột và tin nguồn đáng tin hơn.
 2. Ghi `UNKNOWN` / `NEEDS VERIFICATION` thay vì suy diễn.
 3. Chỉ nạp context tối thiểu cần thiết. Không đọc/hiển thị secret trong
-   `config.php`, `deploy/vps/secrets/`, SQL INSERT, config backup hay dữ liệu mail.
+   `.env`, `runtime/*.env`, thư mục `deploy/*/secrets/`, SQL dump, backup, bản PHP cũ ngoài Git hay dữ liệu mail.

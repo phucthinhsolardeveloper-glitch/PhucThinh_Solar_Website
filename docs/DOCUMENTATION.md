@@ -15,6 +15,11 @@
 | Hướng dẫn người | Sổ tay: ví dụ thao tác, chỉ dẫn tới source/canonical docs |
 | Quy tắc AI | AGENTS.md (hoặc CLAUDE.md khi chưa có AGENTS); AI-START.md chỉ routing/quy trình |
 
+## Phân loại tài liệu
+Mỗi file thuộc đúng một nhóm trong [DOCUMENT-INVENTORY.md](DOCUMENT-INVENTORY.md): **hiện hành** (phải bám source), **lịch sử** (quyết định, bàn giao, hướng dẫn đã bị thay), **audit** (kết quả rà soát tại một mốc), **archive** (bằng chứng, ảnh, dữ liệu đính kèm), **nội dung** (bài viết nguồn). Thêm, đổi nhóm hoặc xóa file thì cập nhật bảng trong cùng commit.
+
+Khi nêu trạng thái, tách bốn mức và không suy từ mức này sang mức khác: *có trong source* → *đã phát hành* (SHA/image) → *đã bật cấu hình* → *đã nghiệm thu*.
+
 ## Định nghĩa hoàn thành cho thay đổi
 Khi behavior, API, schema, cấu hình, quyền, deploy hoặc đường dẫn đổi: cập nhật doc sở hữu nội dung, kiểm tra liên kết từ hai lối vào, ghi trạng thái nghiệm thu và hạn chế. Nếu không có tác động tài liệu, nói rõ lý do trong báo cáo. Không cập nhật hàng loạt chỉ vì đổi ngày.
 

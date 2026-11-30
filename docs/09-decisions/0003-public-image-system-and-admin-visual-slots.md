@@ -1,5 +1,7 @@
 # ADR 0003: Hệ thống ảnh public và các vị trí hình ảnh quản lý bằng Admin
 
+> **Rà 30/11/2026:** quyết định về hệ ảnh và vị trí ảnh quản lý bằng Admin còn áp dụng; đường dẫn `sources/`, `libraries/`, `templates/` là của PHP đã gỡ. Hiện hành: Admin → Ảnh vị trí (Filament), [media](../../backend/app/Domain/Media).
+
 - Ngày: 2026-09-15
 - Owner: Chủ project
 - Trạng thái: Đã duyệt

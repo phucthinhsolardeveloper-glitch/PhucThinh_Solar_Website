@@ -1,5 +1,7 @@
 # QA độc lập bản copy Kiến thức — 12/11/2026
 
+> **Hồ sơ theo mốc ngày (rà 30/11/2026):** số bài, trạng thái hiển thị và việc còn lại là tại thời điểm ghi; trạng thái hiện tại xem trong Admin và [CURRENT](../CURRENT.md).
+
 Phạm vi: Markdown `PTS-KT-001..021`, bốn bộ proposal summary, đối chiếu
 `/home/admin01/orca/artifacts/pts-editorial-copy-baseline-20261112.json` và
 `calendar-180.csv`. QA này chỉ ghi nhận, không sửa thân bài hay metadata dùng

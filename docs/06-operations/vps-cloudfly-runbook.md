@@ -1,7 +1,6 @@
 # Runbook VPS CloudFly — dựng mới, deploy, chuyển nhà và rollback
 
-> **Cảnh báo kiến trúc:** một phần hướng dẫn thuộc PHP legacy. Chỉ thực thi lệnh đã đối chiếu với source hiện hành. Bắt đầu tại [Sổ tay](../SO-TAY-CHU-PROJECT.md), [CURRENT](../CURRENT.md) và [Laravel deploy](../../deploy/laravel13/README.md).
-
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Tài liệu thuộc hệ PHP/DirectAdmin hoặc giai đoạn chuyển VPS. Lệnh, script, đường dẫn `/srv/phucthinhsolar` và `public_html` trong bài không còn là hệ thống đang chạy. Hiện hành: [CURRENT](../CURRENT.md), [deploy Laravel](../../deploy/laravel13/README.md), [vận hành VPS](../06-operations/vps-operations.md), [backup](../06-operations/backup-restore.md).
 
 Ngày chuẩn hóa: 2026-10-28. Baseline: Ubuntu 24.04, Docker Compose, Caddy,
 Nuxt SSR public frontend, Apache/PHP 8.1 backend và MariaDB 10.11. Nguồn triển khai nằm ở `deploy/vps/`.

@@ -1,5 +1,7 @@
 # Rà soát biên tập độc lập: 13 bản nháp PTS-KT-009..021
 
+> **Hồ sơ theo mốc ngày (rà 30/11/2026):** số bài, trạng thái hiển thị và việc còn lại là tại thời điểm ghi; trạng thái hiện tại xem trong Admin và [CURRENT](../CURRENT.md).
+
 **Ngày rà soát:** 2026-11-16  
 **Phạm vi:** Chỉ đọc 13 Markdown trong `backend/resources/editorial/2026-11-12/articles/`, `calendar-180.csv`, chuẩn biên tập và snapshot công khai ngày 2026-11-16. Không đọc DB/SSH/production, không sửa nguồn, không kiểm tra độc lập URL, dữ liệu kỹ thuật, quyền ảnh hay claim. Đây là checklist ready-to-edit, không phải duyệt xuất bản.
 

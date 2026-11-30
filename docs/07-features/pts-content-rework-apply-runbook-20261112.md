@@ -1,5 +1,7 @@
 # Editorial content rework — local runbook
 
+> **Rà 30/11/2026:** lệnh còn trong source; baseline, manifest và đường dẫn trong ví dụ thuộc từng đợt. Chạy xem trước, không ghi production khi chưa được phép.
+
 ## Dry-run
 
 ```sh

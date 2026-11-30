@@ -49,7 +49,7 @@ thống UI/UX trước khi thay layout.
 Chọn mức kiểm tra theo rủi ro, không dùng build thay cho integration/security:
 
 1. syntax/lint và focused unit/contract test;
-2. PHP đúng version/container mục tiêu, API status và negative path;
+2. test backend trong container (Pest, Pint, PHPStan), API status và negative path;
 3. regression suite, typecheck và production build;
 4. browser smoke/visual/responsive/SEO, media và horizontal overflow;
 5. commerce smoke `category → product → cart → checkout → confirmation`;
@@ -65,6 +65,5 @@ Review diff/staged diff tìm secret, PII, backup và file ngoài scope; chạy
 `git diff --check`. Cập nhật canonical docs/changelog khi behavior, contract,
 schema, deploy hoặc rollback thay đổi.
 
-Chỉ deploy controlled diff sau khi có backup/rollback point, smoke test và
-monitoring. Với Theme V2, giữ template cũ làm rollback cho tới khi page group
-đạt parity, responsive, SEO và conversion verification.
+Chỉ deploy khi được phép, sau khi có backup/rollback point, smoke test và
+theo dõi, theo [deploy/laravel13](../../deploy/laravel13/README.md).

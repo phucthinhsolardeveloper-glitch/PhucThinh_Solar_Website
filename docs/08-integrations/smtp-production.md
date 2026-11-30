@@ -1,5 +1,7 @@
 # SMTP production — phucthinhsolar.com
 
+> **LỊCH SỬ — không thực thi (rà 30/11/2026).** Mô tả PHPMailer và `config.php` của site PHP. Mail hiện cấu hình bằng biến `MAIL_*` của Laravel, gửi qua outbox và worker: [tích hợp](README.md). Phần DNS/hộp thư chỉ là dữ kiện tại thời điểm viết, phải kiểm lại.
+
 Runtime dùng PHPMailer `6.12.0` (nhánh 6.x tương thích PHP 7.4). Bản vendor cũ
 `6.1.6` đã được thay vì nằm trong phạm vi `<= 6.4.1` có
 [security advisory của upstream](https://github.com/PHPMailer/PHPMailer/security);
