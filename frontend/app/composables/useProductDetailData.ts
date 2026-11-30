@@ -5,7 +5,7 @@ import { isPublicProductExtrasPayload } from '#shared/contracts/public-product-e
 import type { PublicSitePayload } from '#shared/contracts/public-site'
 import { isPublicSitePayload } from '#shared/contracts/public-site'
 import { canonicalPublicOrigin, canonicalPublicUrl } from '#shared/public-seo'
-import { productIdentifierFields, productOfferNode } from '#shared/product-structured-data'
+import { isProductSnippetEligible, productIdentifierFields, productOfferNode } from '#shared/product-structured-data'
 
 const fallbackSite: PublicSitePayload = { schemaVersion: 1, brand: { name: 'Phúc Thịnh Solar', hotline: '' }, productCategories: [] }
 
@@ -87,7 +87,7 @@ export function useProductDetailData(slug: Ref<string>) {
       }
     }
 
-    const nodes: Record<string, unknown>[] = [productNode, {
+    const nodes: Record<string, unknown>[] = [...(isProductSnippetEligible(productNode) ? [productNode] : []), {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       // Home › Sản phẩm › the category chain › the product, as shown on the page.

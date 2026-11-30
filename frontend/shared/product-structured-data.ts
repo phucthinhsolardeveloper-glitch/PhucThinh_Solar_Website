@@ -21,6 +21,15 @@ export function productOfferNode(pricing: PublicCatalogPricing | null | undefine
   }
 }
 
+/**
+ * Google rejects a Product snippet that has none of offers, review or aggregateRating. A quote-only product without
+ * approved reviews therefore publishes no Product node at all rather than an invalid one or an invented price.
+ * https://developers.google.com/search/docs/appearance/structured-data/product-snippet
+ */
+export function isProductSnippetEligible(node: Record<string, unknown>): boolean {
+  return Boolean(node.offers || node.aggregateRating)
+}
+
 /** Manufacturer identifiers that passed the backend GTIN/MPN checks; nothing is derived from the internal SKU. */
 export function productIdentifierFields(merchant: PublicProductMerchant | undefined): Record<string, string> {
   const fields: Record<string, string> = {}

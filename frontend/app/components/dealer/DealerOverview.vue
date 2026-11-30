@@ -6,6 +6,10 @@ import EditorialRichText from '~/components/editorial/EditorialRichText.vue'
 const props = defineProps<{ dealer: PublicDealerPayload; selectedProduct?: string }>()
 const emit = defineEmits<{ (e: 'selectProduct', title: string): void }>()
 const links = usePublicLinks()
+const catalogLinks = [
+  { to: '/danh-muc-san-pham/den-nlmt/', label: 'Danh mục đèn năng lượng mặt trời' },
+  { to: '/danh-muc-san-pham/tam-pin-nang-luong-mat-troi/', label: 'Danh mục tấm pin năng lượng mặt trời' },
+]
 const productTrack = ref<HTMLElement | null>(null)
 const canScrollPrevious = ref(false)
 const canScrollNext = ref(false)
@@ -154,6 +158,10 @@ function cardImage(src: string): string {
         </div>
       </a>
     </div>
+
+    <p v-if="dealer.overview.products.length" class="dealer-catalog-links mt-5 flex flex-wrap gap-x-6 gap-y-1">
+      <NuxtLink v-for="link in catalogLinks" :key="link.to" :to="link.to" class="inline-flex min-h-11 items-center font-bold text-navy-800 underline underline-offset-4 hover:text-gold-700">{{ link.label }}</NuxtLink>
+    </p>
 
     <Teleport to="body">
       <div

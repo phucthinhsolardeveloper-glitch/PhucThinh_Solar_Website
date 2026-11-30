@@ -567,6 +567,16 @@ it('reports every Merchant blocker per product without writing anything', functi
     expect(DB::table('products')->orderBy('id')->get()->toJson())->toBe($before);
 });
 
+it('flags an all-capitals title as an advisory without blocking the feed or renaming the product', function () {
+    $product = sampleProduct();
+    $needs = fn () => collect(app(MerchantFeed::class)->readiness('https://phucthinhsolar.com'))->keyBy('id')[$product->id];
+    $product->update(['name' => 'QUẠT QUỲ SOLAR ORIANA - PRO']);
+    expect($needs()['needs'])->toContain('title_all_caps')->and($needs()['legacy'])->not->toBe('title_all_caps');
+    expect($product->fresh()->name)->toBe('QUẠT QUỲ SOLAR ORIANA - PRO');
+    $product->update(['name' => 'Biến tần bơm NLMT EPSIVO EPV230-4T2.2G']);
+    expect($needs()['needs'])->not->toContain('title_all_caps');
+});
+
 it('writes the readiness CSV without formulas and keeps GTIN leading zeros', function () {
     $out = fopen('php://memory', 'w+b');
     MerchantReadinessReport::write($out, [[

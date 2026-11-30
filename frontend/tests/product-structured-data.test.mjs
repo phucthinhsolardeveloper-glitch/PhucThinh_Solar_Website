@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { productIdentifierFields, productOfferNode } from '../shared/product-structured-data.ts'
+import { readFileSync } from 'node:fs'
+import { isProductSnippetEligible, productIdentifierFields, productOfferNode } from '../shared/product-structured-data.ts'
 
 const origin = 'https://phucthinhsolar.com'
 const url = `${origin}/san-pham/den-a`
@@ -31,4 +32,17 @@ test('only validated manufacturer identifiers reach the Product node', () => {
   assert.deepEqual(productIdentifierFields(undefined), {})
   assert.deepEqual(productIdentifierFields({ availability: 'in_stock' }), {})
   assert.deepEqual(productIdentifierFields({ gtin: '042100005264', mpn: 'MPN-22' }), { gtin: '042100005264', mpn: 'MPN-22' })
+})
+
+test('a Product node is published only with a real offer or approved reviews', () => {
+  const base = { '@type': 'Product', name: 'Đèn A', sku: 'A', image: [`${origin}/a.jpg`] }
+  assert.equal(isProductSnippetEligible(base), false)
+  assert.equal(isProductSnippetEligible({ ...base, gtin: '042100005264' }), false)
+  assert.equal(isProductSnippetEligible({ ...base, offers: productOfferNode(priced, undefined, url, origin) }), true)
+  assert.equal(isProductSnippetEligible({ ...base, aggregateRating: { '@type': 'AggregateRating', ratingValue: 5, reviewCount: 1 } }), true)
+})
+
+test('the product page filters its Product node through the eligibility rule', () => {
+  const source = readFileSync(new URL('../app/composables/useProductDetailData.ts', import.meta.url), 'utf8')
+  assert.match(source, /isProductSnippetEligible\(productNode\) \? \[productNode\] : \[\]/)
 })
