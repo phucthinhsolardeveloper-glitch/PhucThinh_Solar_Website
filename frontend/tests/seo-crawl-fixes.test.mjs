@@ -43,7 +43,7 @@ test('project category and brand links point at the address search engines index
 
 test('a rating is marked up only when approved reviews are shown, and a quote-only product has no offer', () => {
   const detail = read('app/composables/useProductDetailData.ts')
-  assert.match(detail, /if \(extras\.value && extras\.value\.reviews\.total > 0\) \{\s*productNode\.aggregateRating/)
+  assert.match(detail, /const aggregateRating = productAggregateRatingNode\(extras\.value\?\.reviews\)\s*if \(aggregateRating\) productNode\.aggregateRating = aggregateRating/)
   assert.match(detail, /const offer = productOfferNode\(pricing, p\.merchant, canonicalUrl, siteOrigin\)\s*if \(offer\) productNode\.offers = offer/)
 })
 

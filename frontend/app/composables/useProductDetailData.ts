@@ -5,7 +5,7 @@ import { isPublicProductExtrasPayload } from '#shared/contracts/public-product-e
 import type { PublicSitePayload } from '#shared/contracts/public-site'
 import { isPublicSitePayload } from '#shared/contracts/public-site'
 import { canonicalPublicOrigin, canonicalPublicUrl } from '#shared/public-seo'
-import { isProductSnippetEligible, productIdentifierFields, productOfferNode } from '#shared/product-structured-data'
+import { isProductSnippetEligible, productAggregateRatingNode, productIdentifierFields, productOfferNode } from '#shared/product-structured-data'
 
 const fallbackSite: PublicSitePayload = { schemaVersion: 1, brand: { name: 'Phúc Thịnh Solar', hotline: '' }, productCategories: [] }
 
@@ -79,13 +79,8 @@ export function useProductDetailData(slug: Ref<string>) {
     const offer = productOfferNode(pricing, p.merchant, canonicalUrl, siteOrigin)
     if (offer) productNode.offers = offer
     Object.assign(productNode, productIdentifierFields(p.merchant))
-    if (extras.value && extras.value.reviews.total > 0) {
-      productNode.aggregateRating = {
-        '@type': 'AggregateRating',
-        ratingValue: extras.value.reviews.average,
-        reviewCount: extras.value.reviews.total,
-      }
-    }
+    const aggregateRating = productAggregateRatingNode(extras.value?.reviews)
+    if (aggregateRating) productNode.aggregateRating = aggregateRating
 
     const nodes: Record<string, unknown>[] = [...(isProductSnippetEligible(productNode) ? [productNode] : []), {
       '@context': 'https://schema.org',

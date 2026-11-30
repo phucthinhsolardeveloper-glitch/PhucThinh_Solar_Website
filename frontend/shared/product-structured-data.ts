@@ -30,6 +30,13 @@ export function isProductSnippetEligible(node: Record<string, unknown>): boolean
   return Boolean(node.offers || node.aggregateRating)
 }
 
+/** schema.org AggregateRating, or null when there is no published review to rate (count 0 or no average). */
+export function productAggregateRatingNode(reviews: { total: number; average: number } | null | undefined): Record<string, unknown> | null {
+  if (!reviews || !Number.isFinite(reviews.total) || reviews.total <= 0) return null
+  if (!Number.isFinite(reviews.average) || reviews.average <= 0) return null
+  return { '@type': 'AggregateRating', ratingValue: reviews.average, reviewCount: reviews.total }
+}
+
 /** Manufacturer identifiers that passed the backend GTIN/MPN checks; nothing is derived from the internal SKU. */
 export function productIdentifierFields(merchant: PublicProductMerchant | undefined): Record<string, string> {
   const fields: Record<string, string> = {}

@@ -7,6 +7,7 @@ import NewsCta from '~/components/news/NewsCta.vue'
 import NewsDetailProducts from '~/components/news-detail/NewsDetailProducts.vue'
 import NewsReadingProgress from '~/components/news-detail/NewsReadingProgress.vue'
 import { canonicalPublicOrigin, canonicalPublicUrl } from '#shared/public-seo'
+import { newsAuthorNode } from '#shared/news-structured-data'
 
 const route = useRoute()
 const config = useRuntimeConfig()
@@ -50,7 +51,7 @@ const articleJsonLd = computed(() => {
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     headline: article.title,
     url,
-    author: { '@type': 'Person', name: article.author.name },
+    author: newsAuthorNode(article.author.name, site.value.brand.name || fallbackSite.brand.name, siteOrigin),
     publisher: { '@type': 'Organization', '@id': `${siteOrigin}/#organization`, name: 'Phúc Thịnh Solar' },
   }
   if (image) node.image = [image]

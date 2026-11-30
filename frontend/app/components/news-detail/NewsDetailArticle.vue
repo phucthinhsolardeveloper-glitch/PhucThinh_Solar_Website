@@ -3,6 +3,7 @@ import type { PublicNewsDetailPayload } from '#shared/contracts/public-news-deta
 import EditorialRichText from '~/components/editorial/EditorialRichText.vue'
 import EditorialShare from '~/components/editorial/EditorialShare.vue'
 import { buildEditorialToc } from '#shared/editorial-toc'
+import { newsUpdatedDate } from '#shared/news-structured-data'
 
 const props = defineProps<{ article: PublicNewsDetailPayload['article']; preview?: boolean }>()
 const { openConsultation } = useStorefrontModal()
@@ -79,6 +80,9 @@ const categoryName = computed(() => {
   return 'name' in category && category.name.trim() ? category.name : ''
 })
 
+// Shown only when the article changed on a later day than it was published.
+const updatedDate = computed(() => newsUpdatedDate(props.article.datePublished, props.article.dateModified))
+
 function formatDate(value: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
   if (!match) return value
@@ -99,7 +103,9 @@ function formatDate(value: string): string {
       </h1>
       <div class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-500">
         <time v-if="article.date" :datetime="article.date">{{ formatDate(article.date) }}</time>
-        <span v-if="article.date" aria-hidden="true" class="text-slate-300">·</span>
+        <span v-if="article.date && updatedDate" aria-hidden="true" class="text-slate-300">·</span>
+        <span v-if="updatedDate">Cập nhật <time :datetime="updatedDate">{{ formatDate(updatedDate) }}</time></span>
+        <span v-if="article.date || updatedDate" aria-hidden="true" class="text-slate-300">·</span>
         <span>{{ article.author.name }}</span>
         <span v-if="readingMinutes > 0" aria-hidden="true" class="text-slate-300">·</span>
         <span v-if="readingMinutes > 0" class="inline-flex items-center gap-1.5 text-slate-500">

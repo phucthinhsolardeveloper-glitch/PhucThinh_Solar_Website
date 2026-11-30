@@ -15,6 +15,8 @@ const props = defineProps<{
 const emit = defineEmits<{ cta: [] }>()
 const links = usePublicLinks()
 const image = computed(() => props.project?.image || props.backdrop || '')
+// The photo is the featured project's own cover; a backdrop borrowed from another project stays decorative.
+const imageAlt = computed(() => props.project?.image ? props.project.title : '')
 
 const heroRef = ref<HTMLElement | null>(null)
 let frame = 0
@@ -34,7 +36,7 @@ onBeforeUnmount(() => { window.removeEventListener('scroll', onScroll); cancelAn
 
 <template>
   <section ref="heroRef" class="projects-hero" aria-labelledby="projects-title">
-    <img v-if="image" :src="optimizedImage(image, 1800, 1200)" alt="" class="projects-hero__image" fetchpriority="high" decoding="async">
+    <img v-if="image" :src="optimizedImage(image, 1800, 1200)" :alt="imageAlt" class="projects-hero__image" fetchpriority="high" decoding="async">
     <span class="projects-hero__shade" aria-hidden="true" />
     <div class="pts-container projects-hero__inner">
       <div class="projects-hero__copy">

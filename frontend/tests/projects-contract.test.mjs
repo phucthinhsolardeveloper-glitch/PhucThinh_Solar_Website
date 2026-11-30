@@ -30,7 +30,7 @@ test('projects SEO follows the active Admin keys and overrides only metadata wit
   const page = readFileSync(new URL('../app/components/views/ProjectsView.vue', import.meta.url), 'utf8')
   const categoryPage = readFileSync(new URL('../app/components/projects/ProjectCategoryPage.vue', import.meta.url), 'utf8')
   assert.match(page, /projects\.value\?\.seo\?\.title \|\| projects\.value\?\.title/)
-  assert.match(page, /projects\.value\?\.seo\?\.image \|\| undefined/)
+  assert.match(page, /projects\.value\?\.seo\?\.image \|\| projects\.value\?\.featured\?\.image \|\| projects\.value\?\.projects\[0\]\?\.image \|\| undefined/)
   assert.match(categoryPage, /publicSeoTitle\([\s\S]*category\?\.seo\?\.title \|\| projects\.value\?\.category\?\.name/)
   assert.match(categoryPage, /category\?\.seo\?\.image \|\| projects\.value\?\.category\?\.image/)
   assert.match(categoryPage, /name: 'keywords'/)

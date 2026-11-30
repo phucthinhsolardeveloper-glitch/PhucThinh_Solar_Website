@@ -69,7 +69,9 @@ usePublicSocialMeta({
   title: pageTitle,
   description: pageDescription,
   canonicalPath: '/du-an-da-thuc-hien/',
-  image: computed(() => projects.value?.seo?.image || undefined),
+  // No SEO image from Admin: share the featured project's cover (the same photo the hero shows, resized to
+  // 1200x630 by publicSocialImageUrl); with no project photo at all the helper falls back to the logo.
+  image: computed(() => projects.value?.seo?.image || projects.value?.featured?.image || projects.value?.projects[0]?.image || undefined),
 })
 </script>
 

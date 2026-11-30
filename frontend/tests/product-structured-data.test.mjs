@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { isProductSnippetEligible, productIdentifierFields, productOfferNode } from '../shared/product-structured-data.ts'
+import { isProductSnippetEligible, productAggregateRatingNode, productIdentifierFields, productOfferNode } from '../shared/product-structured-data.ts'
 
 const origin = 'https://phucthinhsolar.com'
 const url = `${origin}/san-pham/den-a`
@@ -45,4 +45,26 @@ test('a Product node is published only with a real offer or approved reviews', (
 test('the product page filters its Product node through the eligibility rule', () => {
   const source = readFileSync(new URL('../app/composables/useProductDetailData.ts', import.meta.url), 'utf8')
   assert.match(source, /isProductSnippetEligible\(productNode\) \? \[productNode\] : \[\]/)
+})
+
+test('no AggregateRating is stated for a product with zero reviews or no average', () => {
+  assert.equal(productAggregateRatingNode({ total: 0, average: 0 }), null)
+  assert.equal(productAggregateRatingNode({ total: 0, average: 4.5 }), null)
+  assert.equal(productAggregateRatingNode({ total: 3, average: 0 }), null)
+  assert.equal(productAggregateRatingNode(undefined), null)
+  assert.equal(productAggregateRatingNode(null), null)
+  assert.deepEqual(productAggregateRatingNode({ total: 3, average: 4.7 }), { '@type': 'AggregateRating', ratingValue: 4.7, reviewCount: 3 })
+})
+
+test('the product page builds its rating only through the shared guard', () => {
+  const source = readFileSync(new URL('../app/composables/useProductDetailData.ts', import.meta.url), 'utf8')
+  assert.match(source, /productAggregateRatingNode\(extras\.value\?\.reviews\)/)
+  assert.equal(source.match(/'AggregateRating'/g), null)
+})
+
+test('zero rating does not make an unpriced Product eligible', () => {
+  const rating = productAggregateRatingNode({ total: 3, average: 0 })
+  assert.equal(isProductSnippetEligible({ aggregateRating: rating }), false)
+  assert.equal(isProductSnippetEligible({ aggregateRating: productAggregateRatingNode({ total: 3, average: 4.7 }) }), true)
+  assert.equal(isProductSnippetEligible({ aggregateRating: rating, offers: productOfferNode(priced, undefined, url, origin) }), true)
 })

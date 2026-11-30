@@ -208,7 +208,7 @@ test('SEO image fallbacks use the Admin SEO photo before the shared logo fallbac
   assert.match(read('app/components/dealer/DealerPageContent.vue'), /image: computed\(\(\) => dealer\.value\?\.seo\?\.image \|\| undefined\)/)
   assert.match(read('app/components/views/VideoView.vue'), /image: computed\(\(\) => payload\.value\?\.seo\.image \|\| undefined\)/)
   assert.match(read('app/components/catalog/CatalogPage.vue'), /image: computed\(\(\) => catalogData\.value\?\.seo\.image \|\| \(route\.path === '\/thuong-hieu\/' \? undefined : catalogData\.value\?\.categoryHero\?\.image\)\)/)
-  assert.match(read('app/components/views/ProjectsView.vue'), /image: computed\(\(\) => projects\.value\?\.seo\?\.image \|\| undefined\)/)
+  assert.match(read('app/components/views/ProjectsView.vue'), /image: computed\(\(\) => projects\.value\?\.seo\?\.image \|\| projects\.value\?\.featured\?\.image \|\| projects\.value\?\.projects\[0\]\?\.image \|\| undefined\)/)
   assert.match(read('app/components/views/NewsView.vue'), /image: computed\(\(\) => news\.value\?\.seo\?\.image \|\| undefined\)/)
   assert.match(read('app/components/views/SolutionDetailView.vue'), /image: computed\(\(\) => data\.value\?\.seo\?\.image \|\| data\.value\?\.solution\?\.image \|\| undefined\)/)
   assert.match(read('app/components/home/HomePageContent.vue'), /image: computed\(\(\) => home\.value\?\.seo\.image \|\| home\.value\?\.hero\?\.\[0\]\?\.image \|\| undefined\)/)
