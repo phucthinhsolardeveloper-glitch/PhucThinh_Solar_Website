@@ -53,9 +53,9 @@ class AttentionWidget extends Widget
             if ($waiting > 0) {
                 $items[] = ['tone' => 'warning', 'text' => $waiting.' bài viết đã soạn, chờ duyệt', 'url' => EditorialCalendarPage::getUrl(['state' => 'waiting'])];
             }
-            $soon = Post::query()->where('kind', 'article')->where('is_visible', true)->whereBetween('published_at', [now(), now()->addDays(7)])->count();
+            $soon = WorkQueue::scheduledThisWeek(Post::query()->where('kind', 'article'))->count();
             if ($soon > 0) {
-                $items[] = ['tone' => 'info', 'text' => $soon.' bài viết hẹn giờ đăng trong 7 ngày tới', 'url' => ArticleResource::getUrl().'?filters[scheduled][isActive]=1'];
+                $items[] = ['tone' => 'info', 'text' => $soon.' bài viết hẹn giờ đăng trong 7 ngày tới', 'url' => ArticleResource::getUrl().'?filters[scheduled_week][isActive]=1'];
             }
         }
         $mail = Outbox::health();

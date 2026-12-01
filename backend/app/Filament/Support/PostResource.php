@@ -2,6 +2,7 @@
 
 namespace App\Filament\Support;
 
+use App\Domain\Admin\WorkQueue;
 use App\Domain\Content\PublishChecks;
 use App\Domain\News\RelatedProductSuggestions;
 use App\Domain\Projects\ProjectSystem;
@@ -275,6 +276,8 @@ abstract class PostResource extends Resource
                 static::$kind !== 'policy' ? SelectFilter::make('category_id')->label('Nhóm')->relationship('category', 'name', fn (Builder $query) => $query->where('kind', static::$kind)) : null,
                 TernaryFilter::make('is_visible')->label('Hiển thị'),
                 Filter::make('scheduled')->label('Đang hẹn giờ đăng')->query(fn (Builder $query) => $query->where('is_visible', true)->where('published_at', '>', now())),
+                // Opened from the "within 7 days" counts on the dashboard and the work queue.
+                static::$kind === 'article' ? Filter::make('scheduled_week')->label('Hẹn giờ đăng trong 7 ngày')->query(fn (Builder $query) => WorkQueue::scheduledThisWeek($query)) : null,
             ])))
             ->recordActions([EditAction::make()]);
     }

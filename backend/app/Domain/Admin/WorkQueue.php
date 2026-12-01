@@ -91,9 +91,9 @@ final class WorkQueue
                     EditorialCalendarPage::getUrl(['state' => 'waiting']));
             }
             $sections[] = $this->section('scheduled', 'Bài hẹn giờ đăng trong 7 ngày', 'info',
-                Post::query()->where('kind', 'article')->where('is_visible', true)->whereBetween('published_at', [now(), now()->addDays(7)])->orderBy('published_at'),
+                self::scheduledThisWeek(Post::query()->where('kind', 'article'))->orderBy('published_at'),
                 fn (Post $p) => [(string) $p->title, 'đăng lúc '.Carbon::parse($p->published_at)->format('H:i d/m'), ArticleResource::getUrl('edit', ['record' => $p])],
-                ArticleResource::getUrl().'?filters[scheduled][isActive]=1');
+                ArticleResource::getUrl().'?filters[scheduled_week][isActive]=1');
         }
         if ($user->hasPermission('catalog')) {
             $issues = app(CatalogHealth::class)->cached();
@@ -132,6 +132,19 @@ final class WorkQueue
     public static function newOrders(): Builder
     {
         return Order::query()->where('status', 'new')->where(fn (Builder $q) => CountedOrders::apply($q->getQuery()));
+    }
+
+    /**
+     * Switched-on articles that go live within seven days: the count and the list it opens share this condition.
+     *
+     * @template TQuery of Builder
+     *
+     * @param  TQuery  $query
+     * @return TQuery
+     */
+    public static function scheduledThisWeek(Builder $query): Builder
+    {
+        return $query->where('is_visible', true)->whereBetween('published_at', [now(), now()->addDays(7)]);
     }
 
     /** Order queues with their own filter on the order list, so a section and the list it opens count the same orders. */

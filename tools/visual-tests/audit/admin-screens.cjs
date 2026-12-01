@@ -27,6 +27,11 @@ const deep = process.env.DEEP === '1';
   const problems = [];
   page.on('response', (response) => { if (response.status() >= 500) problems.push(`${response.status()} ${response.url()}`); });
   page.on('pageerror', (error) => problems.push(`JS ${error.message}`));
+  // Requests still open, so a screen that never settles names what it was waiting for.
+  const pending = new Set();
+  page.on('request', (request) => pending.add(request));
+  page.on('requestfinished', (request) => pending.delete(request));
+  page.on('requestfailed', (request) => pending.delete(request));
   await page.goto(`${base}/admin/login`, { waitUntil: 'networkidle' });
   await page.locator('input[autocomplete="username"]').fill(process.env.ADMIN_USER);
   await page.locator('input[autocomplete="current-password"]').fill(process.env.ADMIN_PASS);
@@ -41,7 +46,16 @@ const deep = process.env.DEEP === '1';
       if (seen.has(screen)) continue;
       seen.add(screen);
       problems.length = 0;
-      const response = await page.goto(`${base}/admin/${screen}`, { waitUntil: 'networkidle' });
+      pending.clear();
+      let response;
+      try {
+        response = await page.goto(`${base}/admin/${screen}`, { waitUntil: 'networkidle' });
+      } catch (error) {
+        // The screen counts as failed and the sweep goes on to the rest.
+        report.push({ viewport: label, screen: screen || 'dashboard', status: 0, overflow: 0, tableOverflow: 0,
+          problems: [...problems, error.message.split('\n')[0], ...[...pending].slice(0, 5).map((request) => `pending ${request.url()}`)] });
+        continue;
+      }
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       // A table wider than its card hides the row actions behind a horizontal scroll.
       const tableOverflow = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('.fi-ta-content, .fi-ta-content-ctn')]

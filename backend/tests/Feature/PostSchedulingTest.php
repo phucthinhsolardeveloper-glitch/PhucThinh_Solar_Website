@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Admin\WorkQueue;
 use App\Domain\Content\PostVisibility;
 use App\Domain\Routing\PublicStatus;
 use App\Domain\Routing\PublicUrls;
@@ -102,4 +103,28 @@ it('edits the publish date and the visible switch right on the article list once
         'role' => User::ROLE_EDITOR, 'permissions' => ['content'], 'is_active' => true]);
     $this->actingAs($editor, 'admin');
     Livewire\Livewire::test(ListArticles::class)->assertActionHidden('inlineEdit');
+});
+
+it('opens exactly the articles that the seven-day schedule count counted', function () {
+    $live = Post::query()->where('kind', 'article')->where('is_visible', true)->firstOrFail();
+    $make = function (string $prefix, int $days) use ($live): Post {
+        $post = $live->replicate()->fill(['slug' => $prefix.'-'.bin2hex(random_bytes(3)), 'is_visible' => true, 'published_at' => now()->addDays($days)]);
+        $post->save();
+
+        return $post;
+    };
+    $soon = $make('tuan', 3);
+    $later = $make('xa', 20);
+    $owner = User::query()->create(['name' => 'Chủ', 'username' => 'wk-'.bin2hex(random_bytes(4)), 'password' => 'test-password',
+        'role' => User::ROLE_OWNER, 'permissions' => [], 'is_active' => true]);
+    $this->actingAs($owner, 'admin');
+
+    $item = collect((new AttentionWidget)->items())->first(fn (array $i) => str_contains($i['text'], 'trong 7 ngày tới'));
+    $section = collect(app(WorkQueue::class)->sections($owner))->firstWhere('key', 'scheduled');
+    expect($item['url'])->toContain('filters[scheduled_week][isActive]=1')->and($section['more'])->toBe($item['url'])
+        ->and((int) $item['text'])->toBe($section['count']);
+
+    $list = Livewire\Livewire::withQueryParams(['filters' => ['scheduled_week' => ['isActive' => '1']]])->test(ListArticles::class)
+        ->assertCanSeeTableRecords([$soon])->assertCanNotSeeTableRecords([$later, $live]);
+    expect($list->instance()->getAllTableRecordsCount())->toBe($section['count']);
 });
