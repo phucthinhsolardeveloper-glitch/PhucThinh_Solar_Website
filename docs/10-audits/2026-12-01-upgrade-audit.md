@@ -114,6 +114,12 @@ Lighthouse 13.6.0 mobile trên production, trung vị 3 lần, chặn GTM/GA/tra
 | `admin-screens.cjs` (`DEEP=1`) | **Chưa đạt, chưa chạy hết**: hai lần đầu quá giờ 30 giây ở hai trang khác nhau (`products/create`, `brands`), lần ba bị dừng vì máy cạn RAM. Kiểm riêng `products/create` hai lần: 200, không lỗi JS hay HTTP ≥ 400, ảnh chụp hiển thị đúng. Chưa kết luận nguyên nhân quá giờ |
 | **Chưa chạy** | `shop-flow.cjs`; build image; restore |
 
+### Cập nhật chiều 01/12
+
+Điều kiện ở mục 7 đã đạt và đợt này đã phát hành `64d6d35a` lúc 16:21; hai patch ở mục 2, 4 và hai dòng ở mục 3 đã ghi.
+Quá giờ `admin-screens.cjs` là do thiếu bộ nhớ (chạy lại cùng cách với đủ RAM: 98 màn, không quá giờ). Kết quả:
+[deployment log](../06-operations/deployment-log.md). Các mục 2–7 dưới và trên là trạng thái trước phát hành.
+
 ## 7. Điều kiện phát hành và rollback
 
 1. Chạy trọn `admin-screens.cjs` (`DEEP=1`) và `shop-flow.cjs` ở local trên máy còn đủ RAM; trang Admin nào quá giờ phải tìm ra nguyên nhân.

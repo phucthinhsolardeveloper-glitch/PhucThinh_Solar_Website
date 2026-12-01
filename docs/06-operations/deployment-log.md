@@ -985,3 +985,41 @@ Production vẫn chạy `6aef8b81-candidate` cả bốn service. Không ghi DB/C
 - Sau cutover: bốn service image `6710b7cc-candidate`, backend/Nuxt healthy, 0 migration pending, `view:clear`, `cache:clear`, restart worker; smoke 17 URL 200; trang tra cứu 404, API `enabled:false`; `HEAD` địa chỉ cũ 301; `site-audit` 0 lỗi; feed 274 item.
 - Chạy một lần bằng `www-data`: `pts:media --prune-staging` (0 lô), `pts:media --scan` (ghi 4.111 tệp vào kho media; 8 tham chiếu hỏng), `pts:data-quality --record`. Hai dòng số sai cùng ngày không bị đè vì lệnh không ghi kiểm tra có số 0.
 - Rollback: chép `releases/6710b7cc/stack.env.before` về `runtime/stack.env`, ghi đè `docker-compose.yml` bằng `docker-compose.yml.before`, `up -d --no-deps --no-build --force-recreate backend worker scheduler nuxt` (`-p pts-laravel13`), `view:clear`, `cache:clear`, restart worker. Rollback sẽ hiện lại tra cứu đơn.
+
+## 2026-12-01 16:21 — release 64d6d35a (nâng cấp bảo mật + bản sửa 01/12) và ghi dữ liệu đã duyệt
+
+Phê duyệt: chủ dự án, 15:25 ngày 01/12 (mã `chu-du-an-2026-12-01-1525`).
+
+**Gate trước phát hành** (image `64d6d35a-candidate`, stack local cô lập, không có đường ra ngoài):
+`build-candidate.sh` và `verify-candidate.sh` đạt (27 API khớp mốc lưu bằng image `6710b7cc` trên cùng DB chép từ dev);
+`shop-flow.cjs` đạt, không gửi đơn; `admin-screens.cjs` `DEEP=1` mở đủ 98 màn, 0 lỗi 5xx/JS/quá giờ, mã thoát 1 vì
+bảng Sản phẩm desktop tràn ngang 56 px (đo được y hệt trên `6710b7cc`, có từ trước); `site-audit.cjs` 0 lỗi.
+Full backend, snapshot, frontend dùng kết quả sáng 01/12 (code không đổi từ `8044a779`).
+
+**Quá giờ `admin-screens` lúc trưa:** chạy lại đúng kiểu cũ (`php -S` 4 worker + proxy TCP) với đủ RAM: 98 màn, không quá
+giờ. Lúc trưa máy còn 78 MB trống, swap gần đầy, hai cây `vendor` nằm trong tmpfs. Kết luận: do thiếu bộ nhớ.
+
+**Sự cố máy dev:** lần build đầu (15:29, RAM trống khoảng 1,9 GB, swap đầy) kéo dài; hệ thống báo thiếu bộ nhớ từ 15:31 và
+máy Windows tắt lúc 15:51, dừng cả ZCRM local. Chốt chặn khi đó chỉ xét RAM trống, không xét nghẽn bộ nhớ. Sau khi khởi động
+lại (RAM trống 4,6 GB) image build trong dưới 2 phút; ZCRM tự chạy lại và healthy.
+
+**Cutover** 16:20–16:21: backend, worker, scheduler, Nuxt; không migration, không đổi compose; `view:clear`, `cache:clear`,
+khởi động lại worker. Backup full `backups/20261201T091650Z-full` (checksum đạt). Rollback:
+`releases/64d6d35a/stack.env.before` (về `6710b7cc`), rồi `view:clear`, `cache:clear`, khởi động lại worker.
+
+**Sau cutover:** 17 địa chỉ smoke 200, tra cứu đơn vẫn 404; asset Admin Filament 5.12.3 và Livewire 200; 8 API công khai 200;
+4 service đúng revision, 0 restart; log chỉ có lỗi 404 của trang tra cứu đang tắt; outbox 0 chờ/0 lỗi; `site-audit` trên
+website thật 0 lỗi (20 route × 8 khổ). Container ZCRM trên VPS không bị đụng.
+
+**Dữ liệu** (backup DB `backups/20261201T092657Z-db`):
+- Patch `2026-11-30-seo-growth`: 11 thay đổi, 2 không cần ghi; chạy lại 0; xem trước rollback 11.
+- Patch `2026-12-01-broken-media`: 8 ô về trống; chạy lại 0; xem trước rollback 8; quét media 4.111 tệp, **0 tham chiếu hỏng**,
+  không xóa tệp.
+- Bản rollback của hai patch: `releases/64d6d35a/patch-backups/` (và `storage/app/private/cms-field-patch/`). Chỉ xem trước
+  rollback, chưa chạy thật.
+- Đầu trang công khai 14 địa chỉ trước/sau: chỉ đổi đúng tiêu đề, mô tả, đoạn 2021 và link YouTube trong danh sách.
+- `data_quality_daily` id 139 (325→0) và 143 (39→0) ngày 30/11, điều kiện đủ id/ngày/key/count, có dòng nhật ký Admin
+  `data_quality.correct`. Hoàn tác: cùng điều kiện với count 0, đặt lại 325 và 39.
+
+Không làm: ảnh 3 giải pháp (không có hồ sơ nguồn/giấy phép), 2 mục Sharp, 4 mục bảo hành/đổi trả, bật CRM/VietQR/Nhất Tín,
+diễn tập restore, đăng nhập Admin production, gửi form/đơn/email.

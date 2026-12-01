@@ -1,12 +1,19 @@
 # Trạng thái hiện hành — Website Phúc Thịnh Solar
 
-Cập nhật: 2026-12-01 (+07). Production chạy `6710b7cc`. `master` có thêm bản sửa và nâng cấp phụ thuộc 01/12 **chưa phát hành**.
+Cập nhật: 2026-12-01 16:40 (+07). Production chạy `64d6d35a`.
 
 | Mức | Revision | Ý nghĩa |
 |---|---|---|
-| Source `master` | sau `bb93b8e7` | đợt 01/12, xem [rà soát](10-audits/2026-12-01-upgrade-audit.md) |
-| Production | `6710b7cc7f71a79f3b21e8fe2e7f572933821484` | backend, worker, scheduler, Nuxt; phát hành 30/11 17:04 |
-| Rollback | `6aef8b81` | `releases/6710b7cc/stack.env.before` và `docker-compose.yml.before` |
+| Source `master` | sau `64d6d35a` | docs và bản sửa CMS nhỏ tiếp theo |
+| Production | `64d6d35aacbb971cea83ccc59bc638328140474b` | backend, worker, scheduler, Nuxt; phát hành 01/12 16:21 |
+| Rollback | `6710b7cc` | `releases/64d6d35a/stack.env.before`, rồi `view:clear`, `cache:clear`, restart worker |
+
+## Phát hành 01/12 16:21
+
+- Filament 5.12.3, Symfony 8.2.0, Laravel 13.44.1, Livewire 4.4.10, Nuxt 4.6.4; bản sửa số đếm đơn và chất lượng dữ liệu.
+- Đã ghi theo phê duyệt 01/12 15:25: patch CMS SEO 30/11 (11 thay đổi), patch 8 tham chiếu ảnh hỏng (quét lại: 0 hỏng),
+  sửa 2 dòng `data_quality_daily` 30/11. Backup, rollback và kết quả kiểm: [deployment log](06-operations/deployment-log.md).
+- Chưa kiểm: đăng nhập Admin production, gửi form/đơn/email, restore, chạy thật rollback.
 
 ## Phát hành 30/11 17:04
 
@@ -28,8 +35,9 @@ Release gồm SEO kỹ thuật (redirect trang cũ, canonical tra cứu đơn), 
 
 ## Việc tiếp theo
 
-- **Phát hành đợt 01/12** (ưu tiên vì production còn gói Filament/Symfony có advisory). Full backend và snapshot API đã đạt trên bản chép DB; còn phải chạy trọn `admin-screens.cjs` và `shop-flow.cjs`; cần chỉ đạo riêng để phát hành.
-- Chờ duyệt ghi dữ liệu: 11 thay đổi patch CMS 30/11 (xem trước 01/12 đạt); patch 8 tham chiếu ảnh hỏng; sửa 2 dòng `data_quality_daily` 30/11; ảnh đại diện cho 3 giải pháp. 2 mục chờ đối chiếu tem Sharp; 4 mục chờ chủ duyệt (bảo hành 3 SKU, nhãn đổi trả).
+- Chờ đầu vào: ảnh đại diện 3 giải pháp (3 ảnh minh họa trong source không có hồ sơ nguồn/giấy phép; chủ website chọn ảnh
+  hoặc xác nhận quyền dùng); 2 mục Sharp chờ đối chiếu tem; 4 mục chờ chủ duyệt (bảo hành 3 SKU, nhãn đổi trả).
+- Đo lại CTR/vị trí các trang trong patch SEO sau 28 ngày (khoảng 29/12).
 - `scheduler` không có đường ra Internet; cần xử lý trước khi bật Nhất Tín chế độ gọi thật.
 - Đối soát thanh toán thủ công và Nhất Tín (cần thông tin nghiệp vụ/provider), finance/payment đang lưu archive; không tự bật API ngân hàng.
 - Backlog Admin (quyền editor trên màn thật, xem trước khối trang, media) kèm tiêu chí ở [rà soát 01/12](10-audits/2026-12-01-upgrade-audit.md#8-admin-backlog-có-tiêu-chí-nghiệm-thu).
