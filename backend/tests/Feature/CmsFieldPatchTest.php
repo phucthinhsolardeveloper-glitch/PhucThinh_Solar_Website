@@ -134,3 +134,27 @@ it('refuses to write on production without an approval reference', function () {
 
     expect($code)->toBe(1)->and(cmsState())->toBe($before);
 });
+
+it('clears the reviewed broken picture references and rolls them back', function () {
+    $manifest = 'resources/cms-patch/2026-12-01-broken-media.json';
+    $items = json_decode(file_get_contents(base_path($manifest)), true)['items'];
+    foreach ($items as $item) {
+        $item['type'] === 'banner'
+            ? DB::table('banners')->updateOrInsert(['id' => $item['banner_id']], ['placement' => $item['placement'], 'image' => $item['before']])
+            : DB::table('seo_metas')->updateOrInsert(['page' => $item['page']], ['image' => $item['before']]);
+    }
+    $state = fn () => [
+        DB::table('banners')->whereIn('id', [1, 2])->orderBy('id')->pluck('image')->all(),
+        DB::table('seo_metas')->whereIn('page', array_filter(array_column($items, 'page')))->orderBy('page')->pluck('image')->all(),
+    ];
+    $before = $state();
+
+    expect(Artisan::call('pts:cms-field-patch', ['--manifest' => $manifest]))->toBe(0)
+        ->and(Artisan::output())->toContain('DRY-RUN: 8 thay đổi')
+        ->and($state())->toBe($before);
+    expect(Artisan::call('pts:cms-field-patch', ['--manifest' => $manifest, '--apply' => true]))->toBe(0)
+        ->and(array_filter(array_merge(...$state())))->toBe([]);
+    $backup = File::files(storage_path('app/private/cms-field-patch'))[0]->getPathname();
+    expect(Artisan::call('pts:cms-field-patch', ['--rollback' => $backup, '--apply' => true]))->toBe(0)
+        ->and($state())->toBe($before);
+});

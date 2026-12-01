@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "BANNER-1-IMAGE",
+      "type": "banner",
+      "banner_id": 1,
+      "placement": "background",
+      "field": "image",
+      "before": "colour3-4653.jpg",
+      "after": null
+    },
+    {
+      "id": "BANNER-2-IMAGE",
+      "type": "banner",
+      "banner_id": 2,
+      "placement": "banner",
+      "field": "image",
+      "before": "sologan-9223.png",
+      "after": null
+    },
+    {
+      "id": "SEO-SAN-PHAM-IMAGE",
+      "type": "seo",
+      "page": "san-pham",
+      "field": "image",
+      "before": "pexels-tobias-bjrkli-2335126-6465.jpg",
+      "after": null
+    },
+    {
+      "id": "SEO-TIN-TUC-IMAGE",
+      "type": "seo",
+      "page": "tin-tuc",
+      "field": "image",
+      "before": "pexels-elena-blessing-2674052-5761.jpg",
+      "after": null
+    },
+    {
+      "id": "SEO-TUYEN-DUNG-IMAGE",
+      "type": "seo",
+      "page": "tuyen-dung",
+      "field": "image",
+      "before": "pexels-tobias-bjrkli-2335126-8906.jpg",
+      "after": null
+    },
+    {
+      "id": "SEO-THU-VIEN-ANH-IMAGE",
+      "type": "seo",
+      "page": "thu-vien-anh",
+      "field": "image",
+      "before": "pexels-todd-trapani-2754200-3132.jpg",
+      "after": null
+    },
+    {
+      "id": "SEO-VIDEO-IMAGE",
+      "type": "seo",
+      "page": "video",
+      "field": "image",
+      "before": "pexels-sam-kolder-2387866-5809.jpg",
+      "after": null
+    },
+    {
+      "id": "SEO-LIEN-HE-IMAGE",
+      "type": "seo",
+      "page": "lien-he",
+      "field": "image",
+      "before": "pexels-angelo-duranti-3512848-4934.jpg",
+      "after": null
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Domain\Audit\Audit;
+use App\Models\Banner;
 use App\Models\PageItem;
 use App\Models\Product;
 use App\Models\SeoMeta;
@@ -106,6 +107,8 @@ final class CmsFieldPatchCommand extends Command
             'seo' => $this->seoQuery($item),
             'product_name' => Product::query()->whereKey($item['product_id'])->where('slug', $item['slug']),
             'page_item' => PageItem::query()->whereKey($item['item_id'])->where('section', $item['section']),
+            'banner' => $item['field'] === 'image' ? Banner::query()->whereKey($item['banner_id'])->where('placement', $item['placement'])
+                : throw new RuntimeException($item['id'].': trường banner không hỗ trợ'),
             default => throw new RuntimeException($item['id'].': loại trường không hỗ trợ'),
         };
         $model = $query->when($lock, fn ($q) => $q->lockForUpdate())->first()
@@ -117,7 +120,9 @@ final class CmsFieldPatchCommand extends Command
 
     private function seoQuery(array $item): mixed
     {
-        if (! in_array($item['field'], ['title', 'description'], true)) {
+        // The share picture is only patched on page rows, never on a product or category.
+        $fields = isset($item['page']) ? ['title', 'description', 'image'] : ['title', 'description'];
+        if (! in_array($item['field'], $fields, true)) {
             throw new RuntimeException($item['id'].': trường SEO không hỗ trợ');
         }
         if (isset($item['page'])) {
