@@ -9,3 +9,5 @@ CLAUDE.md -> AGENTS.md -> docs/12-ai/context-map.md
 ```
 
 Không suy đoán legacy behavior. Khi runtime/code/schema/docs mâu thuẫn, ghi rõ xung đột và ưu tiên bằng chứng có độ tin cậy cao hơn.
+
+Quy tắc Git/agent chung: [AGENTS.md](AGENTS.md) → [standard](docs/workflow/GIT-AGENT-STANDARD.md). Không tạo rule song song.

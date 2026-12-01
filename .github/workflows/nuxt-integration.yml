@@ -4,21 +4,34 @@ on:
   push:
     branches:
       - master
-    paths:
-      - '.github/workflows/nuxt-integration.yml'
-      - '.nvmrc'
-      - 'frontend/**'
   pull_request:
-    paths:
-      - '.github/workflows/nuxt-integration.yml'
-      - '.nvmrc'
-      - 'frontend/**'
-
+  workflow_dispatch:
 permissions:
   contents: read
 
 jobs:
+  scope:
+    name: PTS frontend scope
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+      frontend: ${{ steps.diff.outputs.frontend }}
+      backend: ${{ steps.diff.outputs.backend }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.sha }}
+        run: |
+          python3 tools/workflow/ci_scope.py --self-test
+          python3 tools/workflow/ci_scope.py --base "$BASE" --head "$HEAD" >> "$GITHUB_OUTPUT"
   verify:
+    needs: scope
+    if: needs.scope.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -50,3 +63,20 @@ jobs:
       # Level raised from low to moderate on 2026-10-28 for an advisory without a patched version.
       - name: Dependency audit
         run: npm audit --omit=optional --audit-level=moderate
+
+  quality-gate:
+    name: PTS frontend quality gate
+    if: always()
+    needs: [scope, verify]
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -e
+          test "${{ needs.scope.result }}" = success
+          if [ "${{ needs.scope.outputs.frontend }}" = true ]; then
+            test "${{ needs.verify.result }}" = success
+          elif [ "${{ needs.scope.outputs.frontend }}" = false ]; then
+            test "${{ needs.verify.result }}" = skipped
+          else
+            exit 1
+          fi

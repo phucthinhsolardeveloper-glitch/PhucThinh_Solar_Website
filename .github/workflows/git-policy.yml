@@ -1,0 +1,38 @@
+name: Git integration policy
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+    branches: [master]
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 tools/workflow/check_commit.py --self-test
+      - run: python3 tools/workflow/ci_scope.py --self-test
+      - name: Check PR title
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python3 tools/workflow/check_commit.py --subject "$TITLE"
+      - name: Check new first-parent commits
+        if: github.event_name == 'push'
+        env:
+          BASE: ${{ github.event.before }}
+          HEAD: ${{ github.sha }}
+        run: |
+          if [[ "$BASE" =~ ^0+$ ]]; then
+            echo "Initial ref: no prior range"
+          else
+            python3 tools/workflow/check_commit.py --range "$BASE" "$HEAD"
+          fi
