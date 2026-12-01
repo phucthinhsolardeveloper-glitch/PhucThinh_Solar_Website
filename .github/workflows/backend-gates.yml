@@ -62,6 +62,10 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist
 
+      # Without a .env file every test ends with a file warning; the settings come from the job environment.
+      - name: Empty .env
+        run: touch .env
+
       - name: Style
         run: vendor/bin/pint --test
 
