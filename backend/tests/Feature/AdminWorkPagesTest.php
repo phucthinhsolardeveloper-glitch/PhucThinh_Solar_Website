@@ -64,3 +64,22 @@ it('reports data quality with fix links and records the daily trend', function (
 
     Livewire::test(DataQualityPage::class)->assertSee('Chưa có tóm tắt')->assertSee('7 ngày trước')->callAction('refresh');
 });
+
+it('records 0 for a check that no longer finds anything, also over an earlier run of the same day', function () {
+    $today = now()->toDateString();
+    $gone = 'post.'.md5('Lỗi không còn nữa');
+    DB::table('data_quality_daily')->where('day', '>=', now()->subDays(30)->toDateString())->delete();
+    DB::table('data_quality_daily')->insert([
+        ['day' => $today, 'check_key' => $gone, 'count' => 39],
+        ['day' => $today, 'check_key' => 'product.duplicate_slug', 'count' => 325],
+    ]);
+    $report = collect(app(DataQuality::class)->report(true));
+    expect($report->firstWhere('key', $gone))->toBeNull()->and($report->firstWhere('key', 'product.duplicate_slug'))->toBeNull();
+
+    app(DataQuality::class)->record();
+
+    $stored = DB::table('data_quality_daily')->where('day', $today)->pluck('count', 'check_key');
+    expect((int) $stored[$gone])->toBe(0)
+        ->and((int) $stored['product.duplicate_slug'])->toBe(0)
+        ->and((int) $stored['total'])->toBe((int) $report->sum('count'));
+});

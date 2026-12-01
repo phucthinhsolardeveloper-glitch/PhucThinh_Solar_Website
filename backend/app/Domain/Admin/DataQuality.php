@@ -93,11 +93,26 @@ final class DataQuality
         return array_values(array_filter($checks, fn ($c) => $c['count'] > 0));
     }
 
-    /** Writes today's counts (nightly). @return int checks recorded */
+    /**
+     * Writes today's counts (nightly). A check with nothing wrong is stored as 0: the report leaves it out, so
+     * without the 0 the trend would keep an older count and a second run could not correct today's row. Post
+     * checks are only known by their message, so those counted in the last 30 days get the 0.
+     *
+     * @return int checks recorded
+     */
     public function record(): int
     {
-        $rows = array_map(fn ($c) => ['day' => now()->toDateString(), 'check_key' => $c['key'], 'count' => $c['count']], $this->report(true));
-        $rows[] = ['day' => now()->toDateString(), 'check_key' => 'total', 'count' => (int) array_sum(array_column($rows, 'count'))];
+        $day = now()->toDateString();
+        $counts = array_column($this->report(true), 'count', 'key');
+        $total = (int) array_sum($counts);
+        $counted = DB::table('data_quality_daily')->where('day', '>=', now()->subDays(30)->toDateString())
+            ->where('count', '>', 0)->where('check_key', '<>', 'total')->distinct()->pluck('check_key')->all();
+        $fixed = array_map(fn ($key) => 'product.'.$key, array_keys(CatalogHealth::CHECKS));
+        foreach (array_merge($fixed, ['product.missing_specs', 'seo.duplicate_title'], $counted) as $key) {
+            $counts += [$key => 0];
+        }
+        $counts['total'] = $total;
+        $rows = array_map(fn ($key, $count) => ['day' => $day, 'check_key' => $key, 'count' => $count], array_keys($counts), $counts);
         DB::table('data_quality_daily')->upsert($rows, ['day', 'check_key'], ['count']);
 
         return count($rows);
