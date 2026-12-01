@@ -1023,3 +1023,39 @@ website thật 0 lỗi (20 route × 8 khổ). Container ZCRM trên VPS không b�
 
 Không làm: ảnh 3 giải pháp (không có hồ sơ nguồn/giấy phép), 2 mục Sharp, 4 mục bảo hành/đổi trả, bật CRM/VietQR/Nhất Tín,
 diễn tập restore, đăng nhập Admin production, gửi form/đơn/email.
+
+## 2026-12-01 16:58 — release 8d29aa52 (sửa CMS nhỏ và LCP mobile)
+
+Phạm vi phê duyệt 15:25 (sau release chính: lỗi CMS nhỏ, LCP theo bằng chứng, release tách riêng). Không migration, không đổi
+compose, không ghi CMS.
+
+- Link “bài hẹn giờ đăng trong 7 ngày” ở bảng điều khiển và Việc cần làm mở đúng tập đã đếm.
+- Bảng Sản phẩm desktop hết tràn ngang 56 px.
+- Favicon do Admin chọn phục vụ cỡ 192 px (22 KiB thay 471 KiB, tải ở mọi trang); ảnh hero trang đại lý không còn mờ dần từ
+  `opacity: 0`.
+- Test mới: URL trực tiếp mọi màn Admin theo từng nhóm quyền editor (đúng thiết kế, không phải sửa quyền).
+
+Gate: full backend 616 đạt/2 bỏ qua trên bản chép DB; Pint 518 file, PHPStan 0; frontend 592/592, typecheck; build image;
+`verify-candidate.sh` đạt (so mốc `64d6d35a` cùng DB chỉ khác `brand.favicon`, rồi lưu lại mốc `site`); `shop-flow` đạt;
+`admin-screens` `DEEP=1` 98 màn 0 lỗi (mã thoát 0); `site-audit` 0 lỗi.
+
+Cutover 16:57–16:58. Backup DB `backups/20261201T095716Z-db`; backup full gần nhất `20261201T091650Z-full`. Rollback
+`releases/8d29aa52/stack.env.before` (về `64d6d35a`), `view:clear`, `cache:clear`, restart worker.
+
+Sau cutover: 17 địa chỉ smoke 200; 4 service đúng revision, 0 restart; log chỉ có 404 của trang tra cứu đang tắt; outbox 0;
+quét media 0 tham chiếu hỏng; `site-audit` website thật 0 lỗi. Crawl sitemap sau release chính và hai patch: 429/429 trả
+200, không trùng tiêu đề, không lệch canonical, không `noindex` (chạy trước release này).
+
+LCP mobile production, Lighthouse 13.6, trung vị 3 lần, chặn GTM/GA/track, đo từ máy dev (trước → sau):
+
+| Trang | LCP | KiB |
+|---|---|---|
+| Đại lý | 7,8 → 3,7 s (phần tử LCP nay là ảnh hero) | 1.340 → 891 |
+| Danh mục đèn | 4,2 → 3,9 s | 1.658 → 1.210 |
+| Sharp 550W | 4,1 → 4,5 s (không cải thiện) | 1.870 → 1.422 |
+
+Còn lại: TBT 750–860 ms (JavaScript), chưa xử lý; thẻ favicon còn ghi `sizes="512x512"` (vô hại). Ảnh chụp lab dao động
+giữa các lần, chưa có số người dùng thật.
+
+Sau release: commit `cross-spawn` 7.1.2 (advisory công bố 01/12, chỉ Windows, công cụ dev, không có trong image Nuxt đang
+chạy) chỉ đổi lockfile, không phát hành.

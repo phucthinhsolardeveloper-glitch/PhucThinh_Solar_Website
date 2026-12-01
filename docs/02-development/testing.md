@@ -28,6 +28,7 @@ Chạy cô lập: mạng Docker `--internal` (không gọi được provider hay
 | Frontend `npm test`, typecheck, build, `redirect-ssr.mjs`, `shop-flow.cjs` | 592/592; đạt; đạt; 26 PASS; đạt | 30/11 trên `6710b7cc` |
 | Backend `php artisan test`, Pint, PHPStan | 609 pass / 0 fail / 2 skip; Pint đạt; PHPStan 0 (có [baseline](../../backend/phpstan-baseline.neon) 6 mục) | 30/11 trên `6710b7cc`, bản chép DB dev trong mạng nội bộ |
 | Đợt 01/12, trước phát hành `64d6d35a` (chiều): image candidate cô lập | `verify-candidate.sh`, `shop-flow.cjs`, `site-audit.cjs` đạt; `admin-screens.cjs` `DEEP=1` 98 màn, còn 1 tràn bảng Sản phẩm có từ trước | [deployment log](../06-operations/deployment-log.md) |
+| `8d29aa52` (01/12, đang chạy) | full backend 616 đạt/2 bỏ qua, Pint, PHPStan 0; frontend 592/592, typecheck; `verify-candidate`, `shop-flow`, `admin-screens` 98 màn 0 lỗi, `site-audit` | [deployment log](../06-operations/deployment-log.md) |
 | Đợt 01/12 (sáng) | Frontend 592/592, typecheck, build; backend trên bản chép DB 613 đạt/2 bỏ qua, Pint, PHPStan 0, snapshot API trước/sau giống hệt; **chưa** chạy trọn `admin-screens.cjs`, `shop-flow.cjs` | [rà soát](../10-audits/2026-12-01-upgrade-audit.md#6-kiểm-thử) |
 
 Máy ít RAM: PHPStan chạy một tiến trình (`parallel.maximumNumberOfProcesses: 1` trong file cấu hình tạm).

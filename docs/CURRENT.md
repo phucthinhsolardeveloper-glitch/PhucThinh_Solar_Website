@@ -1,12 +1,17 @@
 # Trạng thái hiện hành — Website Phúc Thịnh Solar
 
-Cập nhật: 2026-12-01 16:40 (+07). Production chạy `64d6d35a`.
+Cập nhật: 2026-12-01 17:10 (+07). Production chạy `8d29aa52`.
 
 | Mức | Revision | Ý nghĩa |
 |---|---|---|
-| Source `master` | sau `64d6d35a` | docs và bản sửa CMS nhỏ tiếp theo |
-| Production | `64d6d35aacbb971cea83ccc59bc638328140474b` | backend, worker, scheduler, Nuxt; phát hành 01/12 16:21 |
-| Rollback | `6710b7cc` | `releases/64d6d35a/stack.env.before`, rồi `view:clear`, `cache:clear`, restart worker |
+| Source `master` | sau `8d29aa52` | thêm lockfile `cross-spawn` 7.1.2 (chỉ công cụ dev, chưa cần phát hành) và docs |
+| Production | `8d29aa52c086f3592445a05c8df1bcde478a8a53` | backend, worker, scheduler, Nuxt; phát hành 01/12 16:58 |
+| Rollback | `64d6d35a` | `releases/8d29aa52/stack.env.before`, rồi `view:clear`, `cache:clear`, restart worker; lùi tiếp `6710b7cc` bằng `releases/64d6d35a/stack.env.before` |
+
+## Phát hành 01/12 16:58
+
+Link đếm bài hẹn giờ, bảng Sản phẩm hết tràn, favicon cỡ icon, LCP trang đại lý 7,8 → 3,7 s (lab). Trang sản phẩm chưa cải
+thiện LCP. [Deployment log](06-operations/deployment-log.md).
 
 ## Phát hành 01/12 16:21
 
@@ -38,6 +43,8 @@ Release gồm SEO kỹ thuật (redirect trang cũ, canonical tra cứu đơn), 
 - Chờ đầu vào: ảnh đại diện 3 giải pháp (3 ảnh minh họa trong source không có hồ sơ nguồn/giấy phép; chủ website chọn ảnh
   hoặc xác nhận quyền dùng); 2 mục Sharp chờ đối chiếu tem; 4 mục chờ chủ duyệt (bảo hành 3 SKU, nhãn đổi trả).
 - Đo lại CTR/vị trí các trang trong patch SEO sau 28 ngày (khoảng 29/12).
+- Hiệu năng: giảm JavaScript lúc tải (TBT 750–860 ms, LCP trang sản phẩm 4,5 s lab) cần rà riêng, chưa làm.
+- Quyền editor: đã kiểm URL trực tiếp mọi màn; còn action và bulk theo từng quyền thao tác.
 - `scheduler` không có đường ra Internet; cần xử lý trước khi bật Nhất Tín chế độ gọi thật.
 - Đối soát thanh toán thủ công và Nhất Tín (cần thông tin nghiệp vụ/provider), finance/payment đang lưu archive; không tự bật API ngân hàng.
 - Backlog Admin (quyền editor trên màn thật, xem trước khối trang, media) kèm tiêu chí ở [rà soát 01/12](10-audits/2026-12-01-upgrade-audit.md#8-admin-backlog-có-tiêu-chí-nghiệm-thu).

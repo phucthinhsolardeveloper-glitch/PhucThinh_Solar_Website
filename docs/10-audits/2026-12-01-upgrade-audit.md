@@ -120,6 +120,8 @@ Lighthouse 13.6.0 mobile trên production, trung vị 3 lần, chặn GTM/GA/tra
 Quá giờ `admin-screens.cjs` là do thiếu bộ nhớ (chạy lại cùng cách với đủ RAM: 98 màn, không quá giờ). Kết quả:
 [deployment log](../06-operations/deployment-log.md). Các mục 2–7 dưới và trên là trạng thái trước phát hành.
 
+Chiều cùng ngày phát hành thêm `8d29aa52`: xong dòng “bài hẹn giờ” và phần URL trực tiếp của dòng quyền biên tập ở mục 8.
+
 ## 7. Điều kiện phát hành và rollback
 
 1. Chạy trọn `admin-screens.cjs` (`DEEP=1`) và `shop-flow.cjs` ở local trên máy còn đủ RAM; trang Admin nào quá giờ phải tìm ra nguyên nhân.
