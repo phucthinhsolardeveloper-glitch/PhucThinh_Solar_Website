@@ -28,7 +28,7 @@ Release gồm SEO kỹ thuật (redirect trang cũ, canonical tra cứu đơn), 
 
 ## Việc tiếp theo
 
-- **Phát hành đợt 01/12** (ưu tiên vì production còn gói Filament/Symfony có advisory). Trước đó phải chạy full backend trên bản chép DB, `pts:snapshot`, `admin-screens.cjs`, `shop-flow.cjs`; cần chỉ đạo riêng để phát hành.
+- **Phát hành đợt 01/12** (ưu tiên vì production còn gói Filament/Symfony có advisory). Full backend và snapshot API đã đạt trên bản chép DB; còn phải chạy trọn `admin-screens.cjs` và `shop-flow.cjs`; cần chỉ đạo riêng để phát hành.
 - Chờ duyệt ghi dữ liệu: 11 thay đổi patch CMS 30/11 (xem trước 01/12 đạt); patch 8 tham chiếu ảnh hỏng; sửa 2 dòng `data_quality_daily` 30/11; ảnh đại diện cho 3 giải pháp. 2 mục chờ đối chiếu tem Sharp; 4 mục chờ chủ duyệt (bảo hành 3 SKU, nhãn đổi trả).
 - `scheduler` không có đường ra Internet; cần xử lý trước khi bật Nhất Tín chế độ gọi thật.
 - Đối soát thanh toán thủ công và Nhất Tín (cần thông tin nghiệp vụ/provider), finance/payment đang lưu archive; không tự bật API ngân hàng.

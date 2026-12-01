@@ -109,11 +109,14 @@ Lighthouse 13.6.0 mobile trên production, trung vị 3 lần, chặn GTM/GA/tra
 | CI frontend nhánh `ci/upgrade-20261201` | đạt, gồm bước audit |
 | CI backend cùng nhánh | Pint, PHPStan, migrate DB rỗng (có seed 6 danh mục), Unit 37, Feature chọn lọc 10, `composer audit`: đạt |
 | So full suite lock cũ/mới trên DB rỗng | Cùng 386 đạt, 218 trượt, 11 bỏ qua; 0 lỗi chỉ xuất hiện ở lock mới. 218 lỗi thiếu dữ liệu **che** phần kiểm của các test đó |
-| **Chưa chạy** | Full suite trên bản chép DB; `pts:snapshot`; `admin-screens.cjs` sau nâng Filament; `shop-flow.cjs`; build image; restore |
+| Full backend trên bản chép DB dev (`pts_app_test`, mạng nội bộ không có đường ra, chạy trên `8044a779`; chiều 01/12 khi Docker đã chạy) | **613 đạt, 2 bỏ qua, 0 lỗi** (4.389 assertion); Pint 516 file đạt; PHPStan 0 lỗi |
+| `pts:snapshot` trước/sau trên cùng DB: lưu bằng `bb93b8e7` + lock cũ, so bằng `8044a779` + lock mới | Mọi ca của 27 API giống hệt |
+| `admin-screens.cjs` (`DEEP=1`) | **Chưa đạt, chưa chạy hết**: hai lần đầu quá giờ 30 giây ở hai trang khác nhau (`products/create`, `brands`), lần ba bị dừng vì máy cạn RAM. Kiểm riêng `products/create` hai lần: 200, không lỗi JS hay HTTP ≥ 400, ảnh chụp hiển thị đúng. Chưa kết luận nguyên nhân quá giờ |
+| **Chưa chạy** | `shop-flow.cjs`; build image; restore |
 
 ## 7. Điều kiện phát hành và rollback
 
-1. Chạy full backend trên bản chép DB, `pts:snapshot`, `admin-screens.cjs` (`DEEP=1`) và `shop-flow.cjs` ở local.
+1. Chạy trọn `admin-screens.cjs` (`DEEP=1`) và `shop-flow.cjs` ở local trên máy còn đủ RAM; trang Admin nào quá giờ phải tìm ra nguyên nhân.
 2. Build cả hai image; không có migration mới. Phát hành backend, worker, scheduler, Nuxt; `view:clear`, `cache:clear`.
 3. Rollback: image và `stack.env` của `6710b7cc`. Hai patch dữ liệu là bước riêng, có rollback riêng.
 
