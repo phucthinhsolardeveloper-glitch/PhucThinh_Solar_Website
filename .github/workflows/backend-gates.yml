@@ -1,0 +1,86 @@
+name: Backend gates
+
+# Static checks on the whole backend and the tests that arrange their own data. The full suite needs a copy of
+# the development database (docs/02-development/testing.md) and is not run here. No secrets, no external calls.
+on:
+  push:
+    branches:
+      - master
+      - 'ci/**'
+    paths:
+      - '.github/workflows/backend-gates.yml'
+      - 'backend/**'
+  pull_request:
+    paths:
+      - '.github/workflows/backend-gates.yml'
+      - 'backend/**'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: ci-only
+          MARIADB_DATABASE: pts_app_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:Y2ktb25seS1ub3QtYS1zZWNyZXQtMzItYnl0ZXMhISE=
+      APP_LOCALE: vi
+      APP_TIMEZONE: Asia/Ho_Chi_Minh
+      DB_CONNECTION: mariadb
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: pts_app_test
+      DB_USERNAME: root
+      DB_PASSWORD: ci-only
+      UPLOAD_PATH: /tmp/pts-upload
+      ASSETS_PATH: ${{ github.workspace }}/frontend/public/assets
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, gd, zip, pdo_mysql, bcmath, exif
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Style
+        run: vendor/bin/pint --test
+
+      - name: Static analysis
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      - name: Migrate an empty database
+        run: |
+          mkdir -p "$UPLOAD_PATH"
+          php artisan migrate --force
+
+      - name: Self-contained tests
+        if: ${{ !cancelled() }}
+        run: |
+          php artisan test tests/Unit
+          php artisan test tests/Feature/AdminOrderQueueCountsTest.php tests/Feature/CmsFieldPatchTest.php tests/Feature/CountedOrdersTest.php
+          php artisan test tests/Feature/AdminWorkPagesTest.php --filter='records 0 for a check'
+
+      # Last, so a new advisory does not hide the results above.
+      - name: Dependency audit
+        if: ${{ !cancelled() }}
+        run: composer audit

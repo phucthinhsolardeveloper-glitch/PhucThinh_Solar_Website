@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - 'ci/**'
     paths:
       - '.github/workflows/nuxt-integration.yml'
       - '.nvmrc'
