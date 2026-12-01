@@ -33,14 +33,13 @@ class AttentionWidget extends Widget
     {
         $items = [];
         if (OrderResource::canViewAny()) {
-            $orders = OrderResource::getUrl();
             $new = WorkQueue::newOrders()->count();
             $reported = DB::table('orders')->whereNotNull('transfer_reported_at')->where('payment_status', 'unpaid')->where('status', '!=', 'cancelled')->count();
             if ($reported > 0) {
                 $items[] = ['tone' => 'danger', 'text' => $reported.' đơn khách báo đã chuyển khoản, chờ đối chiếu sao kê', 'url' => OrderResource::getUrl('index', ['tab' => 'bao-ck'])];
             }
             if ($new > 0) {
-                $items[] = ['tone' => 'warning', 'text' => $new.' đơn hàng mới chưa xử lý', 'url' => $orders.'?filters[status][value]=new'];
+                $items[] = ['tone' => 'warning', 'text' => $new.' đơn hàng mới chưa xử lý', 'url' => OrderResource::getUrl('index', ['tab' => 'moi'])];
             }
         }
         if (LeadResource::canViewAny() && ($leads = DB::table('leads')->where('status', 'new')->count()) > 0) {

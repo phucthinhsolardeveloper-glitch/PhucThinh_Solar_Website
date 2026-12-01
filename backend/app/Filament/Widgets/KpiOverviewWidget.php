@@ -41,7 +41,7 @@ class KpiOverviewWidget extends StatsOverviewWidget
                 ->description($waiting > 0 ? $waiting.' đơn mới đang chờ xử lý' : 'Không có đơn chờ xử lý')
                 ->descriptionIcon($waiting > 0 ? 'heroicon-m-clock' : 'heroicon-m-check-circle')->color($waiting > 0 ? 'warning' : 'success')
                 ->chart($this->daily('orders', 'count(*)', fn ($q) => CountedOrders::apply($q)))
-                ->url($waiting > 0 ? OrderResource::getUrl().'?filters[status][value]=new' : OrderResource::getUrl());
+                ->url($waiting > 0 ? OrderResource::getUrl('index', ['tab' => 'moi']) : OrderResource::getUrl());
         }
         if (LeadResource::canViewAny()) {
             $leads = $this->count('leads', now()->subDays(29)->startOfDay(), now(), fn ($q) => $q->where('status', '!=', 'spam'));

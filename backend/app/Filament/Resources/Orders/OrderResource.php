@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Orders;
 
+use App\Domain\Admin\WorkQueue;
 use App\Domain\Commerce\BankTransfer;
 use App\Domain\Commerce\CustomerHistory;
 use App\Domain\Commerce\OrderExporter;
@@ -95,7 +96,7 @@ class OrderResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $new = Order::query()->where('status', 'new')->count();
+        $new = WorkQueue::newOrders()->count();
 
         return $new > 0 ? (string) $new : null;
     }
@@ -236,6 +237,8 @@ class OrderResource extends Resource
             ->filters([
                 SelectFilter::make('status')->label('Trạng thái')->options(self::STATUSES),
                 SelectFilter::make('payment_status')->label('Thanh toán')->options(self::PAYMENT),
+                SelectFilter::make('todo')->label('Việc cần làm')->options(WorkQueue::ORDER_TODOS)
+                    ->query(fn (Builder $query, array $data) => WorkQueue::orderTodo($query, (string) ($data['value'] ?? ''))),
                 SelectFilter::make('shipping')->label('Vận chuyển')->options([
                     'none' => 'Chưa có vận đơn (đơn mới / đã xác nhận)', 'moving' => 'Đang trên đường', 'trouble' => 'Có sự cố / hoàn / chưa rõ', 'delivered' => 'Đã giao',
                 ])->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {

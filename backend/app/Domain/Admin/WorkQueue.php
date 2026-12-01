@@ -41,22 +41,21 @@ final class WorkQueue
                 fn (Order $o) => [$o->code.' · '.$o->customer_name, $this->money($o->total).' · báo lúc '.$this->when($o->transfer_reported_at), OrderResource::getUrl('edit', ['record' => $o])],
                 OrderResource::getUrl('index', ['tab' => 'bao-ck']));
             $sections[] = $this->section('shipment_trouble', 'Vận đơn có sự cố, đang hoàn hoặc chưa rõ kết quả', 'danger',
-                Order::query()->whereHas('latestShipment', fn ($q) => $q->whereIn('status', ['failed', 'returning', 'unknown']))->with('latestShipment')->oldest('updated_at'),
+                self::orderTodo(Order::query(), 'trouble')->with('latestShipment')->oldest('updated_at'),
                 fn (Order $o) => [$o->code.' · '.$o->customer_name.' · '.$o->phone,
                     (NtlStatus::LABELS[$o->latestShipment->status] ?? '').' · '.($o->latestShipment->bill_code ?? $o->latestShipment->ref_code), OrderResource::getUrl('edit', ['record' => $o])],
-                OrderResource::getUrl().'?filters[shipping][value]=trouble');
+                OrderResource::getUrl().'?filters[todo][value]=trouble');
             $sections[] = $this->section('cod', 'Đã giao, chờ đối soát tiền thu hộ', 'warning',
-                Order::query()->where('payment_status', 'unpaid')->whereHas('latestShipment', fn ($q) => $q->where('status', 'delivered')->where('cod_amount', '>', 0))
-                    ->with('latestShipment')->oldest('updated_at'),
+                self::orderTodo(Order::query(), 'cod')->with('latestShipment')->oldest('updated_at'),
                 fn (Order $o) => [$o->code.' · '.$o->customer_name, 'thu hộ '.$this->money($o->latestShipment->cod_amount).' · vận đơn '.$o->latestShipment->bill_code, OrderResource::getUrl('edit', ['record' => $o])],
-                OrderResource::getUrl().'?filters[shipping][value]=delivered');
+                OrderResource::getUrl().'?filters[todo][value]=cod');
             $sections[] = $this->section('orders', 'Đơn hàng mới chưa xử lý', 'warning', self::newOrders()->oldest(),
                 fn (Order $o) => [$o->code.' · '.$o->customer_name.' · '.$o->phone, $this->money($o->total).' · đặt '.$this->when($o->created_at), OrderResource::getUrl('edit', ['record' => $o])],
-                OrderResource::getUrl().'?filters[status][value]=new');
+                OrderResource::getUrl('index', ['tab' => 'moi']));
             $sections[] = $this->section('unshipped', 'Đơn đã xác nhận quá 24 giờ, chưa có vận đơn', 'warning',
-                Order::query()->where('status', 'confirmed')->where('updated_at', '<', now()->subDay())->whereDoesntHave('shipments')->oldest('updated_at'),
+                self::orderTodo(Order::query(), 'unshipped')->oldest('updated_at'),
                 fn (Order $o) => [$o->code.' · '.$o->customer_name, 'xác nhận '.$this->when($o->updated_at), OrderResource::getUrl('edit', ['record' => $o])],
-                OrderResource::getUrl().'?filters[status][value]=confirmed');
+                OrderResource::getUrl().'?filters[todo][value]=unshipped');
         }
         if ($user->hasPermission('leads')) {
             $scope = fn ($q) => $mine ? $q->where(fn ($q) => $q->where('assigned_to', $user->id)->orWhereNull('assigned_to')) : $q;
@@ -133,6 +132,23 @@ final class WorkQueue
     public static function newOrders(): Builder
     {
         return Order::query()->where('status', 'new')->where(fn (Builder $q) => CountedOrders::apply($q->getQuery()));
+    }
+
+    /** Order queues with their own filter on the order list, so a section and the list it opens count the same orders. */
+    public const ORDER_TODOS = ['trouble' => 'Vận đơn cần xử lý', 'cod' => 'Chờ đối soát tiền thu hộ', 'unshipped' => 'Xác nhận quá 24 giờ, chưa có vận đơn'];
+
+    /**
+     * @param  Builder<Order>  $query
+     * @return Builder<Order>
+     */
+    public static function orderTodo(Builder $query, string $todo): Builder
+    {
+        return match ($todo) {
+            'trouble' => $query->whereHas('latestShipment', fn (Builder $q) => $q->whereIn('status', ['failed', 'returning', 'unknown'])),
+            'cod' => $query->where('payment_status', 'unpaid')->whereHas('latestShipment', fn (Builder $q) => $q->where('status', 'delivered')->where('cod_amount', '>', 0)),
+            'unshipped' => $query->where('status', 'confirmed')->where('updated_at', '<', now()->subDay())->whereDoesntHave('shipments'),
+            default => $query,
+        };
     }
 
     /** Sections that count toward the menu badge. */
