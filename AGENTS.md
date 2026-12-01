@@ -148,3 +148,9 @@ tắc thẩm mỹ cũ trong đó đã được cập nhật theo ngôn ngữ thi
 - `Giải pháp` và `Danh mục sản phẩm` đều có landing page truy cập được. Menu con là lối tắt, không được biến nhãn cha thành trigger hover-only; trên mobile phải có lối `Tất cả giải pháp`/`Xem tất cả sản phẩm`. Card/menu Giải pháp ưu tiên đi thẳng landing nội dung, không bắt người dùng qua trang nhóm trung gian khi nhóm chỉ có một nội dung đại diện.
 
 Báo cáo cho chủ project bằng tiếng Việt: kết quả, file thay đổi, test, rủi ro còn lại, deploy và rollback.
+
+## Git & Agent Workflow Standard
+
+Đọc bắt buộc [quy chuẩn chung](docs/workflow/GIT-AGENT-STANDARD.md). Input–Rules–Output, một owner/worktree, commit theo thay đổi logic, squash trước tích hợp, không commit log/handoff vụn. Ưu tiên Orca/CLI trực tiếp; MCP Runner parked. Quy tắc nghiệp vụ/bảo mật riêng vẫn bắt buộc. Xem [quality gates](docs/workflow/QUALITY-GATES.md).
+
+Website release: [release process](docs/workflow/RELEASE.md).

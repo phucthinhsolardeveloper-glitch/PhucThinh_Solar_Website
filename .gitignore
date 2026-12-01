@@ -48,3 +48,6 @@ artifacts/
 .stitch/
 frontend/C:*
 __pycache__/
+
+# Local agent handoffs and transient session evidence
+/.agent-state/
