@@ -74,7 +74,7 @@ jobs:
         run: |
           mkdir -p "$UPLOAD_PATH"
           if ! php artisan migrate --force; then
-            sql() { mariadb -h127.0.0.1 -uroot -pci-only pts_app_test -N -e "$1"; }
+            sql() { docker exec "${{ job.services.mariadb.id }}" mariadb -uroot -pci-only --default-character-set=utf8mb4 pts_app_test -e "$1"; }
             sql "INSERT INTO categories (depth,name,slug) VALUES (1,'Đèn NLMT','den-nlmt')"
             sql "INSERT INTO categories (parent_id,depth,name,slug) SELECT id,2,'Đèn Sân Vườn','den-san-vuon' FROM categories WHERE slug='den-nlmt'"
             for slug in den-tru-cong den-treo-tuong den-san-vuon-den-nam den-cam-co; do
