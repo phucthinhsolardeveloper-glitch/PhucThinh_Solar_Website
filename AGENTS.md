@@ -149,8 +149,8 @@ tắc thẩm mỹ cũ trong đó đã được cập nhật theo ngôn ngữ thi
 
 Báo cáo cho chủ project bằng tiếng Việt: kết quả, file thay đổi, test, rủi ro còn lại, deploy và rollback.
 
-## Git & Agent Workflow Standard
+## Git & Agent Workflow Standard v1.1
 
-Đọc bắt buộc [quy chuẩn chung](docs/workflow/GIT-AGENT-STANDARD.md). Input–Rules–Output, một owner/worktree, commit theo thay đổi logic, squash trước tích hợp, không commit log/handoff vụn. Ưu tiên Orca/CLI trực tiếp; MCP Runner parked. Quy tắc nghiệp vụ/bảo mật riêng vẫn bắt buộc. Xem [quality gates](docs/workflow/QUALITY-GATES.md).
+Đọc bắt buộc [quy chuẩn chung](docs/workflow/GIT-AGENT-STANDARD.md). Input–Rules–Output; chọn FAST/STANDARD/EXPLORE/CRITICAL/HOTFIX theo rủi ro; một writer/worktree, commit logic, squash khi hữu ích, không commit log/handoff vụn. Ưu tiên Orca/CLI trực tiếp; MCP Runner parked. Quy tắc nghiệp vụ/bảo mật riêng vẫn bắt buộc. Xem [quality gates](docs/workflow/QUALITY-GATES.md).
 
 Website release: [release process](docs/workflow/RELEASE.md).

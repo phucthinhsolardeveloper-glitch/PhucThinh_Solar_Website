@@ -2,15 +2,34 @@ name: Backend static quality
 on:
   pull_request:
     branches: [master]
-    paths: ['backend/**', '.github/workflows/backend-quality.yml']
   push:
     branches: [master]
-    paths: ['backend/**', '.github/workflows/backend-quality.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  scope:
+    name: PTS backend scope
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+      frontend: ${{ steps.diff.outputs.frontend }}
+      backend: ${{ steps.diff.outputs.backend }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.sha }}
+        run: |
+          python3 tools/workflow/ci_scope.py --self-test
+          python3 tools/workflow/ci_scope.py --base "$BASE" --head "$HEAD" >> "$GITHUB_OUTPUT"
   static:
+    needs: scope
+    if: needs.scope.outputs.backend == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -32,3 +51,20 @@ jobs:
       - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
         env:
           APP_ENV: testing
+
+  quality-gate:
+    name: PTS backend quality gate
+    if: always()
+    needs: [scope, static]
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -e
+          test "${{ needs.scope.result }}" = success
+          if [ "${{ needs.scope.outputs.backend }}" = true ]; then
+            test "${{ needs.static.result }}" = success
+          elif [ "${{ needs.scope.outputs.backend }}" = false ]; then
+            test "${{ needs.static.result }}" = skipped
+          else
+            exit 1
+          fi

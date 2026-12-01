@@ -1,30 +1,31 @@
-# Git & Agent Workflow Standard v1.0
+# Git & Agent Workflow Standard v1.1 — Adaptive
 
-## Input – Rules – Output
-- Input: task ID, mục tiêu, repo/base SHA, scope, acceptance, rủi ro, quyền deploy.
-- Rules: một owner end-to-end; kiểm tra status, worktree và agent đang chạy; tái sử dụng code; không mở rộng scope hay ghi đè dữ liệu người khác.
-- Output: thay đổi hoàn chỉnh, diff có chủ đích, test/lệnh/exit code, tài liệu durable khi cần, SHA/PR, blocker, trạng thái release.
-- READY → IMPLEMENTING → VERIFIED → INTEGRATED → RELEASED. BLOCKED phải nêu lý do. Commit/push/CI không đồng nghĩa deploy.
+Mục tiêu: giao thay đổi có giá trị, an toàn tương xứng rủi ro; không đo năng suất bằng số commit, agent hay tài liệu. Quy tắc nghiệp vụ/bảo mật của repo vẫn áp dụng.
 
-## Git
-- Một trunk main/master, nhánh ngắn hạn feat/, fix/, refactor/, docs/, chore/, ci/. Không mặc định tạo develop/QA/RC dài hạn.
-- Một commit = một thay đổi logic hoàn chỉnh, có thể review/revert, gồm code/test/docs liên quan khi phù hợp. Không ép số dòng hoặc số commit; migration độc lập, hotfix và các thay đổi độc lập được tách riêng.
-- Conventional Commits: type(scope): subject; type: feat, fix, refactor, perf, test, docs, chore, ci, build, style, revert, security; breaking dùng !. Chủ đề mô tả kết quả, không kể thao tác.
-- WIP/checkpoint chỉ trên nhánh tạm khi cần. Squash theo một task trước tích hợp; giữ nhiều commit nếu có ý nghĩa độc lập. Không đưa nhật ký agent, fix lại chính tính năng chưa hoàn chỉnh vào trunk. Không rewrite/force-push lịch sử đã công bố.
-- Một integration owner; PR mặc định với remote, CI/review trước merge. Local integration khi được phép và cùng checklist. Không bypass gate; không push trunk nếu có nguy cơ deploy ngoài quyền.
-- Cleanup: kiểm tra ancestry/patch equivalence, unique commits, dirty/untracked/ignored data, session, remote và rollback. Không xóa nhánh chưa kiểm tra; không force remove/reset hard/clean -fdx.
+## Chọn cách làm, không cần thêm thủ tục
+Input: mục tiêu, scope, acceptance, quyền thực hiện. Rules: kiểm tra checkout/owner, không sửa ngoài scope. Output: kết quả, test thực chạy, SHA nếu có, blocker và trạng thái release.
+- FAST: sửa nhỏ, rủi ro thấp; inspect → sửa → kiểm tra hẹp → tích hợp theo quyền. Không bắt buộc plan, agent thứ hai, worktree riêng.
+- STANDARD (mặc định): implement → focused test → review diff → tích hợp. Chỉ chia task khi giúp nhanh hơn.
+- EXPLORE: PoC/research cô lập, WIP được phép; giới hạn thời gian/chi phí theo mục tiêu, ghi kết luận, chỉ đưa code đã nghiệm thu vào sản phẩm. Không dùng dữ liệu thật, không tự deploy.
+- CRITICAL: auth/ACL, dữ liệu, migration, payment, hạ tầng; review độc lập, test positive/negative, integration cô lập, rollback/roll-forward.
+- HOTFIX: xác minh SHA/artifact đang chạy; nếu trunk chứa code chưa release, tạo nhánh từ production SHA, vá tối thiểu, focused gate, review theo rủi ro, phát hành theo quyền + smoke; forward-port vào trunk. Rollback code không tự hoàn tác DB/side effect. Không bypass gate bắt buộc; ngoại lệ chỉ khi owner cho phép, có ghi nhận và kiểm tra bổ sung.
+Chuyển chế độ khi phát hiện rủi ro mới. READY/VERIFIED/INTEGRATED/RELEASED là trạng thái bằng chứng, không phải biểu mẫu bắt buộc.
 
-## Orca / CLI
-- Orca ưu tiên điều phối task song song; Codex/Claude CLI trực tiếp cho task nhỏ hoặc fallback. Bridge là kênh truy cập; MCP Runner parked mặc định, chỉ bật khi owner yêu cầu. RDC dự phòng.
-- Một writer/worktree, một integration owner; chỉ song song scope độc lập. Không mở agent thứ hai trùng task; review độc lập theo rủi ro. Kiểm tra tài nguyên, không chạy nhiều agent nặng cùng lúc.
-- Handoff tối thiểu: task, base/head SHA, branch/path, owner, scope, kết quả, lệnh test/exit code, blocker, next action. Lưu Orca/issue hoặc .agent-state/ (local ignored), không commit transcript/log/status liên tục, không chứa secret/PII.
-- Không báo DONE theo lời agent khác: kiểm tra process/diff/test. Không retry mù, không lặp full suite khi input không đổi.
+## Git và tích hợp
+- Một trunk main/master; nhánh ngắn hạn khi cần cô lập. Không mặc định develop/QA/RC dài hạn; giữ nhánh nghiên cứu có mục đích.
+- Một commit = thay đổi logic có thể review/revert. Không ép số dòng/commit; migration/hotfix độc lập nên giữ riêng. WIP/checkpoint trên nhánh tạm được phép; không đưa vào trunk.
+- Tiêu đề tích hợp type(scope): subject hoặc type: subject, breaking !; type: feat, fix, refactor, perf, test, docs, chore, ci, build, style, revert, security, release. Git-generated revert được phép. Checker chỉ kiểm cú pháp và WIP rõ ràng; ý nghĩa/diff do review đánh giá.
+- Squash merge mặc định cho một task nhiều commit vụn, không squash/rewrite nhánh đã push. Giữ commit độc lập khi có lý do; nếu merge/rebase nhiều commit, review subject và diff các commit được giữ. Squash subject lấy PR title đã check; kiểm lại subject thực tế trước merge.
+- PR mặc định khi có remote, đặc biệt CRITICAL/production. FAST/local integration khi quyền và branch protection cho phép, có diff + gate phù hợp, không tự kích deploy. Một integration owner tại một thời điểm, không cản task độc lập. Không force-push lịch sử công bố.
+- Cleanup kiểm tra ancestry/patch, unique commits, dirty/untracked/ignored artifacts, session/remote/rollback; chuyển handoff cần giữ trước khi xóa. Không force remove/reset hard/clean -fdx.
 
-## Quality gates
-- Docs-only: diff check, nội dung/link/secret. Code: focused regression + static check phù hợp, review. Full suite/build/smoke tại integration/release. Auth/ACL/migration/security cần positive/negative và integration cô lập, rollback.
-- CI chỉ dùng fixture/dummy secrets, không gọi production, gửi tin hay gọi điện thật. Không giảm assertion/skip/baseline chỉ để xanh. PASS/FAIL/BLOCKED/NOT RUN ghi theo bằng chứng.
+## Agent
+- Orca ưu tiên nhiều task độc lập; Codex/Claude CLI trực tiếp cho việc nhỏ/fallback, RDC dự phòng; Bridge là kênh truy cập, MCP Runner parked trừ khi owner yêu cầu. Một writer/worktree. Không mở agent thứ hai trùng scope; review read-only độc lập theo rủi ro, không chờ reviewer cho task độc lập.
+- Failover khi quota/timeout: xác minh agent cũ ngừng ghi, ghi base/head SHA, dirty diff/file chưa commit, scope, test/exit, blocker/next; bàn giao rõ owner mới. Không tự lặp side effect. Checkpoint quan trọng lưu issue/Orca handoff bền vững hoặc nhánh checkpoint riêng; .agent-state/ chỉ local tạm. Sau tích hợp cập nhật SHA cuối; không ghi nhật ký vụn lên trunk, không chứa secret/PII.
+- Không báo DONE theo lời agent khác; kiểm process/diff/test thật. Không retry mù; không lặp test đã PASS nếu code, dependency, base và input không đổi.
 
-## Release
-- Release là checkpoint có ý nghĩa, không phải mỗi commit. Changelog Unreleased theo thay đổi có giá trị; annotated tag bất biến đúng SHA candidate, notes gồm test/artifact/migration/rollback/known issues.
-- Phân biệt candidate và production đã verify; không tạo tag lịch sử giả hoặc đổi tag cũ. Không tự deploy/đổi secret/DNS/DB ngoài quyền. Raw test ở CI artifacts; release report tổng hợp một lần.
-- AGENTS.md là rule chung tại repo; CLAUDE.md chỉ routing; CONTRIBUTING.md cho contributor. Quy tắc nghiệp vụ và an toàn riêng của repo luôn bắt buộc. Không xóa audit lịch sử chỉ để gọn Git.
+## Quality và release
+- Docs-only: diff/link/nội dung/secret; test code theo scope. Full build/regression tại integration/release theo rủi ro và repo; CI thay đổi phải kiểm thử CI. Không hạ assertion/skip/baseline để xanh. Khi scope không rõ, chạy gate đầy đủ. CI luôn dùng fixture/dummy, không side effect production.
+- Required checks phải luôn xuất hiện; job tổng hợp xác minh gate cần chạy PASS, fail khi thiếu/fail/cancel. Không require workflow bị path-filter skip. Branch protection/ruleset theo repo; không bắt approval người thứ hai cho solo dev nếu không cần. CI báo sau push không phải bảo vệ trước merge. Chỉ bật enforcement sau pilot/check quyền và luồng hotfix.
+- Release theo checkpoint giá trị; changelog Unreleased khi có thay đổi đáng kể, annotated tag bất biến đúng SHA candidate; notes test/artifact/migration/rollback/known issues. Test đúng tree/base; nếu thay đổi sau review, chạy lại gate affected. Không tạo tag lịch sử giả, không deploy ngoài quyền; production verify SHA/artifact + smoke rồi ghi một lần.
+- Nguồn chuẩn: ~/workflow-standard/STANDARD.md trên máy Thy; bản repo/global đồng bộ theo version + SHA256, không tải rule remote tự động. Repo rule đặc thù ưu tiên; không nhân đôi rulebook. CLAUDE.md routing; AGENTS.md bổ sung nghiệp vụ, chỉ đọc tài liệu theo task. Không thêm dashboard/form/checkpoint không tạo giá trị.
