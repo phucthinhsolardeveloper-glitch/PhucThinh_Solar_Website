@@ -17,6 +17,8 @@
 | Hệ thống | Chất lượng dữ liệu | `catalog` hoặc `content` |
 | Hệ thống | Tài khoản quản trị, Nhật ký thay đổi | chỉ owner |
 
+Danh sách đơn có tab "Mới" (không gồm đơn VNPay chưa trả) và bộ lọc "Việc cần làm" (vận đơn cần xử lý, chờ đối soát thu hộ, xác nhận quá 24 giờ chưa có vận đơn); số ở menu, bảng điều khiển và "Việc cần làm" dùng cùng truy vấn (bản 01/12, chưa phát hành).
+
 ## Làm một khối nội dung sửa được từ Admin
 
 1. Xác định khối thuộc đâu: bài (`posts`), mục trang (`page_items`), ảnh vị trí (`banners`), bố cục (`page_layouts`), khối mô tả sản phẩm (`content_sections`) hay cài đặt (`settings`).

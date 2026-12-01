@@ -389,6 +389,7 @@ Tổng: **833** file — hiện hành 95, lịch sử 181, audit 181, archive 15
 - `docs/10-audits/2026-11-30-seo-growth-remediation.md`
 - `docs/10-audits/2026-11-30-seo-product-merchant-remediation.md`
 - `docs/10-audits/2026-11-30-seo-release-review.md`
+- `docs/10-audits/2026-12-01-upgrade-audit.md`
 - `docs/10-audits/2026-11-30-seo-technical-remediation.md`
 - `docs/10-audits/2026-11-30-sitemap-crawl/sitemap-report.md`
 - `docs/10-audits/admin-business-audit-2026-08-28.md`

@@ -1,11 +1,11 @@
 # Trạng thái hiện hành — Website Phúc Thịnh Solar
 
-Cập nhật: 2026-11-30 17:10 (+07). Production chạy `6710b7cc`; code trên `master` đã phát hành hết (commit sau đó chỉ đổi tài liệu).
+Cập nhật: 2026-12-01 (+07). Production chạy `6710b7cc`. `master` có thêm bản sửa và nâng cấp phụ thuộc 01/12 **chưa phát hành**.
 
 | Mức | Revision | Ý nghĩa |
 |---|---|---|
-| Source `master` | code tới `6710b7cc` | đã push |
-| Production | `6710b7cc7f71a79f3b21e8fe2e7f572933821484` | backend, worker, scheduler, Nuxt; phát hành 17:04 |
+| Source `master` | sau `bb93b8e7` | đợt 01/12, xem [rà soát](10-audits/2026-12-01-upgrade-audit.md) |
+| Production | `6710b7cc7f71a79f3b21e8fe2e7f572933821484` | backend, worker, scheduler, Nuxt; phát hành 30/11 17:04 |
 | Rollback | `6aef8b81` | `releases/6710b7cc/stack.env.before` và `docker-compose.yml.before` |
 
 ## Phát hành 30/11 17:04
@@ -28,15 +28,13 @@ Release gồm SEO kỹ thuật (redirect trang cũ, canonical tra cứu đơn), 
 
 ## Việc tiếp theo
 
-- Xử lý 8 tham chiếu ảnh hỏng (Admin → Tệp media); 3 bài/dự án chưa có ảnh đại diện.
-- Hai dòng `data_quality_daily` ngày 30/11 vẫn sai (`product.no_image` 325 và một kiểm tra bài viết 39): `pts:data-quality --record` không ghi số 0 nên không đè được. Từ lần ghi sau, kiểm tra không có lỗi sẽ không có dòng; cần sửa lệnh nếu muốn biểu đồ về 0.
-- `npm audit` của frontend báo advisory phụ thuộc (bỏ dev: 12 moderate, 2 low; có 1 high ở `sharp`, phụ thuộc dev); bước audit của CI sẽ đỏ cho tới khi nâng cấp.
-- Patch CMS: chờ cho phép ghi 13 mục `ready`; 2 mục chờ đối chiếu tem tấm pin Sharp; 4 mục chờ chủ duyệt (bảo hành 3 SKU, nhãn đổi trả).
+- **Phát hành đợt 01/12** (ưu tiên vì production còn gói Filament/Symfony có advisory). Trước đó phải chạy full backend trên bản chép DB, `pts:snapshot`, `admin-screens.cjs`, `shop-flow.cjs`; cần chỉ đạo riêng để phát hành.
+- Chờ duyệt ghi dữ liệu: 11 thay đổi patch CMS 30/11 (xem trước 01/12 đạt); patch 8 tham chiếu ảnh hỏng; sửa 2 dòng `data_quality_daily` 30/11; ảnh đại diện cho 3 giải pháp. 2 mục chờ đối chiếu tem Sharp; 4 mục chờ chủ duyệt (bảo hành 3 SKU, nhãn đổi trả).
 - `scheduler` không có đường ra Internet; cần xử lý trước khi bật Nhất Tín chế độ gọi thật.
 - Đối soát thanh toán thủ công và Nhất Tín (cần thông tin nghiệp vụ/provider), finance/payment đang lưu archive; không tự bật API ngân hàng.
-- Nghiệm thu quyền editor, các bộ lọc đơn hàng còn lệch số đếm; preview toàn bộ nội dung chưa hoàn tất.
+- Backlog Admin (quyền editor trên màn thật, xem trước khối trang, media) kèm tiêu chí ở [rà soát 01/12](10-audits/2026-12-01-upgrade-audit.md#8-admin-backlog-có-tiêu-chí-nghiệm-thu).
 - **Solar Roof 3D / Solar Visual Calculator: ĐÓNG BĂNG theo chỉ đạo chủ dự án 30/11/2026.** Không giao task mới, không tiếp tục code/render/build, merge, deploy, reset hoặc xóa WIP. Worktree máy công ty giữ nguyên; chỉ tiếp tục sau yêu cầu mới. Lần kiểm tra Git máy công ty sáng 30/11 bị gián đoạn kết nối WSL; chưa xác minh lại phiên Agent hiện tại.
-- Duyệt bài và bản nháp, xác nhận số liệu bằng nguồn thật. Theo dõi worker restart và kiểm tra email thật khi được phép.
+- Duyệt bài và bản nháp, xác nhận số liệu bằng nguồn thật. Worker restart hằng giờ là chủ đích (`--max-time=3600`, xác minh log 01/12); kiểm tra email thật khi được phép.
 - Kiểm tra Git status, remote và worktree trực tiếp; không dùng tài liệu như số đếm realtime.
 
 Đọc [sổ tay](SO-TAY-CHU-PROJECT.md) để tìm code và kiểm thử. Trạng thái task chi tiết nằm ở issue/worktree/handoff hiện có.

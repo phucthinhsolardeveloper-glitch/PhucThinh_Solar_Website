@@ -1,6 +1,6 @@
 # Kiểm thử hiện hành
 
-Đối chiếu source `6710b7cc`. Không còn PHP 8.1 hay `predeploy-local.sh`.
+Đối chiếu source đợt 01/12/2026. Không còn PHP 8.1 hay `predeploy-local.sh`.
 
 | Phạm vi | Lệnh/điểm vào |
 |---|---|
@@ -27,12 +27,14 @@ Chạy cô lập: mạng Docker `--internal` (không gọi được provider hay
 |---|---|---|
 | Frontend `npm test`, typecheck, build, `redirect-ssr.mjs`, `shop-flow.cjs` | 592/592; đạt; đạt; 26 PASS; đạt | 30/11 trên `6710b7cc` |
 | Backend `php artisan test`, Pint, PHPStan | 609 pass / 0 fail / 2 skip; Pint đạt; PHPStan 0 (có [baseline](../../backend/phpstan-baseline.neon) 6 mục) | 30/11 trên `6710b7cc`, bản chép DB dev trong mạng nội bộ |
+| Đợt 01/12 (chưa phát hành) | Frontend 592/592, typecheck, build; CI backend Pint, PHPStan, test chọn lọc đạt; **chưa** chạy full suite trên bản chép DB | [rà soát](../10-audits/2026-12-01-upgrade-audit.md#6-kiểm-thử) |
 
 Máy ít RAM: PHPStan chạy một tiến trình (`parallel.maximumNumberOfProcesses: 1` trong file cấu hình tạm).
 
 ## Khoảng trống đã biết
 
-- [CI frontend](../../.github/workflows/nuxt-integration.yml) chạy test, typecheck, build rồi `npm audit`. Bước audit đang báo lỗi từ advisory của phụ thuộc (chưa nâng cấp).
-- Không có gate CI cho backend.
+- [CI frontend](../../.github/workflows/nuxt-integration.yml) chạy test, typecheck, build rồi `npm audit`.
+- [CI backend](../../.github/workflows/backend-gates.yml) chạy Pint, PHPStan, migrate database rỗng, `tests/Unit` và vài file Feature tự dựng dữ liệu, rồi `composer audit`. Không chạy full suite (cần bản chép DB). Test mới tự dựng dữ liệu thì thêm vào workflow.
+- Cả hai chạy trên `master`, pull request và nhánh `ci/**` (dùng để kiểm trước khi đưa vào `master` khi máy không chạy được Docker).
 
 Lịch sử: git show 5c35860f:docs/02-development/testing.md.
