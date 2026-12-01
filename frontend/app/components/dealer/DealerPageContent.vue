@@ -209,7 +209,8 @@ usePublicSocialMeta({
 .dealer-hero__stats dl > div + div { border-left: 1px solid rgb(255 255 255 / 12%); }
 .dealer-hero__stats dt { color: #c3cfdf; font-size: clamp(14px, 1.05vw, 16px); font-weight: 600; }
 .dealer-hero__stats dd { margin: 0; background-image: var(--pts-gold-gradient); background-clip: text; color: transparent; -webkit-text-fill-color: transparent; font-size: clamp(34px, 3.6vw, 58px); font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -0.04em; line-height: 1; }
-@keyframes dealer-in { from { opacity: 0; transform: scale(1.08); } }
+/* No fade from transparent: a picture first painted at opacity 0 is not counted as the largest contentful paint. */
+@keyframes dealer-in { from { transform: scale(1.08); } }
 @media (max-width: 640px) {
   .dealer-hero { min-height: 620px; }
   .dealer-hero__actions { align-items: stretch; flex-direction: column; }

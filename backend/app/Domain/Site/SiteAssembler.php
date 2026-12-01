@@ -88,7 +88,7 @@ class SiteAssembler
         if ($technical !== '') {
             $brand['technicalHotline'] = $technical;
         }
-        $favicon = $this->asset($picture('favicon', true)?->image);
+        $favicon = self::tabIcon($this->asset($picture('favicon', true)?->image));
         if ($favicon !== '') {
             $brand['favicon'] = $favicon;
         }
@@ -319,6 +319,15 @@ class SiteAssembler
         }
 
         return $this->urls->exists('upload/photo/'.$value) ? '/upload/photo/'.$value : '';
+    }
+
+    /**
+     * Every page downloads the tab icon, so a raster upload is served at icon size instead of as the original.
+     * Other formats, and names the thumbnail route does not accept, keep their own address.
+     */
+    private static function tabIcon(string $path): string
+    {
+        return preg_match('#^/upload/photo/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:png|jpe?g|webp)$#i', $path) ? '/thumbs/192x192x3'.$path : $path;
     }
 
     private static function slug(object $row): string
