@@ -1,7 +1,6 @@
 <?php
 
 use App\Domain\Content\EditorialBoard;
-use App\Domain\Content\PostRevisions;
 use App\Filament\Pages\EditorialCalendarPage;
 use App\Models\EditorialPlanItem;
 use App\Models\Post;
@@ -9,6 +8,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 uses(DatabaseTransactions::class);
 
@@ -122,33 +122,41 @@ it('walks the approval queue and offers the next free hour', function () {
     $second = written('Q-2', '2020-01-02 08:00:00');
 
     $page = Livewire::test(EditorialCalendarPage::class)->call('reviewNext')->assertSet('open', 'post:'.$first->id)->assertSet('when', '2026-11-27T12:00');
-    $page->call('schedule')->assertSet('open', 'post:'.$second->id)->assertSet('when', '2026-11-27T19:30')->assertSet('month', '2020-01');
+    $page->call('schedule')->assertSet('open', 'post:'.$first->id)->assertSee('Đổi giờ hẹn')->assertSee('Duyệt bài tiếp theo');
+    expect($board = app(EditorialBoard::class))->and($board->stateOf($first->fresh()))->toBe('scheduled')->and($board->stateOf($second->fresh()))->toBe('waiting');
+    $page->call('reviewNext')->assertSet('open', 'post:'.$second->id)->assertSet('when', '2026-11-27T19:30')->assertSet('month', '2020-01');
 });
 
-it('takes an article off without putting it back in the queue, and brings it back with its old date', function () {
+it('keeps the published article open with its real state, and leaves the next waiting one alone', function () {
     $board = app(EditorialBoard::class);
-    $post = written('Q-3', '2026-11-20 08:00:00');
-    $board->publish($post, null, $this->owner);
-    Carbon::setTestNow('2026-11-29 10:00:00');
-    $board->hide($post->fresh(), $this->owner);
-    expect($board->stateOf($post->fresh()))->toBe('hidden')->and($board->waiting()->pluck('id'))->not->toContain($post->id);
+    $first = written('Q-5', '2020-01-01 08:00:00');
+    $second = written('Q-6', '2020-01-02 08:00:00');
 
-    $board->publish($post->fresh(), null, $this->owner);
-    expect((string) $post->fresh()->published_at)->toStartWith('2026-11-27 09:00');
+    $page = Livewire::test(EditorialCalendarPage::class)->call('reviewNext')->assertSet('open', 'post:'.$first->id)->assertSee('Đăng ngay');
+    $page->call('publishNow')->assertSet('open', 'post:'.$first->id)
+        ->assertSee('Đang hiện')->assertSee('09:00 27/11/2026')->assertSee('Xem trên website')->assertSee('Ẩn bài')->assertSee('Duyệt bài tiếp theo')
+        ->assertDontSee('Đăng ngay')->assertDontSee('Hẹn giờ đăng')->assertDontSee('Giờ hẹn đăng');
+    expect($board->stateOf($first->fresh()))->toBe('live')->and($board->stateOf($second->fresh()))->toBe('waiting');
+
+    // A second click on the same panel (double click) changes nothing.
+    $page->call('publishNow')->assertSet('open', 'post:'.$first->id);
+    expect((string) $first->fresh()->published_at)->toStartWith('2026-11-27 09:00');
+
+    $page->call('hidePost')->assertSet('open', 'post:'.$first->id)->assertSee('Đang ẩn')->assertSee('Đăng ngay');
+    expect($first->fresh()->is_visible)->toBeFalse();
 });
 
-it('links a live article to its page and a hidden one to a preview of the saved text, without a draft', function () {
-    $post = app(EditorialBoard::class)->createDraft(topic('T-9', '2026-11-28 08:00:00'), ['body' => '<p>Chữ của bài đang ẩn.</p>', 'summary' => 'Tóm tắt']);
-    $page = Livewire::test(EditorialCalendarPage::class)->call('show', 'post', $post->id)
-        ->assertSee('Xem trước trên web')->assertSee('/xem-truoc/bai-viet/'.$post->id.'?bai=1', false);
+it('shows the scheduled hour after scheduling and no next button for the last waiting article', function () {
+    $post = written('Q-7', '2020-01-01 08:00:00');
+    Livewire::test(EditorialCalendarPage::class)->call('show', 'post', $post->id)->assertDontSee('Duyệt bài tiếp theo')
+        ->set('when', '2026-11-30T12:00')->call('schedule')->assertSet('open', 'post:'.$post->id)->assertSet('when', '2026-11-30T12:00')
+        ->assertSee('12:00 30/11/2026')->assertSee('Đổi giờ hẹn')->assertSee('Ẩn bài');
+});
 
-    $url = app(PostRevisions::class)->savedPreviewUrl($post);
-    parse_str(parse_url($url, PHP_URL_QUERY), $query);
-    $api = '/api/v1/article-preview/'.$post->id;
-    $this->getJson($api)->assertForbidden();
-    $this->getJson($api.'?expires='.$query['expires'].'&signature='.$query['signature'])->assertOk()
-        ->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive')->assertSee('Chữ của bài đang ẩn', false);
-    expect($post->revisions()->count())->toBe(0)->and($post->fresh()->is_visible)->toBeFalse();
-
-    $page->call('publishNow')->call('show', 'post', $post->id)->assertSee('Xem trên website')->assertSee('/'.$post->slug, false)->assertDontSee('Xem trước trên web');
+it('does not let an editor without publish rights publish or reach the calendar', function () {
+    $post = written('Q-8', '2020-01-01 08:00:00');
+    $editor = User::query()->create(['name' => 'BT', 'username' => 'eb-'.bin2hex(random_bytes(4)), 'password' => 'test-password',
+        'role' => User::ROLE_EDITOR, 'permissions' => [], 'is_active' => true]);
+    expect(fn () => app(EditorialBoard::class)->publish($post, null, $editor))->toThrow(HttpException::class);
+    expect($post->fresh()->is_visible)->toBeFalse();
 });

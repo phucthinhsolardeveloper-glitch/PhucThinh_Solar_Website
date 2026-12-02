@@ -133,6 +133,11 @@ class EditorialCalendarPage extends Page
     {
         $this->resetValidation();
         $this->open = ($type === 'plan' ? 'plan:' : 'post:').$id;
+        $this->refreshWhen();
+    }
+
+    private function refreshWhen(): void
+    {
         $record = $this->selected();
         $at = $record instanceof Post ? ($record->published_at ? Carbon::parse($record->published_at) : null)
             : ($record instanceof EditorialPlanItem ? Carbon::parse($record->scheduled_for) : null);
@@ -178,19 +183,25 @@ class EditorialCalendarPage extends Page
 
     public function publishNow(): void
     {
-        $this->onPost(fn (Post $post, EditorialBoard $board) => $board->publish($post, null, AdminActor::current()), 'Bài đã lên website');
+        $this->onPost(fn (Post $post, EditorialBoard $board) => $board->publish($post, null, AdminActor::current()), 'Bài đã lên website', [
+            EditorialBoard::WAITING, EditorialBoard::WRITING, EditorialBoard::HIDDEN, EditorialBoard::SCHEDULED,
+        ]);
     }
 
     public function schedule(): void
     {
         $this->validate(['when' => ['required', 'date_format:Y-m-d\TH:i']], attributes: ['when' => 'giờ hẹn']);
         $at = Carbon::createFromFormat('Y-m-d\TH:i', $this->when);
-        $this->onPost(fn (Post $post, EditorialBoard $board) => $board->publish($post, $at, AdminActor::current()), 'Đã hẹn giờ đăng '.$at->format('H:i d/m/Y'));
+        $this->onPost(fn (Post $post, EditorialBoard $board) => $board->publish($post, $at, AdminActor::current()), 'Đã hẹn giờ đăng '.$at->format('H:i d/m/Y'), [
+            EditorialBoard::WAITING, EditorialBoard::WRITING, EditorialBoard::HIDDEN, EditorialBoard::SCHEDULED,
+        ]);
     }
 
     public function hidePost(): void
     {
-        $this->onPost(fn (Post $post, EditorialBoard $board) => $board->hide($post, AdminActor::current()), 'Đã ẩn bài khỏi website');
+        $this->onPost(fn (Post $post, EditorialBoard $board) => $board->hide($post, AdminActor::current()), 'Đã ẩn bài khỏi website', [
+            EditorialBoard::LIVE, EditorialBoard::SCHEDULED,
+        ]);
     }
 
     public function write(): mixed
@@ -248,28 +259,42 @@ class EditorialCalendarPage extends Page
             ])->all();
     }
 
-    /** @param callable(Post, EditorialBoard): void $do */
-    private function onPost(callable $do, string $done): void
+    /**
+     * Runs one action on the open post and keeps that post open, so the panel shows what happened to it.
+     * A repeated click (state already past the action) does nothing.
+     *
+     * @param  callable(Post, EditorialBoard): void  $do
+     * @param  list<string>  $from  states the post may be in for the action to apply
+     */
+    private function onPost(callable $do, string $done, array $from): void
     {
         $post = $this->selected();
         abort_unless($post instanceof Post, 404);
         $board = app(EditorialBoard::class);
-        $reviewing = $board->stateOf($post) === EditorialBoard::WAITING;
-        $do($post, $board);
-        $this->open = '';
-        Notification::make()->success()->title($done)->send();
-        // Approving is a queue: after one article the next waiting one opens, with the next free hour filled in.
-        if ($reviewing && ($next = $board->waiting()->first())) {
-            if ($this->month !== '' && $next->published_at) {
-                $this->month = Carbon::parse($next->published_at)->format('Y-m');
-            }
-            $this->show('post', (int) $next->id);
+        if (! in_array($board->stateOf($post), $from, true)) {
+            return;
         }
+        $do($post, $board);
+        $this->refreshWhen();
+        Notification::make()->success()->title($done)->send();
+    }
+
+    /** Whether another article is still waiting for approval besides the open one. */
+    public function hasNextWaiting(): bool
+    {
+        return $this->nextWaiting() !== null;
+    }
+
+    private function nextWaiting(): ?Post
+    {
+        [$type, $id] = array_pad(explode(':', $this->open, 2), 2, '');
+
+        return app(EditorialBoard::class)->waiting()->when($type === 'post', fn ($q) => $q->where('posts.id', '!=', (int) $id))->first();
     }
 
     public function reviewNext(): void
     {
-        if ($next = app(EditorialBoard::class)->waiting()->first()) {
+        if ($next = $this->nextWaiting()) {
             $this->month = $next->published_at ? Carbon::parse($next->published_at)->format('Y-m') : $this->month;
             $this->show('post', (int) $next->id);
         }

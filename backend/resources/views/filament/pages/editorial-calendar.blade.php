@@ -78,6 +78,9 @@
                         @if ($publisher && in_array($state, ['live', 'scheduled'], true))
                             <x-filament::button color="danger" outlined wire:click="hidePost" wire:confirm="Ẩn bài này khỏi website?">Ẩn bài</x-filament::button>
                         @endif
+                        @if ($publisher && $this->hasNextWaiting())
+                            <x-filament::button color="gray" outlined wire:click="reviewNext" icon="heroicon-m-arrow-right">Duyệt bài tiếp theo</x-filament::button>
+                        @endif
                         <x-filament::button color="gray" wire:click="close">Đóng</x-filament::button>
                     </div>
                 </footer>
