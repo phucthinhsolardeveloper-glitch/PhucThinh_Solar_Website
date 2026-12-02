@@ -158,12 +158,20 @@ final class Shipments
     public function cancel(Shipment $shipment, User $actor): void
     {
         abort_unless($actor->hasPermission('orders'), 403);
-        if (! in_array($shipment->status, ['draft', 'waiting_pickup', 'failed'], true) || $shipment->bill_code === null) {
-            throw ValidationException::withMessages(['shipment' => 'Chỉ hủy được vận đơn nháp hoặc đang chờ lấy hàng.']);
-        }
-        $this->client->call('POST', '/v3/bill/destroy', ['bill_code' => [$shipment->bill_code]]);
-        $shipment->update(['status' => 'cancelled', 'status_raw' => '6']);
-        Audit::record('shipment.cancel', 'Order', $shipment->order_id, null, ['bill_code' => $shipment->bill_code]);
+        // Decided on the locked row: a second person on a stale screen finds it already cancelled and sends nothing to Nhất Tín.
+        DB::transaction(function () use ($shipment, $actor): void {
+            $locked = Shipment::query()->whereKey($shipment->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status === 'cancelled') {
+                throw ValidationException::withMessages(['shipment' => 'Vận đơn này đã được hủy trước đó.']);
+            }
+            if (! in_array($locked->status, ['draft', 'waiting_pickup', 'failed'], true) || $locked->bill_code === null) {
+                throw ValidationException::withMessages(['shipment' => 'Chỉ hủy được vận đơn nháp hoặc đang chờ lấy hàng.']);
+            }
+            $this->client->call('POST', '/v3/bill/destroy', ['bill_code' => [$locked->bill_code]]);
+            $locked->update(['status' => 'cancelled', 'status_raw' => '6']);
+            Audit::record('shipment.cancel', 'Order', $locked->order_id, null, ['bill_code' => $locked->bill_code]);
+        });
+        $shipment->refresh();
     }
 
     /**

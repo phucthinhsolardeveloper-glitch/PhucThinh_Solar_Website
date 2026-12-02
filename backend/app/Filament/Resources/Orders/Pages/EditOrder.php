@@ -163,17 +163,10 @@ class EditOrder extends EditRecord
                     ->visible(fn (Order $record) => Shipments::blocker($record) === null)
                     ->modalDescription(fn (Order $record) => (app(NtlClient::class)->mode() === 'mock' ? 'Chế độ mô phỏng: không gửi sang Nhất Tín. ' : '')
                         .'Tạo vận đơn nháp cho đơn '.$record->code.'. Kiểm tra cân nặng, kích thước và tiền thu hộ trước khi gửi.')
-                    ->schema(fn (Order $record) => [
-                        ...self::parcelFields(),
-                        Select::make('service_id')->label('Dịch vụ')->required()->default('91')->options(config('shipping.nhattin.services')),
-                        TextInput::make('cod_amount')->label('Tiền thu hộ (đ)')->numeric()->minValue(0)->default(fn () => app(Shipments::class)->codFor($record))
-                            ->helperText('Đơn thu tiền khi nhận hàng và chưa thanh toán: thu đúng tổng đơn. Đơn đã chuyển khoản: 0.'),
-                        TextInput::make('note')->label('Ghi chú cho bưu tá')->maxLength(200),
-                    ])
+                    ->fillForm(fn (Order $record) => OrderResource::shipmentDefaults($record))
+                    ->schema(fn (Order $record) => OrderResource::shipmentFields($record))
                     ->action(function (Order $record, array $data): void {
-                        if (OrderResource::reportShipmentErrors(fn () => app(Shipments::class)->create($record, $data, AdminActor::current()))) {
-                            Notification::make()->success()->title('Đã tạo vận đơn')->send();
-                        }
+                        OrderResource::createShipment($record, $data);
                         $this->redirect(OrderResource::getUrl('edit', ['record' => $record]));
                     }),
                 Action::make('ntlTrack')->label('Cập nhật hành trình')->icon('heroicon-o-arrow-path')
@@ -203,6 +196,7 @@ class EditOrder extends EditRecord
                         $this->redirect(OrderResource::getUrl('edit', ['record' => $record]));
                     }),
                 Action::make('ntlCancel')->label('Hủy vận đơn')->icon('heroicon-o-x-circle')->color('danger')->requiresConfirmation()
+                    ->modalDescription(fn (Order $record) => 'Hủy vận đơn '.($record->shipments()->whereIn('status', ['draft', 'waiting_pickup', 'failed'])->value('bill_code') ?? '').' trên Nhất Tín. Đơn hàng giữ nguyên trạng thái và thanh toán; sau đó có thể tạo vận đơn mới.')
                     ->visible(fn (Order $record) => $record->shipments()->whereIn('status', ['draft', 'waiting_pickup', 'failed'])->exists())
                     ->action(function (Order $record): void {
                         if (OrderResource::reportShipmentErrors(fn () => app(Shipments::class)->cancel(

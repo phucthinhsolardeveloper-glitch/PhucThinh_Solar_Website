@@ -343,35 +343,59 @@ class OrderResource extends Resource
             ->modalSubmitActionLabel(fn (Order $record) => self::shippingMode($record) === 'track' ? 'Cập nhật hành trình' : 'Tạo vận đơn nháp')
             ->modalSubmitAction(fn (Order $record, Action $action) => self::shippingMode($record) === 'closed' ? false : $action)
             ->modalContent(fn (Order $record) => ($shown = Shipments::current($record) ?? $record->latestShipment) ? view('filament.order-shipment', ['shipment' => $shown]) : null)
-            ->fillForm(function (Order $record) {
-                $weight = app(ShipmentAutomation::class)->weight($record);
-
-                return ['weight_kg' => $weight['kg'], 'service_id' => '91', 'payer_id' => '10', 'cod_amount' => app(Shipments::class)->codFor($record)];
-            })
-            ->schema(fn (Order $record) => self::shippingMode($record) !== 'create' ? [] : [
-                Grid::make(2)->schema([
-                    TextInput::make('weight_kg')->label('Cân nặng (kg)')->numeric()->required()->minValue(0.1)->maxValue(1000)
-                        ->helperText(fn () => app(ShipmentAutomation::class)->weight($record)['known'] ? 'Tính từ cân nặng sản phẩm.' : 'Có sản phẩm chưa nhập cân nặng: đang tính 1 kg mỗi cái, sửa nếu cần.'),
-                    TextInput::make('cod_amount')->label('Tiền thu hộ (đ)')->numeric()->minValue(0),
-                    Select::make('service_id')->label('Dịch vụ')->required()->options(config('shipping.nhattin.services')),
-                    Select::make('payer_id')->label('Ai trả cước')->required()->options(config('shipping.nhattin.payers')),
-                ]),
-                TextInput::make('note')->label('Ghi chú cho bưu tá')->maxLength(200),
-            ])
+            ->fillForm(fn (Order $record) => self::shipmentDefaults($record))
+            ->schema(fn (Order $record) => self::shippingMode($record) !== 'create' ? [] : self::shipmentFields($record))
             ->action(function (Order $record, array $data): void {
-                self::reportShipmentErrors(function () use ($record, $data) {
-                    $active = Shipments::current($record);
-                    if ($active !== null && in_array($active->status, Shipments::ACTIVE, true)) {
+                $active = Shipments::current($record);
+                if ($active !== null && in_array($active->status, Shipments::ACTIVE, true)) {
+                    self::reportShipmentErrors(function () use ($active) {
                         $shipment = app(Shipments::class)->refresh($active);
                         Notification::make()->success()->title(NtlStatus::LABELS[$shipment->status] ?? $shipment->status)->send();
+                    });
 
-                        return;
-                    }
-                    // The service checks the order again under its lock: a stale modal cannot ship a cancelled or finished order.
-                    $shipment = app(Shipments::class)->create($record, $data, AdminActor::current());
-                    Notification::make()->success()->title('Đã tạo vận đơn '.($shipment->bill_code ?? $shipment->ref_code))->send();
-                });
+                    return;
+                }
+                self::createShipment($record, $data);
             });
+    }
+
+    /** Starting values of the waybill form: the weight worked out from the products, which staff may overwrite. */
+    public static function shipmentDefaults(Order $record): array
+    {
+        $weight = app(ShipmentAutomation::class)->weight($record);
+
+        return ['weight_kg' => $weight['kg'], 'length_cm' => 0, 'width_cm' => 0, 'height_cm' => 0, 'service_id' => '91', 'payer_id' => '10',
+            'cod_amount' => app(Shipments::class)->codFor($record)];
+    }
+
+    /** The one waybill form, used by every button that creates a waybill: automatic weight by default, every parcel field editable. */
+    public static function shipmentFields(Order $record): array
+    {
+        return [
+            Grid::make(2)->schema([
+                TextInput::make('weight_kg')->label('Cân nặng (kg)')->numeric()->required()->minValue(0.1)->maxValue(1000)
+                    ->helperText(fn () => app(ShipmentAutomation::class)->weight($record)['known'] ? 'Tính từ cân nặng sản phẩm.' : 'Có sản phẩm chưa nhập cân nặng: đang tính 1 kg mỗi cái, sửa nếu cần.'),
+                TextInput::make('cod_amount')->label('Tiền thu hộ (đ)')->numeric()->minValue(0)
+                    ->helperText('Đơn thu tiền khi nhận hàng và chưa thanh toán: thu đúng tổng đơn. Đơn đã chuyển khoản: 0.'),
+                Select::make('service_id')->label('Dịch vụ')->required()->options(config('shipping.nhattin.services')),
+                Select::make('payer_id')->label('Ai trả cước')->required()->options(config('shipping.nhattin.payers')),
+            ]),
+            Grid::make(3)->schema([
+                TextInput::make('length_cm')->label('Dài (cm)')->numeric()->minValue(0),
+                TextInput::make('width_cm')->label('Rộng (cm)')->numeric()->minValue(0),
+                TextInput::make('height_cm')->label('Cao (cm)')->numeric()->minValue(0),
+            ]),
+            TextInput::make('note')->label('Ghi chú cho bưu tá')->maxLength(200),
+        ];
+    }
+
+    /** Creates the waybill through the service (which checks the order again under its lock) and says plainly what happened. */
+    public static function createShipment(Order $record, array $data): bool
+    {
+        return self::reportShipmentErrors(function () use ($record, $data) {
+            $shipment = app(Shipments::class)->create($record, $data, AdminActor::current());
+            Notification::make()->success()->title('Đã tạo vận đơn '.($shipment->bill_code ?? $shipment->ref_code))->send();
+        });
     }
 
     /** track = a waybill is running; create = a waybill may be made now; closed = neither (the reason is shown). */

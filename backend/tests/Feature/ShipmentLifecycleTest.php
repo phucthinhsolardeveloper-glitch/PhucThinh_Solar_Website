@@ -163,3 +163,31 @@ it('only shows the journey from the row button of a finished order whose last wa
     Livewire::test(ListOrders::class)->callAction(TestAction::make('shipping')->table($open), PARCEL);
     expect($open->shipments()->count())->toBe(1);
 });
+
+it('offers the same waybill form from the order button and the shipping menu', function () {
+    $this->actingAs(ntlStaff(), 'admin');
+    $order = ntlOrder();
+    $parcel = PARCEL + ['length_cm' => 30, 'width_cm' => 20, 'height_cm' => 10, 'note' => 'Gọi trước'];
+
+    Livewire::test(EditOrder::class, ['record' => $order->id])->callAction('ntlCreate', $parcel)->assertHasNoActionErrors();
+    $made = $order->shipments()->firstOrFail();
+    expect([(int) $made->length_cm, (int) $made->width_cm, (int) $made->height_cm, $made->note])->toBe([30, 20, 10, 'Gọi trước']);
+
+    $other = ntlOrder();
+    $other->update(['status' => 'confirmed']);
+    Livewire::test(EditOrder::class, ['record' => $other->id])->callAction('shipNext', $parcel)->assertHasNoActionErrors();
+    $second = $other->shipments()->firstOrFail();
+    expect([(int) $second->length_cm, (int) $second->width_cm, (int) $second->height_cm, $second->note])->toBe([30, 20, 10, 'Gọi trước']);
+});
+
+it('cancels a waybill once: a stale second attempt changes nothing and is told so', function () {
+    $staff = ntlStaff();
+    $order = ntlOrder();
+    $shipment = app(Shipments::class)->create($order, PARCEL, $staff);
+    $stale = Shipment::query()->findOrFail($shipment->id);
+
+    app(Shipments::class)->cancel($shipment, $staff);
+    expect($shipment->fresh()->status)->toBe('cancelled');
+    expect(fn () => app(Shipments::class)->cancel($stale, $staff))->toThrow(ValidationException::class, 'đã được hủy');
+    expect($order->shipments()->where('status', 'cancelled')->count())->toBe(1);
+});
