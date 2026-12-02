@@ -113,7 +113,8 @@ defineExpose({ handleKey, activeOptionId, listId, remember: history.remember })
       </section>
       <section v-if="browseCategories.length" class="sug-group" aria-label="Xem theo nhóm thiết bị">
         <div class="sug-heading"><span>Xem theo nhóm thiết bị</span></div>
-        <ul class="sug-tiles">
+        <!-- Narrow tiles: the word-pair joining of vi-line-breaks would make "Đèn năng lượng" wider than its cell. -->
+        <ul class="sug-tiles" data-no-vi-text-reflow>
           <li v-for="item in browseCategories" :key="item.slug">
             <NuxtLink :to="links.generic(item.url)" class="sug-tile" @click="choose()">
               <span class="sug-icon" aria-hidden="true"><CatalogMenuIcon class="size-5" :name="resolveEquipmentIcon(item.name, item.url)" /></span>
@@ -214,8 +215,8 @@ defineExpose({ handleKey, activeOptionId, listId, remember: history.remember })
 .sug-chip { display: inline-flex; min-height: 40px; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--sug-line); border-radius: var(--radius-btn); background: var(--sug-tile); color: var(--sug-ink); font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
 .sug-chip:hover, .sug-chip.is-active { border-color: var(--color-gold-500); background: var(--sug-hover); }
 .sug-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.sug-tiles > li { display: flex; }
-.sug-tile { flex: 1; display: flex; min-height: 56px; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--sug-line); border-radius: var(--radius-sm); background: var(--sug-tile); color: var(--sug-ink); font-size: 14px; font-weight: 700; line-height: 1.3; text-decoration: none; transition: background-color .15s ease, border-color .15s ease, transform .15s ease; }
+.sug-tiles > li { display: flex; min-width: 0; }
+.sug-tile { flex: 1; min-width: 0; display: flex; min-height: 56px; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--sug-line); border-radius: var(--radius-sm); background: var(--sug-tile); color: var(--sug-ink); font-size: 14px; font-weight: 700; line-height: 1.3; text-decoration: none; transition: background-color .15s ease, border-color .15s ease, transform .15s ease; }
 .sug-tile > span:last-child { min-width: 0; overflow-wrap: break-word; }
 .sug-tile:hover { border-color: var(--color-gold-500); background: var(--sug-hover); transform: translateY(-1px); }
 .sug-icon { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border-radius: var(--radius-btn); background: rgb(228 168 73 / 14%); color: var(--color-gold-700); }
