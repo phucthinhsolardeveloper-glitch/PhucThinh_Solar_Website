@@ -34,6 +34,10 @@ const heroVisualOverrides: Record<string, string> = {
   '/assets/images/site-visuals/catalog-products-hero-20261007-v2.png': '/assets/images/site-visuals/catalog-grid-tie-solar-20261008.png',
 }
 
+// The photo settles in only when the page itself loads. Moving between categories rebuilds this band, and
+// replaying the 1.8 s fade there reads as the page changing twice.
+const settleIn = import.meta.server || useNuxtApp().isHydrating
+
 // A failed thumbnail falls back to the original file once before the photo is hidden.
 const heroThumbFailed = ref(false)
 function catalogHeroCandidate(src: string, width: 960 | 1800): string {
@@ -72,6 +76,7 @@ const activeHeroImage = computed(() => props.hero?.image || fallbackHeroImage)
         height="600"
         sizes="100vw"
         class="masthead-photo"
+        :data-settle="settleIn || undefined"
         fetchpriority="high"
         @error="onHeroError"
       >
@@ -84,6 +89,7 @@ const activeHeroImage = computed(() => props.hero?.image || fallbackHeroImage)
         height="600"
         sizes="100vw"
         class="masthead-photo"
+        :data-settle="settleIn || undefined"
         fetchpriority="high"
         @error="onHeroError"
       >
@@ -146,8 +152,8 @@ const activeHeroImage = computed(() => props.hero?.image || fallbackHeroImage)
   height: 100%;
   object-fit: cover;
   object-position: right 38%;
-  animation: photo-settle 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+.masthead-photo[data-settle] { animation: photo-settle 1.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .masthead-shade {
   position: absolute;
   inset: 0;
@@ -244,7 +250,7 @@ const activeHeroImage = computed(() => props.hero?.image || fallbackHeroImage)
   .masthead-brands .masthead-brand { flex: 0 0 auto; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .masthead-sun, .masthead-photo { animation: none; }
+  .masthead-sun, .masthead-photo[data-settle] { animation: none; }
 }
 /* Phones: the top of the page stays short so products appear soon. Nothing is removed. */
 @media (max-width: 820px) {
