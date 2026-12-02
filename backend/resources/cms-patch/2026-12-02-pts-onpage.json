@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "source": "2026-12-02, giá trị thô trong DB production (chỉ đọc); số liệu đối chiếu với trang sản phẩm đang chạy",
+  "baseline_read": "2026-12-02",
+  "items": [
+    {
+      "id": "SHARP550-TITLE",
+      "type": "seo",
+      "product_id": 359,
+      "slug": "tam-pin-nang-luong-mat-troi-sharp-550w-mono-nu-jd-550-l",
+      "field": "title",
+      "before": "Tấm Pin Năng Lượng Mặt Trời Sharp 550W Mono | NU - JD 550 L",
+      "after": "Tấm pin Sharp 550W NU-JD550L: kích thước, thông số, giá"
+    },
+    {
+      "id": "SHARP550-DESC",
+      "type": "seo",
+      "product_id": 359,
+      "slug": "tam-pin-nang-luong-mat-troi-sharp-550w-mono-nu-jd-550-l",
+      "field": "description",
+      "before": "Sharp JD-550L là tấm pin Mono 550W cho mái nhà hoặc nhà xưởng. Hiệu suất mô-đun 21.29%, Voc 50.70V; bảo hành sản phẩm 10 năm.",
+      "after": "Sharp NU-JD550L 550W Mono: kích thước 2.278×1.134×35 mm, hiệu suất 21,29%, bảo hành sản phẩm 10 năm. Giá 2.255.000đ đã gồm VAT."
+    },
+    {
+      "id": "HOGIADINH-TITLE",
+      "type": "seo",
+      "post_category_id": 3,
+      "slug": "ho-gia-dinh",
+      "field": "title",
+      "before": null,
+      "after": "Điện mặt trời cho hộ gia đình | Phúc Thịnh Solar"
+    },
+    {
+      "id": "HOGIADINH-DESC",
+      "type": "seo",
+      "post_category_id": 3,
+      "slug": "ho-gia-dinh",
+      "field": "description",
+      "before": null,
+      "after": "Điện mặt trời hộ gia đình: giảm lượng điện mua từ lưới ban ngày, kết hợp pin lưu trữ để dùng điện linh hoạt khi mất điện. Nhận tư vấn khảo sát."
+    }
+  ]
+}

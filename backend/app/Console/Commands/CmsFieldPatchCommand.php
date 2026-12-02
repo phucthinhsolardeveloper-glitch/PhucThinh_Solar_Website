@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Domain\Audit\Audit;
 use App\Models\Banner;
 use App\Models\PageItem;
+use App\Models\PostCategory;
 use App\Models\Product;
 use App\Models\SeoMeta;
 use App\Support\SiteSettings;
@@ -128,9 +129,12 @@ final class CmsFieldPatchCommand extends Command
         if (isset($item['page'])) {
             return SeoMeta::query()->where('page', $item['page']);
         }
-        [$table, $class, $where] = isset($item['product_id'])
-            ? ['products', Product::class, ['id' => $item['product_id'], 'slug' => $item['slug']]]
-            : ['categories', 'App\\Models\\Category', ['slug' => $item['category'], 'parent_id' => null]];
+        // A solution group ("Hộ gia đình", "Doanh nghiệp") keeps its SEO on the post category row.
+        [$table, $class, $where] = match (true) {
+            isset($item['product_id']) => ['products', Product::class, ['id' => $item['product_id'], 'slug' => $item['slug']]],
+            isset($item['post_category_id']) => ['post_categories', PostCategory::class, ['id' => $item['post_category_id'], 'slug' => $item['slug'], 'kind' => 'solution']],
+            default => ['categories', 'App\\Models\\Category', ['slug' => $item['category'], 'parent_id' => null]],
+        };
         $id = DB::table($table)->where($where)->value('id') ?? throw new RuntimeException($item['id'].': không tìm thấy chủ sở hữu SEO');
 
         return SeoMeta::query()->where('owner_type', $class)->where('owner_id', $id);
