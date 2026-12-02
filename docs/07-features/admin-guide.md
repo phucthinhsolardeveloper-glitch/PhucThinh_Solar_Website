@@ -1,21 +1,26 @@
 # Admin — hướng dẫn hiện hành (Filament)
 
-Đối chiếu source `df4b2af9`, cập nhật công tắc theo `6710b7cc`. Admin ở `/admin` (Filament 5). Quyền: [auth-rbac](../05-security/auth-rbac.md). Ctrl/Cmd+K tìm đơn, khách, sản phẩm, bài viết; chuông ở đầu trang báo đơn, báo chuyển khoản, yêu cầu và đánh giá mới.
+Đối chiếu source `df4b2af9`, công tắc theo `6710b7cc`, menu và Lịch theo đợt tinh gọn 02/12/2026. Admin ở `/admin` (Filament 5). Quyền: [auth-rbac](../05-security/auth-rbac.md). Ctrl/Cmd+K tìm đơn, khách, sản phẩm, bài viết; chuông ở đầu trang báo đơn, báo chuyển khoản, yêu cầu và đánh giá mới.
 
 ## Việc gì ở đâu
 
-| Nhóm menu | Màn | Quyền |
+Menu có 6 nhóm; thứ tự trong nhóm cố định (`App\Filament\Support\NavGroups` + `navigationSort` duy nhất trong từng nhóm, có test).
+
+| Nhóm menu | Màn (theo thứ tự) | Quyền |
 |---|---|---|
 | (đầu menu) | Bảng điều khiển, Việc cần làm `/admin/viec-can-lam` | mọi tài khoản; nội dung theo quyền |
-| Bán hàng | Đơn hàng | `orders` (xác nhận tiền: `orders_payment`) |
-| Khách hàng | Yêu cầu, Đánh giá | `leads`; `reviews` (+ `reviews_moderate`) |
-| Sản phẩm | Sản phẩm, Danh mục, Thương hiệu, Khối mô tả, Chiến dịch khung, Nhập / xuất Excel `/admin/nhap-xuat-san-pham` | `catalog` (+ `catalog_bulk`) |
-| Nội dung | Bài viết, Giải pháp, Dự án, Trang hỗ trợ, Nhóm bài, Bản nháp `/admin/ban-nhap`, Mục nội dung, Bố cục trang `/admin/bo-cuc-trang`, Kế hoạch bài đăng, Lịch biên tập `/admin/lich-bien-tap` | `content` (+ `content_publish`) |
-| Hình ảnh & video | Ảnh vị trí, Album, Video, Tệp media | `media` |
-| Cài đặt bán hàng | Hình thức thanh toán, Tỉnh/thành, Phí giao hàng, Công cụ ước tính `/admin/cong-cu-uoc-tinh` | `orders`; công cụ ước tính `settings` |
-| Hệ thống | Thông tin website (gồm công tắc giá công khai, **tra cứu đơn hàng**), SEO trang, Chuyển hướng, Chi nhánh, Mẫu email, Tích hợp `/admin/tich-hop` | `settings` |
-| Hệ thống | Chất lượng dữ liệu | `catalog` hoặc `content` |
-| Hệ thống | Tài khoản quản trị, Nhật ký thay đổi | chỉ owner |
+| Bán hàng | Đơn hàng, Liên hệ & tư vấn, Đánh giá sản phẩm | `orders` (xác nhận tiền: `orders_payment`); `leads`; `reviews` (+ `reviews_moderate`) |
+| Sản phẩm | Sản phẩm, Danh mục, Thương hiệu, Khung khuyến mãi, Khối mô tả. **Nhập / xuất & feed** `/admin/nhap-xuat-san-pham` không ở menu: mở bằng nút cùng tên trên danh sách Sản phẩm | `catalog` (+ `catalog_bulk`) |
+| Nội dung | Bài viết, Lịch bài viết `/admin/lich-bien-tap`, Giải pháp, Dự án, Chính sách & hỗ trợ, Nhóm bài. **Bản sửa & lịch sử** `/admin/ban-nhap` và Danh sách đề tài không ở menu: mở bằng nút "Bản sửa & lịch sử" trên 4 danh sách và Lịch, mục trong Việc cần làm, nút "Lịch sử" ở từng bài | `content` (+ `content_publish`) |
+| Quản lý website (gấp) | Bố cục trang `/admin/bo-cuc-trang`, Nội dung trang, Ảnh & banner, SEO trang, Chuyển hướng, Chi nhánh & kho, Công cụ ước tính `/admin/cong-cu-uoc-tinh` | `content`; `media`; `settings` |
+| Thư viện (gấp) | Tệp đã tải lên (chỉ đọc), Album ảnh, Video | `media` |
+| Cài đặt & vận hành (gấp) | Thông tin website (gồm công tắc giá công khai, tra cứu đơn hàng), Hình thức thanh toán, Tỉnh/thành đặt hàng, Phí giao hàng, Mẫu email, Tích hợp `/admin/tich-hop`, Chất lượng dữ liệu, Tài khoản quản trị, Nhật ký thay đổi | `orders` (thanh toán, tỉnh, phí); `settings`; chất lượng dữ liệu = `catalog` hoặc `content`; tài khoản và nhật ký chỉ owner |
+
+**Lịch bài viết.** Bấm ô ngày (hoặc dấu +, hoặc nút "Thêm vào lịch" trên điện thoại) để: thêm đề tài (chỉ là kế hoạch), viết bài mới (tạo bài ẩn rồi mở trang soạn), hoặc chọn bài đã viết để hẹn giờ đăng (cần `content_publish`, qua các kiểm tra trước khi đăng). Ngày của đề tài và của bài đang ẩn là **ngày dự kiến**; chỉ bài đang bật Hiển thị mới có **giờ đăng**. Bật Hiển thị cho bài có ngày tương lai là hẹn giờ: trang sửa ghi rõ giờ, bảng danh sách từ chối và chỉ sang trang sửa hoặc Lịch.
+
+**Bản sửa & lịch sử.** Chỉ cho nội dung đã lên website. Các tab: Chờ duyệt, Bị trả lại, Đang viết, Lịch sử; bộ lọc Loại có đủ bài viết, giải pháp, dự án, chính sách. Bài mới chưa đăng không có lịch sử: nó được soạn trực tiếp rồi duyệt ở Lịch bài viết.
+
+**Kho gửi hàng.** Kho chính nhập ở Chi nhánh & kho ("Là kho gửi hàng"); mục "Kho gửi hàng dự phòng" ở Thông tin website chỉ dùng khi đơn không có kho.
 
 Danh sách đơn có tab "Mới" (không gồm đơn VNPay chưa trả) và bộ lọc "Việc cần làm" (vận đơn cần xử lý, chờ đối soát thu hộ, xác nhận quá 24 giờ chưa có vận đơn); số ở menu, bảng điều khiển và "Việc cần làm" dùng cùng truy vấn (bản 01/12, chưa phát hành).
 
