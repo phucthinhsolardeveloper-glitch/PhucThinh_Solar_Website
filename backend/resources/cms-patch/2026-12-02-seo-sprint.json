@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "source": "2026-12-02 SEO sprint: giá trị thô trong DB production (chỉ đọc, 02/12/2026); nội dung đối chiếu trang live và docs/10-audits/2026-12-02-seo-keyword-map.md",
+  "baseline_read": "2026-12-02",
+  "items": [
+    {
+      "id": "CAT-BIEN-TAN-TITLE",
+      "type": "seo",
+      "category": "bien-tan-inverter",
+      "field": "title",
+      "before": "BIẾN TẦN / INVERTER",
+      "after": "Biến tần inverter SolaX: hybrid, hòa lưới"
+    },
+    {
+      "id": "CAT-PIN-LUU-TRU-TITLE",
+      "type": "seo",
+      "category": "pin-luu-tru",
+      "field": "title",
+      "before": "PIN LƯU TRỮ",
+      "after": "Pin lưu trữ SolaX: pin, BMS, hệ thống ESS"
+    },
+    {
+      "id": "CAT-THIET-BI-TITLE",
+      "type": "seo",
+      "category": "thiet-bi-dien-nang-luong-mat-troi",
+      "field": "title",
+      "before": "THIẾT BỊ ĐIỆN NĂNG LƯỢNG MẶT TRỜI",
+      "after": "Thiết bị điện mặt trời: bộ điều khiển sạc, cáp, giám sát"
+    },
+    {
+      "id": "CAPS-NAME-740",
+      "type": "product_name",
+      "product_id": 740,
+      "slug": "tam-pin-nang-luong-mat-troi-longi-540wp-2-mat-kinh",
+      "before": "Tấm pin năng lượng mặt trời LONGi 540WP - 2 MẶT KÍNH",
+      "after": "Tấm pin năng lượng mặt trời LONGi 540Wp - 2 mặt kính"
+    },
+    {
+      "id": "CAPS-NAME-741",
+      "type": "product_name",
+      "product_id": 741,
+      "slug": "tam-pin-nang-luong-mat-troi-longi-620wp-2-mat-kinh",
+      "before": "Tấm pin năng lượng mặt trời LONGi 620WP - 2 MẶT KÍNH",
+      "after": "Tấm pin năng lượng mặt trời LONGi 620Wp - 2 mặt kính"
+    },
+    {
+      "id": "CAPS-NAME-742",
+      "type": "product_name",
+      "product_id": 742,
+      "slug": "tam-pin-nang-luong-mat-troi-longi-645wp-1-mat-kinh",
+      "before": "Tấm pin năng lượng mặt trời LONGi 645WP - 1 MẶT KÍNH",
+      "after": "Tấm pin năng lượng mặt trời LONGi 645Wp - 1 mặt kính"
+    },
+    {
+      "id": "CAPS-NAME-743",
+      "type": "product_name",
+      "product_id": 743,
+      "slug": "tam-pin-nang-luong-mat-troi-longi-645wp-tran-vien",
+      "before": "Tấm pin năng lượng mặt trời LONGi 645WP - TRÀN VIỀN",
+      "after": "Tấm pin năng lượng mặt trời LONGi 645Wp - tràn viền"
+    },
+    {
+      "id": "CAPS-NAME-744",
+      "type": "product_name",
+      "product_id": 744,
+      "slug": "tam-pin-nang-luong-mat-troi-longi-650wp-1-mat-kinh",
+      "before": "Tấm pin năng lượng mặt trời LONGi 650WP - 1 MẶT KÍNH",
+      "after": "Tấm pin năng lượng mặt trời LONGi 650Wp - 1 mặt kính"
+    },
+    {
+      "id": "CAPS-NAME-745",
+      "type": "product_name",
+      "product_id": 745,
+      "slug": "tam-pin-nang-luong-mat-troi-longi-650wp-tran-vien",
+      "before": "Tấm pin năng lượng mặt trời LONGi 650WP - TRÀN VIỀN",
+      "after": "Tấm pin năng lượng mặt trời LONGi 650Wp - tràn viền"
+    },
+    {
+      "id": "CAPS-NAME-746",
+      "type": "product_name",
+      "product_id": 746,
+      "slug": "tam-pin-nang-luong-mat-troi-longi-650wp-2-mat-kinh",
+      "before": "Tấm pin năng lượng mặt trời LONGi 650WP -2 MẶT KÍNH",
+      "after": "Tấm pin năng lượng mặt trời LONGi 650Wp - 2 mặt kính"
+    },
+    {
+      "id": "CAPS-NAME-752",
+      "type": "product_name",
+      "product_id": 752,
+      "slug": "tam-pin-nang-luong-mat-troi-astronergy-595wp-1-mat-kinh",
+      "before": "Tấm pin năng lượng mặt trời Astronergy 595Wp - 1 MẶT KÍNH",
+      "after": "Tấm pin năng lượng mặt trời Astronergy 595Wp - 1 mặt kính"
+    },
+    {
+      "id": "CAPS-NAME-753",
+      "type": "product_name",
+      "product_id": 753,
+      "slug": "tam-pin-nang-luong-mat-troi-astronergy-610wp-2-mat-kinh",
+      "before": "Tấm pin năng lượng mặt trời Astronergy 610WP - 2 MẶT KÍNH",
+      "after": "Tấm pin năng lượng mặt trời Astronergy 610Wp - 2 mặt kính"
+    },
+    {
+      "id": "CAPS-NAME-754",
+      "type": "product_name",
+      "product_id": 754,
+      "slug": "tam-pin-nang-luong-mat-troi-astronergy-615wp-2-mat-kinh",
+      "before": "Tấm pin năng lượng mặt trời Astronergy 615WP - 2 MẶT KÍNH",
+      "after": "Tấm pin năng lượng mặt trời Astronergy 615Wp - 2 mặt kính"
+    }
+  ]
+}

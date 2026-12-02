@@ -176,9 +176,9 @@ class PostRevisionResource extends Resource
                         ->helperText(fn (?PostRevision $record) => $kind($record) === 'article' ? 'Tối đa 4 sản phẩm hiện trên bài viết.' : null),
                 ]),
             Section::make('SEO')->collapsed()->schema([
-                TextInput::make('payload.seo.title')->label('Tiêu đề SEO')->maxLength(255),
-                Textarea::make('payload.seo.description')->label('Mô tả SEO')->rows(3)->maxLength(500),
-                TextInput::make('payload.seo.keywords')->label('Từ khóa')->maxLength(1000),
+                TextInput::make('payload.seo.title')->label('Tiêu đề SEO')->maxLength(255)->helperText('Dòng tiêu đề trên Google. Khoảng 50–60 ký tự, đặt cụm khách hay tìm lên đầu, không viết hoa toàn bộ; mỗi trang một tiêu đề riêng.'),
+                Textarea::make('payload.seo.description')->label('Mô tả SEO')->rows(3)->maxLength(500)->helperText('Đoạn chữ dưới tiêu đề trên Google. Khoảng 120–155 ký tự, nêu đúng nội dung trang. Google có thể tự chọn đoạn khác.'),
+                TextInput::make('payload.seo.keywords')->label('Từ khóa chủ đề')->maxLength(1000)->helperText('Ghi chú chủ đề của trang. Google không dùng ô này để xếp hạng; với bài viết, hệ thống dùng các cụm này để gợi ý sản phẩm liên quan.'),
                 Fields::image('payload.seo.image', 'news', 'Ảnh chia sẻ'),
             ]),
         ]);

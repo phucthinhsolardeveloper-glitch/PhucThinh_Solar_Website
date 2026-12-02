@@ -67,3 +67,7 @@ Khi merge: sửa snapshot local, scope, việc chưa xong; khi deploy: ghi SHA/i
 ## Rà soát SEO 30/11/2026
 
 Xem [bằng chứng và ưu tiên xử lý](10-audits/2026-11-30-seo-google-data.md). Đây là rà soát chỉ đọc dữ liệu Google và website thật; không suy ra trạng thái index từ HTTP 200. Ghi chú trong báo cáo đó về revision container thuộc thời điểm rà soát, trước release `6aef8b81`; trạng thái hiện hành ở đầu tài liệu này.
+
+## SEO sprint 02/12/2026
+
+Bản đồ từ khóa 431 URL, cơ hội từ GSC, patch chờ duyệt (13 mục: 3 tiêu đề danh mục viết hoa, 10 tên sản phẩm) và mô tả 4 bài giải pháp: [báo cáo](10-audits/2026-12-02-seo-keyword-map.md), [CSV](10-audits/2026-12-02-seo-keyword-map.csv). Chưa áp dụng gì lên production; test mới chưa chạy (máy không có PHP). Patch 13 mục đã chạy thử chế độ xem trước trên production (13/13 khớp), giữ lại áp cùng đợt phát hành tới sau khi chạy `CmsSeoSprintPatchTest`. Mục `HOGIADINH-*` đã gỡ khỏi manifest 02/12 (nhắm vào trang nhóm noindex). Quyết định theo số liệu: mục 7 của báo cáo.

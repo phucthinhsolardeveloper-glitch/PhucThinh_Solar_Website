@@ -332,9 +332,9 @@ final class Fields
             ->relationship('seo', self::keepRelation('seo', fn (array $state) => collect($state)->contains(fn ($value) => filled($value))))
             ->description('Để trống thì website dùng tên và mô tả của trang.')
             ->schema([
-                TextInput::make('title')->label('Tiêu đề SEO')->maxLength(255),
-                Textarea::make('description')->label('Mô tả SEO')->rows(3)->maxLength(500),
-                TextInput::make('keywords')->label('Từ khóa'),
+                TextInput::make('title')->label('Tiêu đề SEO')->maxLength(255)->helperText('Dòng tiêu đề trên Google. Khoảng 50–60 ký tự, đặt cụm khách hay tìm lên đầu, không viết hoa toàn bộ; mỗi trang một tiêu đề riêng.'),
+                Textarea::make('description')->label('Mô tả SEO')->rows(3)->maxLength(500)->helperText('Đoạn chữ dưới tiêu đề trên Google. Khoảng 120–155 ký tự, nêu đúng nội dung trang. Google có thể tự chọn đoạn khác.'),
+                TextInput::make('keywords')->label('Từ khóa chủ đề')->helperText('Ghi chú chủ đề của trang. Google không dùng ô này để xếp hạng; với bài viết, hệ thống dùng các cụm này để gợi ý sản phẩm liên quan.'),
                 self::image('image', $imageFolder, 'Ảnh chia sẻ'),
             ]);
     }

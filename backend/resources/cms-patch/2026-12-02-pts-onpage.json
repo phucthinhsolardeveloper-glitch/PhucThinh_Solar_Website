@@ -20,24 +20,7 @@
       "field": "description",
       "before": "Sharp JD-550L là tấm pin Mono 550W cho mái nhà hoặc nhà xưởng. Hiệu suất mô-đun 21.29%, Voc 50.70V; bảo hành sản phẩm 10 năm.",
       "after": "Sharp NU-JD550L 550W Mono: kích thước 2.278×1.134×35 mm, hiệu suất 21,29%, bảo hành sản phẩm 10 năm. Xem thông số chi tiết và nhận báo giá."
-    },
-    {
-      "id": "HOGIADINH-TITLE",
-      "type": "seo",
-      "post_category_id": 3,
-      "slug": "ho-gia-dinh",
-      "field": "title",
-      "before": null,
-      "after": "Điện mặt trời cho hộ gia đình | Phúc Thịnh Solar"
-    },
-    {
-      "id": "HOGIADINH-DESC",
-      "type": "seo",
-      "post_category_id": 3,
-      "slug": "ho-gia-dinh",
-      "field": "description",
-      "before": null,
-      "after": "Điện mặt trời hộ gia đình: giảm lượng điện mua từ lưới vào ban ngày, tư vấn cấu hình phù hợp nhu cầu. Nhận khảo sát và báo giá."
     }
-  ]
+  ],
+  "note": "Mục HOGIADINH-* (nhóm giải pháp /ho-gia-dinh) đã gỡ ngày 02/12: trang đó noindex và không nằm trong sitemap. Trang hộ gia đình thật là bài giải pháp dien-mat-troi-ho-gia-dinh."
 }
