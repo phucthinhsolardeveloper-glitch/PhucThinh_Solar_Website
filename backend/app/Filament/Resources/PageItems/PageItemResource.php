@@ -5,6 +5,7 @@ namespace App\Filament\Resources\PageItems;
 use App\Filament\Concerns\RequiresPermission;
 use App\Filament\Support\Fields;
 use App\Filament\Support\InlineEdit;
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\PublicLink;
 use App\Models\PageItem;
 use BackedEnum;
@@ -40,9 +41,11 @@ class PageItemResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Nội dung các trang';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Nội dung';
+    protected static ?string $navigationLabel = 'Nội dung trang';
 
-    protected static ?int $navigationSort = 6;
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::WEBSITE;
+
+    protected static ?int $navigationSort = 2;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleGroup;
 

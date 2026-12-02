@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Videos;
 use App\Filament\Concerns\RequiresPermission;
 use App\Filament\Support\Fields;
 use App\Filament\Support\InlineEdit;
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\PublicLink;
 use App\Models\Video;
 use BackedEnum;
@@ -32,7 +33,7 @@ class VideoResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Video';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Hình ảnh & video';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::LIBRARY;
 
     protected static ?int $navigationSort = 3;
 

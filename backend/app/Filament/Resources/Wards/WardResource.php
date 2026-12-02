@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Wards;
 
 use App\Filament\Concerns\RequiresPermission;
+use App\Filament\Support\NavGroups;
 use App\Models\Ward;
 use BackedEnum;
 use Filament\Actions\BulkAction;
@@ -38,9 +39,9 @@ class WardResource extends Resource
 
     protected static ?string $navigationLabel = 'Phí giao hàng';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Cài đặt bán hàng';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::OPERATIONS;
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 4;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTruck;
 

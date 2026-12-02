@@ -5,10 +5,14 @@ namespace App\Domain\Admin;
 use App\Domain\Analytics\CountedOrders;
 use App\Domain\Catalog\Health\CatalogHealth;
 use App\Domain\Content\EditorialBoard;
+use App\Domain\Media\MediaInventory;
+use App\Domain\Outbox\Outbox;
 use App\Domain\Shipping\NhatTin\NtlStatus;
 use App\Filament\Pages\EditorialCalendarPage;
+use App\Filament\Pages\IntegrationsPage;
 use App\Filament\Resources\Articles\ArticleResource;
 use App\Filament\Resources\Leads\LeadResource;
+use App\Filament\Resources\MediaFiles\MediaFileResource;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\PostRevisions\PostRevisionResource;
 use App\Filament\Resources\Products\ProductResource;
@@ -32,7 +36,7 @@ final class WorkQueue
     /**
      * @return list<array{key: string, title: string, tone: string, count: int, more: ?string, items: list<array{label: string, meta: string, url: string}>, refs?: list<string>}>
      */
-    public function sections(User $user, bool $mine = false): array
+    public function sections(User $user, bool $mine = false, bool $withSystem = true): array
     {
         $sections = [];
         if ($user->hasPermission('orders')) {
@@ -78,13 +82,13 @@ final class WorkQueue
                 $sections[] = $this->section('review', 'Bản nháp chờ duyệt', 'warning',
                     PostRevision::query()->with('post', 'requester')->where('state', 'draft')->where('review_state', 'waiting')->oldest('review_requested_at'),
                     fn (PostRevision $r) => [(string) $r->post?->title, 'gửi bởi '.($r->requester->name ?? '—').' '.$this->when($r->review_requested_at), PostRevisionResource::getUrl('edit', ['record' => $r])],
-                    PostRevisionResource::getUrl().'?filters[review_state][value]=waiting');
+                    PostRevisionResource::getUrl('index', ['tab' => 'cho-duyet']));
             }
             $sections[] = $this->section('returned', 'Bản nháp bị trả lại', 'danger',
                 PostRevision::query()->with('post')->where('state', 'draft')->where('review_state', 'returned')
                     ->when($mine, fn ($q) => $q->where(fn ($q) => $q->where('review_requested_by', $user->id)->orWhere('updated_by', $user->id))),
                 fn (PostRevision $r) => [(string) $r->post?->title, (string) $r->review_note, PostRevisionResource::getUrl('edit', ['record' => $r])],
-                PostRevisionResource::getUrl().'?filters[review_state][value]=returned');
+                PostRevisionResource::getUrl('index', ['tab' => 'bi-tra-lai']));
             if ($user->canPerform('content_publish')) {
                 $sections[] = $this->section('waiting_articles', 'Bài đã viết, chờ duyệt', 'warning', app(EditorialBoard::class)->waiting(),
                     fn (Post $p) => [(string) $p->title, 'lịch '.$this->when($p->published_at), EditorialCalendarPage::getUrl(['month' => $p->published_at ? Carbon::parse($p->published_at)->format('Y-m') : '', 'state' => 'waiting'])],
@@ -94,6 +98,10 @@ final class WorkQueue
                 self::scheduledThisWeek(Post::query()->where('kind', 'article'))->orderBy('published_at'),
                 fn (Post $p) => [(string) $p->title, 'đăng lúc '.Carbon::parse($p->published_at)->format('H:i d/m'), ArticleResource::getUrl('edit', ['record' => $p])],
                 ArticleResource::getUrl().'?filters[scheduled_week][isActive]=1');
+        }
+        $alerts = $withSystem ? $this->systemAlerts($user) : [];
+        if ($alerts !== []) {
+            $sections[] = ['key' => 'system', 'title' => 'Cảnh báo hệ thống', 'tone' => 'danger', 'count' => count($alerts), 'more' => null, 'items' => $alerts, 'refs' => []];
         }
         if ($user->hasPermission('catalog')) {
             $issues = app(CatalogHealth::class)->cached();
@@ -121,6 +129,29 @@ final class WorkQueue
         }
 
         return array_values(array_filter($sections, fn ($s) => $s['count'] > 0));
+    }
+
+    /**
+     * Failures nobody is looking at until a customer complains: notification e-mail, leads that could not be passed on, and
+     * pictures the website still points to. Each row opens where it can be looked into, and only for who may see it.
+     *
+     * @return list<array{label: string, meta: string, url: string}>
+     */
+    private function systemAlerts(User $user): array
+    {
+        $rows = [];
+        $mail = Outbox::health();
+        if ($user->hasPermission('settings') && ($failed = $mail['failed'] + $mail['failed_jobs']) > 0) {
+            $rows[] = ['label' => $failed.' email thông báo gửi thất bại', 'meta' => 'Kiểm tra cấu hình mail trên server', 'url' => IntegrationsPage::getUrl()];
+        }
+        if ($user->hasPermission('leads') && $mail['crm_failed'] > 0) {
+            $rows[] = ['label' => $mail['crm_failed'].' liên hệ chưa chuyển được sang CRM', 'meta' => 'Vẫn xem được trong mục Liên hệ', 'url' => LeadResource::getUrl()];
+        }
+        if ($user->hasPermission('media') && ($broken = MediaInventory::health()['broken']) > 0) {
+            $rows[] = ['label' => $broken.' chỗ trên website trỏ tới ảnh không còn', 'meta' => 'Mở tệp bị mất để thay ảnh', 'url' => MediaFileResource::getUrl().'?filters[on_disk][value]=0'];
+        }
+
+        return $rows;
     }
 
     /**
@@ -174,7 +205,7 @@ final class WorkQueue
      */
     public function urgentCount(User $user): int
     {
-        return collect($this->sections($user))->whereIn('key', self::URGENT)->flatMap(fn ($s) => $s['refs'] ?? [])->unique()->count();
+        return collect($this->sections($user, false, false))->whereIn('key', self::URGENT)->flatMap(fn ($s) => $s['refs'] ?? [])->unique()->count();
     }
 
     /**

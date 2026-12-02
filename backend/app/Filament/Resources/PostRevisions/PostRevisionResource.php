@@ -12,6 +12,7 @@ use App\Filament\Resources\Projects\ProjectResource;
 use App\Filament\Resources\Solutions\SolutionResource;
 use App\Filament\Support\AdminActor;
 use App\Filament\Support\Fields;
+use App\Filament\Support\NavGroups;
 use App\Models\Post;
 use App\Models\PostRevision;
 use App\Models\Product;
@@ -58,18 +59,23 @@ class PostRevisionResource extends Resource
 
     protected static ?string $slug = 'ban-nhap';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Nội dung';
+    protected static ?string $navigationLabel = 'Bản sửa & lịch sử';
 
-    protected static ?int $navigationSort = 2;
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::CONTENT;
+
+    protected static ?int $navigationSort = 7;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentDuplicate;
 
     public const KIND_LABELS = ['article' => 'Bài viết', 'solution' => 'Giải pháp', 'project' => 'Dự án', 'policy' => 'Chính sách'];
 
-    /** In the menu only while there is an open draft; history stays reachable from each post. */
+    /**
+     * Not a menu entry: a menu item that appears and disappears with the drafts is confusing. It is opened in context from the four
+     * lists (header button with the open count), the calendar, "Việc cần làm" and the "Lịch sử" button on each post.
+     */
     public static function shouldRegisterNavigation(): bool
     {
-        return PostRevision::query()->where('state', 'draft')->exists();
+        return false;
     }
 
     /** Drafts waiting for review first (orange); otherwise all open drafts (grey). */
@@ -89,6 +95,16 @@ class PostRevisionResource extends Resource
     public static function getNavigationBadgeTooltip(): ?string
     {
         return 'Bản nháp chờ xuất bản';
+    }
+
+    /** Header button of the four content lists and the calendar: the drafts and history of one kind (or all), with how many drafts are open. */
+    public static function contextAction(?string $kind = null): Action
+    {
+        return Action::make('revisions')->label('Bản sửa & lịch sử')->icon(Heroicon::OutlinedDocumentDuplicate)->color('gray')
+            ->badge(fn () => PostRevision::query()->where('state', 'draft')
+                ->when($kind, fn (Builder $q) => $q->whereHas('post', fn (Builder $p) => $p->where('kind', $kind)))->count() ?: null)
+            ->visible(fn () => static::allowed())
+            ->url(fn () => static::getUrl('index', ['tab' => 'all'] + ($kind ? ['filters' => ['kind' => ['value' => $kind]]] : [])));
     }
 
     public static function getEloquentQuery(): Builder
@@ -189,7 +205,7 @@ class PostRevisionResource extends Resource
                 SelectFilter::make('state')->label('Tình trạng')->options(['draft' => 'Bản nháp', 'published' => 'Đã xuất bản']),
                 SelectFilter::make('review_state')->label('Duyệt')->options(PostReview::LABELS),
                 SelectFilter::make('kind')->label('Loại')->options(self::KIND_LABELS)
-                    ->query(fn (Builder $q, array $data) => filled($data['value'] ?? null) ? $q->whereHas('post', fn (Builder $p) => $p->where('kind', $data['value'])) : $q),
+                    ->query(fn (Builder $query, array $data) => filled($data['value'] ?? null) ? $query->whereHas('post', fn (Builder $post) => $post->where('kind', $data['value'])) : $query),
                 SelectFilter::make('post_id')->label('Nội dung')->searchable()
                     ->options(fn () => Post::query()->whereHas('revisions')->orderBy('title')->pluck('title', 'id')->all()),
             ])

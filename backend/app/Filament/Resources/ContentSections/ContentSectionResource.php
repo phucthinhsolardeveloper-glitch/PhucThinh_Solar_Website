@@ -7,6 +7,7 @@ use App\Filament\Concerns\RequiresPermission;
 use App\Filament\Resources\Brands\BrandResource;
 use App\Filament\Resources\Categories\CategoryResource;
 use App\Filament\Resources\Products\ProductResource;
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\Options;
 use App\Models\Brand;
 use App\Models\Category;
@@ -39,7 +40,7 @@ class ContentSectionResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Khối mô tả';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sản phẩm';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::CATALOG;
 
     protected static ?int $navigationSort = 6;
 

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\SeoPages;
 use App\Filament\Concerns\RequiresPermission;
 use App\Filament\Support\Fields;
 use App\Filament\Support\InlineEdit;
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\PublicLink;
 use App\Models\SeoMeta;
 use BackedEnum;
@@ -33,9 +34,11 @@ class SeoPageResource extends Resource
 
     protected static ?string $pluralModelLabel = 'SEO các trang chính';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Hệ thống';
+    protected static ?string $navigationLabel = 'SEO trang';
 
-    protected static ?int $navigationSort = 3;
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::WEBSITE;
+
+    protected static ?int $navigationSort = 4;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMagnifyingGlass;
 

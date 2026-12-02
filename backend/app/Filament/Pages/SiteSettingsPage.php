@@ -7,6 +7,7 @@ use App\Domain\Catalog\Listing\SearchSynonyms;
 use App\Domain\Commerce\VietQr;
 use App\Domain\Leads\LeadRouting;
 use App\Domain\Site\SocialNetworks;
+use App\Filament\Support\NavGroups;
 use App\Models\Province;
 use App\Models\User;
 use App\Models\Ward;
@@ -44,7 +45,7 @@ class SiteSettingsPage extends Page
 
     protected static ?string $slug = 'thong-tin-website';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Hệ thống';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::OPERATIONS;
 
     protected static ?int $navigationSort = 1;
 
@@ -146,8 +147,8 @@ class SiteSettingsPage extends Page
                     TextInput::make('bank_account_no')->label('Số tài khoản')->regex('/^[0-9A-Za-z ]{4,23}$/'),
                     TextInput::make('bank_account_name')->label('Tên chủ tài khoản')->maxLength(60)->helperText('Viết như trên thẻ ngân hàng, không dấu cũng được.'),
                 ]),
-            Section::make('Kho gửi hàng (Nhất Tín)')->columns(2)->collapsed()
-                ->description('Thông tin người gửi trên vận đơn. Để trống tên, điện thoại, địa chỉ thì dùng thông tin công ty.')
+            Section::make('Kho gửi hàng dự phòng (Nhất Tín)')->columns(2)->collapsed()
+                ->description('Chỉ dùng khi đơn không có kho riêng: kho chính nhập ở "Chi nhánh & kho" (bật "Là kho gửi hàng") và được ưu tiên. Để trống tên, điện thoại, địa chỉ thì dùng thông tin công ty.')
                 ->schema([
                     TextInput::make('shipping_sender_name')->label('Tên người gửi'),
                     TextInput::make('shipping_sender_phone')->label('Điện thoại người gửi')->tel(),

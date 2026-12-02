@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users;
 
+use App\Filament\Support\NavGroups;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -33,9 +34,9 @@ class UserResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Tài khoản quản trị';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Hệ thống';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::OPERATIONS;
 
-    protected static ?int $navigationSort = 9;
+    protected static ?int $navigationSort = 8;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 

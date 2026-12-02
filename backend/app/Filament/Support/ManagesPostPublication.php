@@ -9,7 +9,9 @@ use App\Models\Post;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
+use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * Edit screen of a post: publishers may save the public page directly (each save is kept as a
@@ -43,7 +45,11 @@ trait ManagesPostPublication
     {
         $record = $this->getRecord();
         if ($record instanceof Post) {
-            PublishGate::afterSave($record, $this->wasVisible);
+            $stillOn = PublishGate::afterSave($record, $this->wasVisible);
+            if ($stillOn && ! $this->wasVisible && $record->is_visible && $record->published_at && Carbon::parse($record->published_at)->isFuture()) {
+                Notification::make()->info()->title('Đã hẹn giờ đăng lúc '.Carbon::parse($record->published_at)->format('H:i d/m/Y'))
+                    ->body('Bài tự lên website đúng giờ này. Tắt Hiển thị nếu chưa muốn đăng.')->send();
+            }
             app(PostRevisions::class)->afterDirectSave($record, AdminActor::current());
         }
     }
@@ -82,7 +88,7 @@ trait ManagesPostPublication
                 }),
             Action::make('history')->label('Lịch sử')->icon('heroicon-o-clock')->color('gray')
                 ->visible(fn () => $record instanceof Post && $record->revisions()->exists())
-                ->url(fn () => PostRevisionResource::getUrl('index', ['filters' => ['post_id' => ['value' => $record->getKey()]]])),
+                ->url(fn () => PostRevisionResource::getUrl('index', ['tab' => 'all', 'filters' => ['post_id' => ['value' => $record->getKey()]]])),
             ActionGroup::make([DeleteAction::make()])->label('Thêm')->icon('heroicon-m-ellipsis-horizontal')->button()->color('gray'),
         ];
     }

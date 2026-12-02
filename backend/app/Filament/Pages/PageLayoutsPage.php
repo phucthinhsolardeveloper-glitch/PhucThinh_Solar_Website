@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Domain\Pages\PageLayouts;
 use App\Domain\Routing\PublicUrls;
 use App\Filament\Support\AdminActor;
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\PageSectionSources;
 use App\Models\User;
 use BackedEnum;
@@ -41,7 +42,9 @@ class PageLayoutsPage extends Page
 
     protected static ?string $slug = 'bo-cuc-trang';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Nội dung';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::WEBSITE;
+
+    protected static ?int $navigationSort = 1;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQueueList;
 

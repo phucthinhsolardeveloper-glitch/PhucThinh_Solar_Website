@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Domain\Admin\DataQuality;
+use App\Filament\Support\NavGroups;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -17,9 +18,9 @@ class DataQualityPage extends Page
 
     protected static ?string $slug = 'chat-luong-du-lieu';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Hệ thống';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::OPERATIONS;
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 7;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentCheck;
 

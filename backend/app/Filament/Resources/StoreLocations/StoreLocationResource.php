@@ -5,6 +5,7 @@ namespace App\Filament\Resources\StoreLocations;
 use App\Filament\Concerns\RequiresPermission;
 use App\Filament\Support\Fields;
 use App\Filament\Support\InlineEdit;
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\NewFeatures;
 use App\Filament\Support\PublicLink;
 use App\Models\Province;
@@ -40,9 +41,11 @@ class StoreLocationResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Cửa hàng & chi nhánh';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Hệ thống';
+    protected static ?string $navigationLabel = 'Chi nhánh & kho';
 
-    protected static ?int $navigationSort = 2;
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::WEBSITE;
+
+    protected static ?int $navigationSort = 6;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
@@ -65,7 +68,7 @@ class StoreLocationResource extends Resource
             Textarea::make('map_embed')->label('Mã nhúng bản đồ (iframe)')->rows(3)->columnSpanFull(),
             Fields::visible(),
             Section::make('Kho gửi hàng')->columns(2)->columnSpanFull()
-                ->description('Bật nếu chi nhánh này là nơi giữ hàng và xuất hàng. Tên và số điện thoại bên dưới là người gửi in trên vận đơn Nhất Tín.')
+                ->description('Bật nếu chi nhánh này là nơi giữ hàng và xuất hàng. Kho này là nguồn chính cho vận đơn; "Thông tin website" chỉ là dự phòng khi đơn không có kho. Tên và số điện thoại bên dưới là người gửi in trên vận đơn Nhất Tín.')
                 ->schema([
                     Toggle::make('is_warehouse')->label('Là kho gửi hàng')->live()->columnSpanFull(),
                     TextInput::make('sender_name')->label('Người liên hệ / quản lý kho')->maxLength(255)->visible(fn ($get) => (bool) $get('is_warehouse')),

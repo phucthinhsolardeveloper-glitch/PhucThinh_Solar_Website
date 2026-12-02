@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Redirects;
 use App\Domain\Routing\Redirects;
 use App\Filament\Concerns\RequiresPermission;
 use App\Filament\Support\InlineEdit;
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\PublicLink;
 use App\Models\Redirect;
 use BackedEnum;
@@ -35,9 +36,11 @@ class RedirectResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Chuyển hướng link';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Hệ thống';
+    protected static ?string $navigationLabel = 'Chuyển hướng';
 
-    protected static ?int $navigationSort = 6;
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::WEBSITE;
+
+    protected static ?int $navigationSort = 5;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowUturnRight;
 

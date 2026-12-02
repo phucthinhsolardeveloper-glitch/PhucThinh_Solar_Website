@@ -20,6 +20,11 @@ class ManageReviews extends ManageRecords
         return $this->quickTabs(['cho-duyet' => $status('pending'), 'dang-hien' => $status('approved'), 'da-an' => $status('hidden')]);
     }
 
+    public function getSubheading(): ?string
+    {
+        return ReviewResource::canModerate() ? null : 'Tài khoản này chỉ xem. Duyệt, ẩn, sửa và trả lời đánh giá cần quyền "Duyệt đánh giá".';
+    }
+
     protected function getHeaderActions(): array
     {
         return [];

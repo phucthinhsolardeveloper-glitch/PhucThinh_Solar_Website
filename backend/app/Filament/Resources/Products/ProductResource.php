@@ -12,6 +12,7 @@ use App\Domain\Routing\PublicUrls;
 use App\Domain\Shipping\Warehouses;
 use App\Filament\Concerns\RequiresPermission;
 use App\Filament\Support\Fields;
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\NewFeatures;
 use App\Filament\Support\Options;
 use App\Filament\Support\PublicStatusColumn;
@@ -66,7 +67,7 @@ class ProductResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sản phẩm';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::CATALOG;
 
     protected static ?int $navigationSort = 1;
 

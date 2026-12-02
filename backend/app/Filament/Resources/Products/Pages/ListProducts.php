@@ -28,7 +28,7 @@ class ListProducts extends ListRecords
     {
         return [
             $this->inlineEditAction(ProductResource::canBulkImport()),
-            Action::make('bulk')->label('Nhập / xuất Excel')->icon('heroicon-o-table-cells')->color('gray')
+            Action::make('bulk')->label('Nhập / xuất & feed')->icon('heroicon-o-table-cells')->color('gray')
                 ->visible(fn () => ProductResource::canBulkImport())->url(ProductBulkPage::getUrl()),
             Action::make('quality')->label('Chất lượng dữ liệu')->icon(Heroicon::OutlinedClipboardDocumentCheck)->color('gray')
                 ->visible(fn () => DataQualityPage::canAccess())->url(DataQualityPage::getUrl()),

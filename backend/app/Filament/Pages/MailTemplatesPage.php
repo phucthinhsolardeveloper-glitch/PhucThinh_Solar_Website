@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Domain\Audit\Audit;
 use App\Domain\Commerce\CustomerOrderMail;
 use App\Filament\Support\AdminActor;
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\NewFeatures;
 use App\Mail\MailTemplates;
 use App\Mail\MailTemplateStudio;
@@ -52,9 +53,9 @@ class MailTemplatesPage extends Page
 
     protected static ?string $slug = 'mau-email';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Hệ thống';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::OPERATIONS;
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 5;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedEnvelope;
 

@@ -6,6 +6,7 @@ use App\Filament\Concerns\HasInlineEditMode;
 use App\Filament\Concerns\HasQuickTabs;
 use App\Filament\Pages\EditorialCalendarPage;
 use App\Filament\Resources\Articles\ArticleResource;
+use App\Filament\Resources\PostRevisions\PostRevisionResource;
 use App\Filament\Support\AdminActor;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
@@ -24,6 +25,7 @@ class ListArticles extends ListRecords
         return [
             $this->inlineEditAction(AdminActor::current()->canPerform('content_publish')),
             Action::make('calendar')->label('Lịch bài viết')->icon('heroicon-o-calendar-days')->color('gray')->url(fn () => EditorialCalendarPage::getUrl()),
+            PostRevisionResource::contextAction('article'),
             CreateAction::make(),
         ];
     }

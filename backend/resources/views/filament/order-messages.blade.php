@@ -27,7 +27,7 @@
         </table>
         <p class="pts-attention__sub">
             {{ $stored ? 'Phiếu đơn hàng được lưu lúc '.Carbon::parse($stored)->format('H:i d/m/Y').'.' : 'Đơn này không có phiếu lưu sẵn: nút Phiếu PDF lập từ dữ liệu hiện tại.' }}
-            {{ $automatic->isEmpty() ? 'Email báo trạng thái và đính kèm phiếu đang tắt (Hệ thống → Mẫu email).' : '' }}
+            {{ $automatic->isEmpty() ? 'Email báo trạng thái và đính kèm phiếu đang tắt (Cài đặt & vận hành → Mẫu email).' : '' }}
         </p>
     </div>
 @endif

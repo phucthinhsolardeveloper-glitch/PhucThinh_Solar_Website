@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\AuditEvents;
 
+use App\Filament\Support\NavGroups;
 use App\Models\AuditEvent;
 use App\Models\User;
 use BackedEnum;
@@ -25,9 +26,9 @@ class AuditEventResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Nhật ký thay đổi';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Hệ thống';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::OPERATIONS;
 
-    protected static ?int $navigationSort = 10;
+    protected static ?int $navigationSort = 9;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 

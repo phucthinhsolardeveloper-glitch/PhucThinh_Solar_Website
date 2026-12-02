@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Solutions;
 
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\PostResource;
 use BackedEnum;
 use Filament\Support\Icons\Heroicon;
@@ -15,9 +16,9 @@ class SolutionResource extends PostResource
 
     protected static ?string $pluralModelLabel = 'Giải pháp';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Nội dung';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::CONTENT;
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLightBulb;
 

@@ -14,6 +14,7 @@ use App\Domain\Catalog\MerchantReadinessReport;
 use App\Domain\Catalog\ProductSalesReadiness;
 use App\Filament\Resources\Products\ProductResource;
 use App\Filament\Support\Fields;
+use App\Filament\Support\NavGroups;
 use App\Models\Product;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -32,16 +33,16 @@ use UnitEnum;
 /** One place to take the catalogue out to Excel, bring it back safely, add pictures in bulk and feed Google. */
 class ProductBulkPage extends Page
 {
-    protected static ?string $title = 'Nhập / xuất Excel';
+    protected static ?string $title = 'Nhập / xuất sản phẩm và feed Google';
 
-    protected static ?string $navigationLabel = 'Nhập / xuất Excel';
+    protected static ?string $navigationLabel = 'Nhập / xuất & feed';
 
     /** Reached by the button of the same name on the product list; one place is enough. */
     protected static bool $shouldRegisterNavigation = false;
 
     protected static ?string $slug = 'nhap-xuat-san-pham';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sản phẩm';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::CATALOG;
 
     protected static ?int $navigationSort = 4;
 

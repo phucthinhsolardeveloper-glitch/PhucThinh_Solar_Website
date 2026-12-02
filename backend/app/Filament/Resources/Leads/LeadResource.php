@@ -9,6 +9,7 @@ use App\Domain\Leads\LeadSource;
 use App\Filament\Concerns\RequiresPermission;
 use App\Filament\Support\AdminActor;
 use App\Filament\Support\InlineEdit;
+use App\Filament\Support\NavGroups;
 use App\Models\Lead;
 use App\Models\User;
 use BackedEnum;
@@ -47,9 +48,9 @@ class LeadResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Liên hệ & tư vấn';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Khách hàng';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::SALES;
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInbox;
 

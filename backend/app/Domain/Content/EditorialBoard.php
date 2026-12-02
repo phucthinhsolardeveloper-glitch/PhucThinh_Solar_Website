@@ -127,6 +127,68 @@ final class EditorialBoard
         return $states + $this->waiting()->pluck('posts.id')->mapWithKeys(fn ($id) => [(int) $id => self::WAITING])->all();
     }
 
+    /** @return array<string, string> category slug => label, for the forms that add a topic */
+    public const CATEGORY_LABELS = ['kien-thuc-san-pham' => 'Kiến thức sản phẩm', 'tin-moi-nhat' => 'Tin mới nhất', 'tin-truyen-thong' => 'Tin truyền thông'];
+
+    /** A title that is already a planned topic or an article (case does not matter). */
+    public function titleTaken(string $title): bool
+    {
+        $title = mb_strtolower(trim($title));
+
+        return ($this->hasPlans() && EditorialPlanItem::query()->whereRaw('LOWER(title) = ?', [$title])->exists())
+            || Post::query()->where('kind', 'article')->whereRaw('LOWER(title) = ?', [$title])->exists();
+    }
+
+    /** Another article is already waiting for exactly this minute. */
+    public function slotTaken(Carbon $at, int $exceptPostId = 0): bool
+    {
+        return Post::query()->where('kind', 'article')->where('is_visible', true)->where('id', '!=', $exceptPostId)
+            ->where('published_at', $at->copy()->startOfMinute()->format('Y-m-d H:i:s'))->exists();
+    }
+
+    /**
+     * Adds a topic to the plan for a day. A topic is only a plan: it never creates an article and never reaches the website.
+     * The date is "planned for", not a publishing time.
+     */
+    public function addTopic(string $title, string $category, Carbon $at, User $actor): EditorialPlanItem
+    {
+        abort_unless($actor->hasPermission('content'), 403);
+        $title = trim(preg_replace('/\s+/u', ' ', $title) ?? '');
+        if ($title === '' || mb_strlen($title) > 255) {
+            throw ValidationException::withMessages(['title' => 'Nhập tiêu đề đề tài (tối đa 255 ký tự).']);
+        }
+        if (! isset(self::CATEGORY_LABELS[$category])) {
+            throw ValidationException::withMessages(['category' => 'Chọn chuyên mục.']);
+        }
+        if ($at->lte(now())) {
+            throw ValidationException::withMessages(['time' => 'Chọn ngày giờ chưa qua.']);
+        }
+        if ($this->titleTaken($title)) {
+            throw ValidationException::withMessages(['title' => 'Đã có đề tài hoặc bài viết cùng tiêu đề.']);
+        }
+
+        return EditorialPlanItem::query()->create([
+            'plan_key' => (string) Str::uuid(), 'scheduled_for' => $at, 'title' => $title, 'suggested_slug' => Str::slug($title) ?: 'bai-viet',
+            'category_slug' => $category, 'stream' => 'manual', 'stage' => 'idea', 'priority' => 'P2',
+        ]);
+    }
+
+    /**
+     * Switched-off articles that can be given a publishing time from the calendar (never the ones already on the website).
+     *
+     * @return Builder<Post>
+     */
+    public function schedulable(): Builder
+    {
+        return Post::query()->where('kind', 'article')->where('is_visible', false)->whereRaw("TRIM(COALESCE(body, '')) <> ''")
+            ->whereDoesntHave('revisions', fn (Builder $query) => $query->where('state', 'published'));
+    }
+
+    private function hasPlans(): bool
+    {
+        return Schema::hasTable('editorial_plan_items');
+    }
+
     /** The first publishing hour from now on that no article on the website or already scheduled occupies. */
     public function nextFreeSlot(): Carbon
     {

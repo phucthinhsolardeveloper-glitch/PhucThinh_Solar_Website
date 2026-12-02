@@ -4,6 +4,7 @@ namespace App\Filament\Resources\ProductCampaigns;
 
 use App\Filament\Concerns\RequiresPermission;
 use App\Filament\Support\Fields;
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\Options;
 use App\Models\Brand;
 use App\Models\Product;
@@ -38,7 +39,7 @@ class ProductCampaignResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Khung khuyến mãi';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sản phẩm';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::CATALOG;
 
     protected static ?int $navigationSort = 5;
 

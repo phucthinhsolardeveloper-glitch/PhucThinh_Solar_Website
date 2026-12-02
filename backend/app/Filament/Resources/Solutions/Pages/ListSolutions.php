@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Solutions\Pages;
 
 use App\Filament\Concerns\HasInlineEditMode;
+use App\Filament\Resources\PostRevisions\PostRevisionResource;
 use App\Filament\Resources\Solutions\SolutionResource;
 use App\Filament\Support\AdminActor;
 use Filament\Actions\CreateAction;
@@ -16,6 +17,6 @@ class ListSolutions extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [$this->inlineEditAction(AdminActor::current()->canPerform('content_publish')), CreateAction::make()];
+        return [$this->inlineEditAction(AdminActor::current()->canPerform('content_publish')), PostRevisionResource::contextAction('solution'), CreateAction::make()];
     }
 }

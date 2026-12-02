@@ -4,6 +4,7 @@ namespace App\Filament\Resources\PostCategories;
 
 use App\Filament\Concerns\RequiresPermission;
 use App\Filament\Support\Fields;
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\PublicStatusColumn;
 use App\Models\PostCategory;
 use BackedEnum;
@@ -35,9 +36,9 @@ class PostCategoryResource extends Resource
 
     protected static ?string $navigationLabel = 'Nhóm bài';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Nội dung';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::CONTENT;
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 6;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFolder;
 

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\PaymentMethods;
 
 use App\Filament\Concerns\RequiresPermission;
 use App\Filament\Support\Fields;
+use App\Filament\Support\NavGroups;
 use App\Models\PaymentMethod;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -30,9 +31,9 @@ class PaymentMethodResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Hình thức thanh toán';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Cài đặt bán hàng';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::OPERATIONS;
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 2;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCreditCard;
 

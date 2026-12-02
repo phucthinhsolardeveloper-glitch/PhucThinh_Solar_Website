@@ -14,6 +14,7 @@ use App\Domain\Shipping\Shipments;
 use App\Domain\Shipping\Warehouses;
 use App\Filament\Concerns\RequiresPermission;
 use App\Filament\Support\AdminActor;
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\NewFeatures;
 use App\Models\Order;
 use App\Models\Shipment;
@@ -63,7 +64,7 @@ class OrderResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'code';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Bán hàng';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::SALES;
 
     protected static ?int $navigationSort = 1;
 

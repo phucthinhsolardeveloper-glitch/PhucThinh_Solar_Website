@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Banners;
 use App\Filament\Concerns\RequiresPermission;
 use App\Filament\Support\Fields;
 use App\Filament\Support\InlineEdit;
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\PublicLink;
 use App\Models\Banner;
 use BackedEnum;
@@ -42,9 +43,11 @@ class BannerResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Ảnh theo vị trí';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Hình ảnh & video';
+    protected static ?string $navigationLabel = 'Ảnh & banner';
 
-    protected static ?int $navigationSort = 1;
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::WEBSITE;
+
+    protected static ?int $navigationSort = 3;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 

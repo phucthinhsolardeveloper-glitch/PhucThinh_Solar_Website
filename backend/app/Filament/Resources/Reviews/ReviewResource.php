@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Reviews;
 use App\Domain\Reviews\ReviewModeration;
 use App\Filament\Concerns\RequiresPermission;
 use App\Filament\Support\AdminActor;
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\PublicLink;
 use App\Models\Review;
 use App\Models\User;
@@ -41,9 +42,9 @@ class ReviewResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Đánh giá sản phẩm';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Khách hàng';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::SALES;
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedStar;
 

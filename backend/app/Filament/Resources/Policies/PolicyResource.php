@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Policies;
 
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\PostResource;
 use BackedEnum;
 use Filament\Support\Icons\Heroicon;
@@ -15,7 +16,7 @@ class PolicyResource extends PostResource
 
     protected static ?string $pluralModelLabel = 'Chính sách & hỗ trợ';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Nội dung';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::CONTENT;
 
     protected static ?int $navigationSort = 5;
 

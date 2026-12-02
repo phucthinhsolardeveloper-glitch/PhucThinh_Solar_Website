@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\MediaFiles;
 
 use App\Filament\Concerns\RequiresPermission;
+use App\Filament\Support\NavGroups;
 use App\Models\MediaFile;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -34,9 +35,11 @@ class MediaFileResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Kho media';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Hình ảnh & video';
+    protected static ?string $navigationLabel = 'Tệp đã tải lên';
 
-    protected static ?int $navigationSort = 9;
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::LIBRARY;
+
+    protected static ?int $navigationSort = 1;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedServerStack;
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Articles;
 
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\PostResource;
 use BackedEnum;
 use Filament\Support\Icons\Heroicon;
@@ -15,7 +16,7 @@ class ArticleResource extends PostResource
 
     protected static ?string $pluralModelLabel = 'Bài viết';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Nội dung';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::CONTENT;
 
     protected static ?int $navigationSort = 1;
 

@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Domain\Routing\PublicUrls;
 use App\Filament\Pages\Auth\Login;
+use App\Filament\Support\NavGroups;
 use App\Http\Middleware\MarkNewFeaturesSeen;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -45,10 +46,11 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Amber,
             ])
-            // Daily work first; groups that are set up once start folded.
+            // Daily work first (sales, products, content); groups that are set up once start folded.
             ->navigationGroups([
-                NavigationGroup::make('Bán hàng'), NavigationGroup::make('Khách hàng'), NavigationGroup::make('Sản phẩm'), NavigationGroup::make('Nội dung'),
-                NavigationGroup::make('Hình ảnh & video')->collapsed(), NavigationGroup::make('Cài đặt bán hàng')->collapsed(), NavigationGroup::make('Hệ thống')->collapsed(),
+                NavigationGroup::make(NavGroups::SALES), NavigationGroup::make(NavGroups::CATALOG), NavigationGroup::make(NavGroups::CONTENT),
+                NavigationGroup::make(NavGroups::WEBSITE)->collapsed(), NavigationGroup::make(NavGroups::LIBRARY)->collapsed(),
+                NavigationGroup::make(NavGroups::OPERATIONS)->collapsed(),
             ])
             ->sidebarCollapsibleOnDesktop()
             // Ctrl+K / Cmd+K: search orders (code, phone), customers, products and posts from any page.

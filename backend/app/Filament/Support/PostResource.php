@@ -127,8 +127,16 @@ abstract class PostResource extends Resource
             ]) : null,
             Section::make()->columns(3)->schema(array_values(array_filter([
                 Fields::visible()->default($kind !== 'article')->live()
-                    ->helperText(fn (Get $get) => ! $get('is_visible') && $get('published_at') && Carbon::parse($get('published_at'))->isFuture()
-                        ? 'Công tắc đang TẮT nên bài sẽ KHÔNG tự đăng dù đã chọn ngày. Bật lên để bài tự lên đúng giờ hẹn.' : null),
+                    ->helperText(function (Get $get) {
+                        $future = $get('published_at') && Carbon::parse($get('published_at'))->isFuture();
+                        if (! $future) {
+                            return null;
+                        }
+
+                        return $get('is_visible')
+                            ? 'Bài sẽ tự lên website lúc '.Carbon::parse($get('published_at'))->format('H:i d/m/Y').'. Đây là giờ hẹn đăng.'
+                            : 'Công tắc đang TẮT nên bài sẽ KHÔNG tự đăng. Với bài đang ẩn, ngày này chỉ là ngày dự kiến; bật lên thì bài tự lên đúng giờ này.';
+                    }),
                 $kind !== 'policy' ? Toggle::make('is_featured')->label('Nổi bật') : null,
                 in_array($kind, ['article', 'solution'], true) ? Toggle::make('in_hub')->label($kind === 'solution' ? 'Hiện ở trang Giải pháp' : 'Đưa lên đầu trang Tin tức') : null,
                 DateTimePicker::make('published_at')->label('Ngày đăng')->default(now())->live(onBlur: true)
@@ -248,6 +256,11 @@ abstract class PostResource extends Resource
                 ...($edit ? [
                     ToggleColumn::make('is_visible')->label('Hiển thị')
                         ->updateStateUsing(function (Post $record, bool $state): bool {
+                            if ($state && $record->published_at && Carbon::parse($record->published_at)->isFuture()) {
+                                // A hidden post's future date was only a planned day: say plainly that switching it on makes it a publishing time.
+                                Notification::make()->info()->title('Đã hẹn giờ đăng lúc '.Carbon::parse($record->published_at)->format('H:i d/m/Y'))
+                                    ->body('Bài tự lên website đúng giờ này. Tắt Hiển thị nếu chưa muốn đăng.')->send();
+                            }
                             if ($state) {
                                 $errors = app(PublishChecks::class)->post(PublishChecks::postData($record), (int) $record->id)['errors'] ?? [];
                                 if ($errors !== []) {

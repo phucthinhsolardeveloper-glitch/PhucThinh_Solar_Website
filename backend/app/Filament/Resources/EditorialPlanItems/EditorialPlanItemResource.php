@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources\EditorialPlanItems;
 
+use App\Domain\Content\EditorialBoard;
 use App\Filament\Concerns\RequiresPermission;
 use App\Filament\Resources\Articles\ArticleResource;
+use App\Filament\Support\NavGroups;
 use App\Models\EditorialPlanItem;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -40,9 +42,9 @@ class EditorialPlanItemResource extends Resource
     /** Opened from "Lịch bài viết" ("Danh sách đề tài"); one menu entry for planning is enough. */
     protected static bool $shouldRegisterNavigation = false;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Nội dung';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::CONTENT;
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 8;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
@@ -64,12 +66,8 @@ class EditorialPlanItemResource extends Resource
                 Select::make('stage')->label('Tiến độ biên tập')->options(EditorialPlanItem::STAGES)->required()->native(false),
                 TextInput::make('title')->label('Tiêu đề dự kiến')->required()->maxLength(255)->columnSpanFull(),
                 DateTimePicker::make('scheduled_for')->label('Ngày giờ dự kiến (giờ Việt Nam)')->required()
-                    ->helperText('Chỉ là lịch biên tập; không tự bật bài lên website.'),
-                Select::make('category_slug')->label('Chuyên mục')->options([
-                    'kien-thuc-san-pham' => 'Kiến thức sản phẩm',
-                    'tin-moi-nhat' => 'Tin mới nhất',
-                    'tin-truyen-thong' => 'Tin truyền thông',
-                ])->required(),
+                    ->helperText('Chỉ là ngày dự kiến trong kế hoạch, không phải giờ đăng: không tự bật bài lên website. Muốn hẹn giờ đăng, dùng "Lịch bài viết".'),
+                Select::make('category_slug')->label('Chuyên mục')->options(EditorialBoard::CATEGORY_LABELS)->required(),
                 TextInput::make('stream')->label('Luồng nội dung')->disabled()->dehydrated(false),
                 Select::make('priority')->label('Ưu tiên')->options(['P1' => 'P1 — Cao', 'P2' => 'P2 — Bình thường', 'P3' => 'P3 — Thấp'])->required(),
             ]),
@@ -123,9 +121,7 @@ class EditorialPlanItemResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('stage')->label('Tiến độ')->options(EditorialPlanItem::STAGES),
-                SelectFilter::make('category_slug')->label('Chuyên mục')->options([
-                    'kien-thuc-san-pham' => 'Kiến thức sản phẩm', 'tin-moi-nhat' => 'Tin mới nhất',
-                ]),
+                SelectFilter::make('category_slug')->label('Chuyên mục')->options(EditorialBoard::CATEGORY_LABELS),
             ])
             ->recordActions([EditAction::make()]);
     }

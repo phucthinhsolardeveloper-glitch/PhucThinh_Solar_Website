@@ -8,6 +8,7 @@ use App\Domain\Content\EditorialBoard;
 use App\Domain\Media\MediaInventory;
 use App\Domain\Outbox\Outbox;
 use App\Filament\Pages\EditorialCalendarPage;
+use App\Filament\Pages\IntegrationsPage;
 use App\Filament\Resources\Articles\ArticleResource;
 use App\Filament\Resources\Leads\LeadResource;
 use App\Filament\Resources\MediaFiles\MediaFileResource;
@@ -59,13 +60,14 @@ class AttentionWidget extends Widget
             }
         }
         $mail = Outbox::health();
+        $mailUrl = IntegrationsPage::canAccess() ? IntegrationsPage::getUrl() : '';
         if (($failed = $mail['failed'] + $mail['failed_jobs']) > 0) {
-            $items[] = ['tone' => 'danger', 'text' => $failed.' email thông báo gửi thất bại, kiểm tra cấu hình mail trên server', 'url' => ''];
+            $items[] = ['tone' => 'danger', 'text' => $failed.' email thông báo gửi thất bại, kiểm tra cấu hình mail trên server', 'url' => $mailUrl];
         } elseif ($mail['retrying'] > 0) {
-            $items[] = ['tone' => 'warning', 'text' => $mail['retrying'].' email đang gửi lại', 'url' => ''];
+            $items[] = ['tone' => 'warning', 'text' => $mail['retrying'].' email đang gửi lại', 'url' => $mailUrl];
         }
         if ($mail['crm_failed'] > 0) {
-            $items[] = ['tone' => 'danger', 'text' => $mail['crm_failed'].' liên hệ chưa chuyển được sang CRM, vẫn xem được trong mục Liên hệ', 'url' => ''];
+            $items[] = ['tone' => 'danger', 'text' => $mail['crm_failed'].' liên hệ chưa chuyển được sang CRM, vẫn xem được trong mục Liên hệ', 'url' => LeadResource::canViewAny() ? LeadResource::getUrl() : ''];
         }
         if (MediaFileResource::canViewAny() && ($broken = MediaInventory::health()['broken']) > 0) {
             $items[] = ['tone' => 'danger', 'text' => $broken.' chỗ trên website trỏ tới ảnh không còn', 'url' => MediaFileResource::getUrl().'?filters[on_disk][value]=0'];

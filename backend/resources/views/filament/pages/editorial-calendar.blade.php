@@ -19,7 +19,7 @@
         <strong class="pts-cal__month">Tháng {{ $start->format('m/Y') }}</strong>
         <x-filament::button color="gray" size="sm" wire:click="shift(1)" icon="heroicon-m-chevron-right" icon-position="after">Tháng sau</x-filament::button>
         <x-filament::button color="gray" size="sm" wire:click="today">Hôm nay</x-filament::button>
-        <span class="pts-cal__hint">Bấm vào một ô để đọc và đăng. Kéo thả để dời ngày (bài đang hiện thì giữ nguyên).</span>
+        <span class="pts-cal__hint">Bấm vào bài để đọc và đăng; bấm + hoặc ô trống để thêm đề tài, viết bài mới hay hẹn giờ. Kéo thả để dời ngày (bài đang hiện thì giữ nguyên).</span>
     </div>
 
     <div class="pts-cal" role="table" aria-label="Lịch bài viết tháng {{ $start->format('m/Y') }}" x-data="{ drag: null }">
@@ -28,10 +28,14 @@
         @endforeach
         @foreach ($this->weeks() as $week)
             @foreach ($week as $day)
-                <div @class(['pts-cal__day', 'is-out' => ! $day['inMonth'], 'is-today' => $day['date']->isToday(), 'is-empty' => $day['items'] === []]) role="cell"
+                <div @class(['pts-cal__day', 'is-out' => ! $day['inMonth'], 'is-today' => $day['date']->isToday(), 'is-empty' => $day['items'] === [], 'is-past' => $day['date']->lt(today()), 'can-add' => $day['date']->gte(today())]) role="cell"
                     wire:key="day-{{ $day['date']->toDateString() }}"
                     x-on:dragover.prevent="$el.classList.add('is-drop')" x-on:dragleave="$el.classList.remove('is-drop')"
+                    x-on:click.self="@if ($day['date']->gte(today())) $wire.mountAction('addToDay', { date: '{{ $day['date']->toDateString() }}' }) @endif"
                     x-on:drop.prevent="$el.classList.remove('is-drop'); if (drag) { $wire.move(drag.type, drag.id, '{{ $day['date']->toDateString() }}'); drag = null }">
+                    @if ($day['date']->gte(today()))
+                        <button type="button" class="pts-cal__add" wire:click="mountAction('addToDay', { date: '{{ $day['date']->toDateString() }}' })" aria-label="Thêm vào ngày {{ $day['date']->format('d/m/Y') }}" title="Thêm đề tài, viết bài hoặc hẹn giờ">+</button>
+                    @endif
                     <span class="pts-cal__date">{{ $day['date']->format('j') }}</span>
                     @foreach ($day['items'] as $item)
                         <button type="button" class="pts-cal__post is-{{ $item['state'] }}" wire:key="{{ $item['type'] }}-{{ $item['id'] }}"

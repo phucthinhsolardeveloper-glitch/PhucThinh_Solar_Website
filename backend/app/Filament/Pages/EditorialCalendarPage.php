@@ -9,6 +9,7 @@ use App\Filament\Resources\Articles\ArticleResource;
 use App\Filament\Resources\EditorialPlanItems\EditorialPlanItemResource;
 use App\Filament\Resources\PostRevisions\PostRevisionResource;
 use App\Filament\Support\AdminActor;
+use App\Filament\Support\NavGroups;
 use App\Models\EditorialPlanItem;
 use App\Models\Post;
 use App\Models\PostRevision;
@@ -16,11 +17,15 @@ use App\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Url;
 use UnitEnum;
@@ -32,7 +37,7 @@ class EditorialCalendarPage extends Page
 
     protected static ?string $slug = 'lich-bien-tap';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Nội dung';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::CONTENT;
 
     protected static ?int $navigationSort = 2;
 
@@ -241,9 +246,110 @@ class EditorialCalendarPage extends Page
                     $moved = app(EditorialBoard::class)->requeue(Carbon::parse($data['from']), (int) $data['per_day']);
                     Notification::make()->success()->title('Đã xếp lại '.$moved.' đề tài')->send();
                 }),
+            $this->addToDayAction()->arguments([])->label('Thêm vào lịch')->icon('heroicon-o-plus'),
             Action::make('plans')->label('Danh sách đề tài')->icon('heroicon-o-clipboard-document-list')->color('gray')
                 ->url(fn () => EditorialPlanItemResource::getUrl()),
+            PostRevisionResource::contextAction(),
         ];
+    }
+
+    /**
+     * A day of the calendar (or the header button, which asks for the day) turns into one of three things: a topic for the plan,
+     * a new hidden article to write now, or an existing hidden article given a publishing hour. Only the third reaches the website,
+     * and only for accounts that may publish; it goes through the same checks as "Hẹn giờ đăng" in the side panel.
+     */
+    public function addToDayAction(): Action
+    {
+        return Action::make('addToDay')->label('Thêm vào ngày')->icon('heroicon-o-plus')
+            ->modalHeading(fn (array $arguments) => ($day = self::dayOf($arguments)) ? 'Thêm vào ngày '.$day->format('d/m/Y') : 'Thêm vào lịch')
+            ->modalSubmitActionLabel('Thực hiện')
+            ->schema(fn (array $arguments) => [
+                DatePicker::make('day')->label('Ngày')->minDate(today())->default(today())->required()->visible(! isset($arguments['date'])),
+                Radio::make('mode')->label('Bạn muốn')->required()->live()->default('topic')
+                    ->options(array_filter([
+                        'topic' => 'Thêm đề tài (chỉ lên kế hoạch, chưa có bài)',
+                        'write' => 'Viết bài mới (tạo bài đang ẩn và mở trang soạn)',
+                        'existing' => self::mayPublish() ? 'Chọn bài đã viết để hẹn giờ đăng' : null,
+                    ]))
+                    ->descriptions(array_filter([
+                        'topic' => 'Không hiện gì trên website.',
+                        'write' => 'Bài ở trạng thái ẩn cho tới khi được duyệt và đăng.',
+                        'existing' => self::mayPublish() ? 'Bài sẽ tự lên website đúng giờ chọn, sau khi qua các kiểm tra trước khi đăng.' : null,
+                    ])),
+                TextInput::make('title')->label('Tiêu đề')->required()->maxLength(255)
+                    ->visible(fn (Get $get) => in_array($get('mode'), ['topic', 'write'], true)),
+                Select::make('category')->label('Chuyên mục')->options(EditorialBoard::CATEGORY_LABELS)->default('kien-thuc-san-pham')->required()->native(false)
+                    ->visible(fn (Get $get) => in_array($get('mode'), ['topic', 'write'], true)),
+                Select::make('post_id')->label('Bài đã viết (đang ẩn)')->required()->searchable()->native(false)
+                    ->visible(fn (Get $get) => $get('mode') === 'existing' && self::mayPublish())
+                    ->options(fn () => app(EditorialBoard::class)->schedulable()->orderBy('title')->limit(50)->pluck('title', 'id')->all())
+                    ->getSearchResultsUsing(fn (string $search) => app(EditorialBoard::class)->schedulable()->where('title', 'like', '%'.$search.'%')->orderBy('title')->limit(50)->pluck('title', 'id')->all())
+                    ->helperText('Chỉ liệt kê bài viết đã có nội dung và chưa lên website.'),
+                Select::make('time')->label('Giờ')->options(array_combine(EditorialBoard::SLOTS, EditorialBoard::SLOTS))->default(EditorialBoard::SLOTS[0])->required()->native(false),
+            ])
+            ->action(function (array $data, array $arguments, Action $action): void {
+                $day = self::dayOf($arguments, $data);
+                $board = app(EditorialBoard::class);
+                $actor = AdminActor::current();
+                try {
+                    if ($day === null || $day->lt(today())) {
+                        throw ValidationException::withMessages(['day' => 'Chọn ngày từ hôm nay trở đi.']);
+                    }
+                    $at = $day->copy()->setTimeFromTimeString((string) $data['time']);
+                    match ($data['mode']) {
+                        'topic' => $this->addTopicNotice($board->addTopic((string) $data['title'], (string) $data['category'], $at, $actor)),
+                        'write' => $this->writeNew($board, (string) $data['title'], (string) $data['category'], $at, $actor),
+                        'existing' => $this->scheduleExisting($board, (int) $data['post_id'], $at, $actor),
+                        default => throw ValidationException::withMessages(['mode' => 'Chọn việc cần làm.']),
+                    };
+                } catch (ValidationException $e) {
+                    Notification::make()->warning()->title('Chưa thực hiện được')->body(implode(' ', collect($e->errors())->flatten()->all()))->persistent()->send();
+                    $action->halt();
+                }
+            });
+    }
+
+    private static function mayPublish(): bool
+    {
+        return AdminActor::current()->canPerform('content_publish');
+    }
+
+    /** @param array<string, mixed> $arguments @param array<string, mixed> $data */
+    private static function dayOf(array $arguments, array $data = []): ?Carbon
+    {
+        $day = (string) ($arguments['date'] ?? $data['day'] ?? '');
+
+        $parsed = preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) === 1 ? Carbon::createFromFormat('!Y-m-d', $day) : false;
+
+        return $parsed instanceof Carbon && $parsed->format('Y-m-d') === $day ? $parsed : null;
+    }
+
+    private function addTopicNotice(EditorialPlanItem $plan): void
+    {
+        $this->month = Carbon::parse($plan->scheduled_for)->format('Y-m');
+        Notification::make()->success()->title('Đã thêm đề tài vào '.Carbon::parse($plan->scheduled_for)->format('d/m/Y'))->body('Đề tài chỉ là kế hoạch, chưa có bài và chưa lên website.')->send();
+    }
+
+    private function writeNew(EditorialBoard $board, string $title, string $category, Carbon $at, User $actor): void
+    {
+        $post = DB::transaction(fn () => $board->createDraft($board->addTopic($title, $category, $at, $actor)));
+        $this->redirect(ArticleResource::getUrl('edit', ['record' => $post]));
+    }
+
+    private function scheduleExisting(EditorialBoard $board, int $postId, Carbon $at, User $actor): void
+    {
+        abort_unless($actor->canPerform('content_publish'), 403);
+        $post = $board->schedulable()->findOrFail($postId);
+        if ($at->lte(now())) {
+            throw ValidationException::withMessages(['time' => 'Giờ hẹn phải ở tương lai.']);
+        }
+        if ($board->slotTaken($at, (int) $post->id)) {
+            throw ValidationException::withMessages(['time' => 'Đã có bài hẹn giờ đúng lúc '.$at->format('H:i d/m/Y').'. Chọn giờ khác.']);
+        }
+        $board->publish($post, $at, $actor);
+        $this->month = $at->format('Y-m');
+        $this->show('post', (int) $post->id);
+        Notification::make()->success()->title('Đã hẹn giờ đăng '.$at->format('H:i d/m/Y'))->send();
     }
 
     /** @return list<array{title: string, state: string, note: string, url: string}> edits of existing posts waiting to be published */

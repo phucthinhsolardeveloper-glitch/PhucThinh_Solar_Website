@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Categories;
 use App\Domain\Catalog\CategoryTree;
 use App\Filament\Concerns\RequiresPermission;
 use App\Filament\Support\Fields;
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\Options;
 use App\Filament\Support\PublicStatusColumn;
 use App\Models\Category;
@@ -43,7 +44,7 @@ class CategoryResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Danh mục sản phẩm';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sản phẩm';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::CATALOG;
 
     protected static ?int $navigationSort = 2;
 

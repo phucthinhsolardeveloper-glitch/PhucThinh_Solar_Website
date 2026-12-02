@@ -3,7 +3,9 @@
 namespace App\Filament\Pages;
 
 use App\Domain\Audit\Audit;
+use App\Domain\Routing\PublicUrls;
 use App\Domain\Solar\SolarEstimator;
+use App\Filament\Support\NavGroups;
 use App\Models\User;
 use App\Support\SiteSettings;
 use BackedEnum;
@@ -39,7 +41,9 @@ class SolarEstimatorPage extends Page
 
     protected static ?string $slug = 'cong-cu-uoc-tinh';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Cài đặt bán hàng';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::WEBSITE;
+
+    protected static ?int $navigationSort = 7;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalculator;
 
@@ -106,6 +110,12 @@ class SolarEstimatorPage extends Page
                     ]),
             ]),
         ]);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [Action::make('public')->label('Xem trang công khai')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
+            ->url(PublicUrls::base().'/uoc-tinh-dien-mat-troi/', shouldOpenInNewTab: true)];
     }
 
     public function content(Schema $schema): Schema

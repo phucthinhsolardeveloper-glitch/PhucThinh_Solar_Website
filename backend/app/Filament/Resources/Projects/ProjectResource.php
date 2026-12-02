@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Projects;
 
+use App\Filament\Support\NavGroups;
 use App\Filament\Support\PostResource;
 use BackedEnum;
 use Filament\Support\Icons\Heroicon;
@@ -15,9 +16,9 @@ class ProjectResource extends PostResource
 
     protected static ?string $pluralModelLabel = 'Dự án';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Nội dung';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::CONTENT;
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 

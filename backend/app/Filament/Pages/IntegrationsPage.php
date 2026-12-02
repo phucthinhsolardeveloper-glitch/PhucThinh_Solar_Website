@@ -3,6 +3,10 @@
 namespace App\Filament\Pages;
 
 use App\Domain\Integrations\IntegrationReadiness;
+use App\Filament\Resources\PaymentMethods\PaymentMethodResource;
+use App\Filament\Resources\StoreLocations\StoreLocationResource;
+use App\Filament\Resources\Wards\WardResource;
+use App\Filament\Support\NavGroups;
 use App\Models\User;
 use BackedEnum;
 use Filament\Pages\Page;
@@ -17,9 +21,9 @@ class IntegrationsPage extends Page
 
     protected static ?string $slug = 'tich-hop';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Hệ thống';
+    protected static string|UnitEnum|null $navigationGroup = NavGroups::OPERATIONS;
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 6;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPuzzlePiece;
 
@@ -30,6 +34,20 @@ class IntegrationsPage extends Page
         $user = auth('admin')->user();
 
         return $user instanceof User && $user->hasPermission('settings');
+    }
+
+    /** Where each thing shown here is changed; this page only reports the state of the server. @return list<array{label:string,url:?string}> */
+    public function places(): array
+    {
+        $link = fn (string $label, string $class) => ['label' => $label, 'url' => $class::canViewAny() ? $class::getUrl() : null];
+
+        return [
+            ['label' => 'Email khách: tự động gửi và nội dung', 'url' => MailTemplatesPage::canAccess() ? MailTemplatesPage::getUrl() : null],
+            $link('Hình thức thanh toán', PaymentMethodResource::class),
+            $link('Phí giao hàng', WardResource::class),
+            $link('Kho gửi hàng', StoreLocationResource::class),
+            ['label' => 'Mã Google Analytics / Tag Manager, hotline, công tắc bán hàng', 'url' => SiteSettingsPage::canAccess() ? SiteSettingsPage::getUrl() : null],
+        ];
     }
 
     /** @return list<array{label:string,state:string,detail:string}> */
