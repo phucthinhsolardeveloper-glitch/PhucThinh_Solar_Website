@@ -56,7 +56,7 @@ class LeadResource extends Resource
 
     public const KINDS = ['contact' => 'Liên hệ', 'consultation' => 'Tư vấn sản phẩm', 'dealer' => 'Đăng ký đại lý'];
 
-    public const STATUSES = ['new' => 'Mới', 'contacted' => 'Đã liên hệ', 'done' => 'Đã xong', 'spam' => 'Rác'];
+    public const STATUSES = ['new' => 'Mới', 'contacted' => 'Đã liên hệ', 'done' => 'Đã xong', 'spam' => 'Spam'];
 
     protected static ?string $recordTitleAttribute = 'name';
 

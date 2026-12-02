@@ -17,6 +17,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -50,11 +51,11 @@ class ProductCampaignResource extends Resource
         $scoped = fn (Get $get) => ! $get('applies_to_all');
 
         return $schema->columns(2)->components([
-            Section::make()->columns(2)->schema([
+            Section::make()->columns(3)->columnSpanFull()->schema([
                 TextInput::make('name')->label('Tên chiến dịch')->required()->maxLength(255)->columnSpanFull(),
                 Fields::image('frame_image', 'photo', 'Khung (PNG nền trong, vuông)')->required()->acceptedFileTypes(['image/png'])
                     ->helperText('Khung phủ lên ảnh sản phẩm trên thẻ; phần giữa để trong suốt.'),
-                Section::make()->schema([
+                Group::make()->columnSpan(2)->columns(2)->schema([
                     DateTimePicker::make('starts_at')->label('Bắt đầu')->helperText('Để trống là chạy ngay.'),
                     DateTimePicker::make('ends_at')->label('Kết thúc')->after('starts_at')->helperText('Để trống là không hết hạn.'),
                     TextInput::make('priority')->label('Độ ưu tiên')->numeric()->default(0)->required()

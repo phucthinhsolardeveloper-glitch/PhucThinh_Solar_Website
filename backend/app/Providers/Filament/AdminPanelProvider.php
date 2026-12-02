@@ -43,6 +43,8 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             // Leaving an edit page (menu, Mục trước/sau, back) with unsaved fields asks first.
             ->unsavedChangesAlerts()
+            // Menu and links swap the page body instead of reloading the whole document (no white flash between screens).
+            ->spa()
             ->login(Login::class)
             ->authGuard('admin')
             ->resourceEditPageRedirect('index')
