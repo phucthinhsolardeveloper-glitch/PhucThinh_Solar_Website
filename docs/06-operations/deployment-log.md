@@ -1082,3 +1082,11 @@ revision, 0 restart; log không lỗi 5xx. Không đăng nhập Admin production
 
 Còn lại: backup chỉ nằm trên VPS; chưa kiểm bằng mắt trên Admin production sau đăng nhập; trùng giờ hẹn khi hai người thao tác cùng
 lúc chưa chặn ở DB (cần migration, thuộc phương án B); form sửa bài không kiểm trùng giờ; huỷ đơn chưa huỷ vận đơn; hai đường tạo vận đơn.
+
+## 2026-12-02 — release cfd4ce6b (sửa nhấp nháy Admin và bố cục)
+
+Chỉ backend, không migration. Bật `spa()` cho Admin (chuyển trang không tải lại toàn trang; đo local: 6 lần bấm menu, 0 lần tải lại); trạng thái liên hệ "Rác" đổi thành "Spam"; màn Tích hợp có khoảng cách giữa thẻ; form Khung khuyến mãi một khung rộng đủ.
+
+Gate: full backend 629 đạt/2 bỏ qua, Pint 521 file, PHPStan 0; chụp lại hai màn trên bản local. Backup DB `backups/20261202T042640Z-db`. Tarball SHA-256 `d313afc0fbf5e9cff4f3662ff6b2feafc651280def64a36c39aa0f1d80b25f54`, image ID khớp. Rollback `releases/cfd4ce6b/stack.env.before` (về `9df5d0f5`), `view:clear`, `cache:clear`, restart worker.
+
+Sau cutover: smoke 9 địa chỉ (200; Admin chưa đăng nhập 302), 0 restart, log không 5xx. Chưa kiểm bằng đăng nhập Admin production; nếu thấy trang Admin nào lỗi sau khi chuyển trang kiểu SPA, tắt bằng cách bỏ `->spa()` ở `AdminPanelProvider`.

@@ -1,13 +1,13 @@
 # Trạng thái hiện hành — Website Phúc Thịnh Solar
 
-Cập nhật: 2026-12-02 (+07). Production chạy backend `9df5d0f5`, Nuxt vẫn `8d29aa52`.
+Cập nhật: 2026-12-02 (+07). Production chạy backend `cfd4ce6b`, Nuxt vẫn `8d29aa52`.
 
 | Mức | Revision | Ý nghĩa |
 |---|---|---|
-| Source `master` | `9df5d0f5` (+ docs) | đã push GitHub công ty |
-| Production backend, worker, scheduler | `9df5d0f590313585305da2e07eccf03bbcddd073` | phát hành 02/12/2026; image ID `c58ab9e5b2f1…` |
+| Source `master` | `cfd4ce6b` (+ docs) | đã push GitHub công ty |
+| Production backend, worker, scheduler | `cfd4ce6b34a400ad10af5a87f011586bb3c316ae` | phát hành 02/12/2026 (đợt 2); image ID `da9bf30f04ac…` |
 | Production Nuxt | `8d29aa52` | không đổi (đợt này không chạm frontend) |
-| Rollback | `8d29aa52` | `releases/9df5d0f5/stack.env.before`, rồi `view:clear`, `cache:clear`, restart worker |
+| Rollback | `9df5d0f5` | `releases/cfd4ce6b/stack.env.before` (lùi tiếp `8d29aa52`: `releases/9df5d0f5/stack.env.before`), rồi `view:clear`, `cache:clear`, restart worker |
 
 ## Phát hành 02/12/2026 (menu Admin, Lịch bài viết, bản sửa)
 
