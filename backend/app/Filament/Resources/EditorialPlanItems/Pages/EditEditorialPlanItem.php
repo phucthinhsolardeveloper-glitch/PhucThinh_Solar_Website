@@ -2,10 +2,13 @@
 
 namespace App\Filament\Resources\EditorialPlanItems\Pages;
 
+use App\Domain\Content\EditorialBoard;
 use App\Filament\Concerns\SavesAndStays;
+use App\Filament\Resources\Articles\ArticleResource;
 use App\Filament\Resources\EditorialPlanItems\EditorialPlanItemResource;
 use App\Models\EditorialPlanItem;
 use App\Models\Post;
+use Filament\Actions\Action;
 use Filament\Resources\Pages\EditRecord;
 
 class EditEditorialPlanItem extends EditRecord
@@ -13,6 +16,25 @@ class EditEditorialPlanItem extends EditRecord
     use SavesAndStays;
 
     protected static string $resource = EditorialPlanItemResource::class;
+
+    /** A topic is only a plan line. This turns it into a hidden article (or opens the one already written). */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('write')->label('Viết bài từ đề tài này')->icon('heroicon-o-pencil-square')->color('primary')
+                ->visible(fn () => ! $this->getRecord()->post_id)
+                ->requiresConfirmation()->modalHeading('Tạo bài viết từ đề tài này?')
+                ->modalDescription('Bài được tạo ở trạng thái ẩn, chưa lên website. Bạn sẽ được chuyển tới trang soạn bài.')
+                ->action(function () {
+                    $post = app(EditorialBoard::class)->createDraft($this->getRecord());
+
+                    return redirect(ArticleResource::getUrl('edit', ['record' => $post]));
+                }),
+            Action::make('openPost')->label('Mở bài viết')->icon('heroicon-o-arrow-top-right-on-square')
+                ->visible(fn () => (bool) $this->getRecord()->post_id)
+                ->url(fn () => ArticleResource::getUrl('edit', ['record' => $this->getRecord()->post_id])),
+        ];
+    }
 
     protected function afterSave(): void
     {
