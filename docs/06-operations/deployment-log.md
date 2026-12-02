@@ -1090,3 +1090,12 @@ Chỉ backend, không migration. Bật `spa()` cho Admin (chuyển trang không 
 Gate: full backend 629 đạt/2 bỏ qua, Pint 521 file, PHPStan 0; chụp lại hai màn trên bản local. Backup DB `backups/20261202T042640Z-db`. Tarball SHA-256 `d313afc0fbf5e9cff4f3662ff6b2feafc651280def64a36c39aa0f1d80b25f54`, image ID khớp. Rollback `releases/cfd4ce6b/stack.env.before` (về `9df5d0f5`), `view:clear`, `cache:clear`, restart worker.
 
 Sau cutover: smoke 9 địa chỉ (200; Admin chưa đăng nhập 302), 0 restart, log không 5xx. Chưa kiểm bằng đăng nhập Admin production; nếu thấy trang Admin nào lỗi sau khi chuyển trang kiểu SPA, tắt bằng cách bỏ `->spa()` ở `AdminPanelProvider`.
+
+## 2026-12-02 11:42 — CMS patch SEO Sharp 550W (pha 1, không phát hành code)
+
+Theo phê duyệt của chủ dự án trong chat 02/12 11:41. `pts:cms-field-patch` chạy trên production với bản con chỉ 2 mục
+(`SHARP550-TITLE`, `SHARP550-DESC` của sản phẩm 359): preview 2 thay đổi, rồi apply, mã duyệt `owner-chat-2026-12-02T11:41+07`.
+Backup/rollback: `/srv/pts-laravel13/state/cms-patch-20261202/rollback-sharp550.json` (bản gốc trong container ở
+`storage/app/private/cms-field-patch/20261202-114231-4e0cde.json`); hoàn tác bằng `--rollback=<file> --apply --allow-production --approval-ref=…`.
+Kiểm bằng curl sau 65 giây: title, meta, og, canonical, `robots index,follow` đúng; 3 khối JSON-LD parse được; giá 2255000 không đổi.
+Pha 2 (`HOGIADINH-*`) chờ phát hành backend có phần mở rộng `post_category` (commit `568f1dca`) và phê duyệt merge/push/deploy.
