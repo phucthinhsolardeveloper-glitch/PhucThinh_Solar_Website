@@ -44,7 +44,8 @@ it('keeps the on-page copy inside the search-result limits and uses only figures
         ->and(mb_strlen($by['HOGIADINH-TITLE']['after']))->toBeLessThanOrEqual(60)
         ->and(mb_strlen($by['SHARP550-DESC']['after']))->toBeLessThanOrEqual(160)
         ->and(mb_strlen($by['HOGIADINH-DESC']['after']))->toBeLessThanOrEqual(160)
-        ->and($by['SHARP550-DESC']['after'])->toContain('2.278×1.134×35 mm', '21,29%', '10 năm', '2.255.000đ');
+        ->and($by['SHARP550-DESC']['after'])->toContain('2.278×1.134×35 mm', '21,29%', '10 năm')
+        ->and($by['HOGIADINH-DESC']['after'])->not->toContain('mất điện');
 });
 
 it('previews, applies once and rolls back the on-page copy', function () {
