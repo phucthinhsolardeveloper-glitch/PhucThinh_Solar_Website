@@ -1,12 +1,19 @@
 # Trạng thái hiện hành — Website Phúc Thịnh Solar
 
-Cập nhật: 2026-12-01 17:10 (+07). Production chạy `8d29aa52`.
+Cập nhật: 2026-12-02 (+07). Production chạy backend `9df5d0f5`, Nuxt vẫn `8d29aa52`.
 
 | Mức | Revision | Ý nghĩa |
 |---|---|---|
-| Source `master` | sau `8d29aa52` | thêm lockfile `cross-spawn` 7.1.2 (chỉ công cụ dev, chưa cần phát hành) và docs |
-| Production | `8d29aa52c086f3592445a05c8df1bcde478a8a53` | backend, worker, scheduler, Nuxt; phát hành 01/12 16:58 |
-| Rollback | `64d6d35a` | `releases/8d29aa52/stack.env.before`, rồi `view:clear`, `cache:clear`, restart worker; lùi tiếp `6710b7cc` bằng `releases/64d6d35a/stack.env.before` |
+| Source `master` | `9df5d0f5` (+ docs) | đã push GitHub công ty |
+| Production backend, worker, scheduler | `9df5d0f590313585305da2e07eccf03bbcddd073` | phát hành 02/12/2026; image ID `c58ab9e5b2f1…` |
+| Production Nuxt | `8d29aa52` | không đổi (đợt này không chạm frontend) |
+| Rollback | `8d29aa52` | `releases/9df5d0f5/stack.env.before`, rồi `view:clear`, `cache:clear`, restart worker |
+
+## Phát hành 02/12/2026 (menu Admin, Lịch bài viết, bản sửa)
+
+Menu 6 nhóm; Lịch: bấm ngày để thêm đề tài / viết bài / hẹn giờ; Bản sửa & lịch sử thành tab và nút trong ngữ cảnh; Việc cần làm có
+cảnh báo hệ thống; nút thu gọn sidebar đổi icon. Không migration. Chi tiết: [deployment log](06-operations/deployment-log.md),
+[audit](10-audits/2026-12-02-admin-ia-audit.md), [admin guide](07-features/admin-guide.md).
 
 ## Phát hành 01/12 16:58
 

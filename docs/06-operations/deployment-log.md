@@ -1059,3 +1059,26 @@ giữa các lần, chưa có số người dùng thật.
 
 Sau release: commit `cross-spawn` 7.1.2 (advisory công bố 01/12, chỉ Windows, công cụ dev, không có trong image Nuxt đang
 chạy) chỉ đổi lockfile, không phát hành.
+
+## 2026-12-02 — release 9df5d0f5 (tinh gọn menu Admin, Lịch bài viết, bản sửa)
+
+Phạm vi theo chủ dự án (một đợt, gồm hotfix `70fe44c7`). Không migration, không đổi compose, không đổi frontend, không ghi CMS/dữ liệu.
+
+- Menu 6 nhóm; Lịch bài viết thêm đề tài / viết bài / hẹn giờ; Bản sửa & lịch sử thành tab và nút trong ngữ cảnh; Việc cần làm có
+  cảnh báo hệ thống; icon nút sidebar; các sửa chữ nhỏ (mã tỉnh, kho chính/dự phòng, Tích hợp có link nơi chỉnh).
+- Review độc lập hai lượt trước khi phát hành; đã sửa: bài từng đăng không được hẹn lại từ Lịch, ngày không hợp lệ, số menu không còn
+  chạy khối cảnh báo hệ thống.
+
+Gate: full backend 629 đạt/2 bỏ qua (chạy cuối trước 2 sửa nhỏ; các test liên quan chạy lại sau đó đều đạt); Pint 521 file, PHPStan 0.
+Image chỉ build backend; boot thử image với DB test: 67 route admin, Blade biên dịch hết. Không chạy `verify-candidate.sh`,
+`admin-screens`, `site-audit` (không đổi API/trang công khai; xem "Còn lại").
+
+Cutover 02/12 ~10:45. Backup DB `backups/20261202T034012Z-db`; backup full gần nhất `20261201T091650Z-full`. Tarball SHA-256
+`f484551722f35ab4110f4d8c3d2a2828c5fa747d39cba38f79773edac1b6a83f`; image ID khớp giữa máy dev và VPS. Rollback
+`releases/9df5d0f5/stack.env.before` (về `8d29aa52`), `view:clear`, `cache:clear`, restart worker.
+
+Sau cutover: smoke 11 địa chỉ công khai/Admin (200, Admin chưa đăng nhập 302), asset Filament 200; backend/worker/scheduler đúng
+revision, 0 restart; log không lỗi 5xx. Không đăng nhập Admin production, không tạo bài/đơn/email.
+
+Còn lại: backup chỉ nằm trên VPS; chưa kiểm bằng mắt trên Admin production sau đăng nhập; trùng giờ hẹn khi hai người thao tác cùng
+lúc chưa chặn ở DB (cần migration, thuộc phương án B); form sửa bài không kiểm trùng giờ; huỷ đơn chưa huỷ vận đơn; hai đường tạo vận đơn.
