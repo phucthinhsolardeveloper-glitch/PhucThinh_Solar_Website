@@ -1,13 +1,19 @@
 # Trạng thái hiện hành — Website Phúc Thịnh Solar
 
-Cập nhật: 2026-12-02 (+07). Production chạy backend `cfd4ce6b`, Nuxt vẫn `8d29aa52`.
+Cập nhật: 2026-12-03 (+07). Production chạy backend và Nuxt `9b0c6f65`.
 
 | Mức | Revision | Ý nghĩa |
 |---|---|---|
-| Source `master` | `cfd4ce6b` (+ docs) | đã push GitHub công ty |
-| Production backend, worker, scheduler | `cfd4ce6b34a400ad10af5a87f011586bb3c316ae` | phát hành 02/12/2026 (đợt 2); image ID `da9bf30f04ac…` |
-| Production Nuxt | `8d29aa52` | không đổi (đợt này không chạm frontend) |
-| Rollback | `9df5d0f5` | `releases/cfd4ce6b/stack.env.before` (lùi tiếp `8d29aa52`: `releases/9df5d0f5/stack.env.before`), rồi `view:clear`, `cache:clear`, restart worker |
+| Source `master` | `9b0c6f65` (+ docs, manifest) | đã push GitHub công ty |
+| Production backend, worker, scheduler | `9b0c6f65723fb18d8240440b37757882355433c2` | phát hành 03/12/2026; image ID `7e73de2905fe…` |
+| Production Nuxt | `9b0c6f65` | phát hành 03/12/2026; image ID `85b16eb2821e…` |
+| Rollback | backend `cfd4ce6b`, Nuxt `8d29aa52` | `releases/9b0c6f65/stack.env.before`, `up -d --no-deps backend worker scheduler nuxt`, rồi `view:clear`, `cache:clear`, restart worker |
+
+## Phát hành 03/12/2026 (tìm kiếm, SEO, vận đơn)
+
+Tìm kiếm: sản phẩm đúng tên đứng trước, đọc được mã model viết liền, "550 watt", tên gọi khác theo từng từ; từ khóa và mô tả SEO
+cho bài giải pháp; một form vận đơn, hủy vận đơn không gửi hai lần; nút viết bài trong Kế hoạch bài đăng; hai sửa giao diện
+(ô gợi ý tìm kiếm, banner danh mục). Không migration. Chi tiết: [deployment log](06-operations/deployment-log.md).
 
 ## Phát hành 02/12/2026 (menu Admin, Lịch bài viết, bản sửa)
 
@@ -70,4 +76,4 @@ Xem [bằng chứng và ưu tiên xử lý](10-audits/2026-11-30-seo-google-data
 
 ## SEO sprint 02/12/2026
 
-Bản đồ từ khóa 431 URL, cơ hội từ GSC, patch (13 mục: 3 tiêu đề danh mục viết hoa, 10 tên sản phẩm) và mô tả 4 bài giải pháp: [báo cáo](10-audits/2026-12-02-seo-keyword-map.md), [CSV](10-audits/2026-12-02-seo-keyword-map.csv). **03/12:** đã áp dụng lên production patch 13 mục, 18 mục từ khóa chủ đề và nhóm đồng nghĩa tìm kiếm (manifest `2026-12-03-seo-keywords.json`), một sửa tiêu đề (`2026-12-03-seo-title-fix.json`); backup trong `storage/app/private/cms-field-patch/20261203-*`. Code (mở rộng lệnh patch, xếp kết quả tìm kiếm theo tên) chờ đợt phát hành chung, không phát hành riêng. Mục `HOGIADINH-*` đã gỡ khỏi manifest 02/12 (nhắm vào trang nhóm noindex). Quyết định theo số liệu: mục 7 của báo cáo.
+Bản đồ từ khóa 431 URL, cơ hội từ GSC, patch (13 mục: 3 tiêu đề danh mục viết hoa, 10 tên sản phẩm) và mô tả 4 bài giải pháp: [báo cáo](10-audits/2026-12-02-seo-keyword-map.md), [CSV](10-audits/2026-12-02-seo-keyword-map.csv). **03/12:** đã áp dụng lên production patch 13 mục, 18 mục từ khóa chủ đề và nhóm đồng nghĩa tìm kiếm (manifest `2026-12-03-seo-keywords.json`), một sửa tiêu đề (`2026-12-03-seo-title-fix.json`); backup trong `storage/app/private/cms-field-patch/20261203-*`. Mã (lệnh patch, tìm kiếm) đã phát hành cùng đợt `9b0c6f65`; sau đó áp thêm mô tả/từ khóa bài giải pháp và hai chỉnh nhóm đồng nghĩa. Mục `HOGIADINH-*` đã gỡ khỏi manifest 02/12 (nhắm vào trang nhóm noindex). Quyết định theo số liệu: mục 7 của báo cáo.

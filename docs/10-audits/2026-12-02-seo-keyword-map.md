@@ -108,7 +108,7 @@ docker exec -u www-data pts-laravel13-backend php artisan pts:cms-field-patch --
 
 Hoàn tác: `--rollback=<file backup in ra>`. Lệnh `pts:cms-field-patch` đã có trên production (đã dùng ngày 01/12 và 02/12).
 
-## 6. Mô tả bài giải pháp: nhập tay trong Admin (nhập tay khi sửa Admin)
+## 6. Mô tả bài giải pháp (đã áp bằng manifest 03/12, xem mục 12)
 
 Bốn bài này không có mô tả SEO riêng nên website lấy tóm tắt làm mô tả (170–183 ký tự, bị cắt). Nhập vào "SEO → Mô tả SEO" của từng bài:
 
@@ -227,14 +227,18 @@ Còn 50 truy vấn không ra kết quả, chia hai loại. **Danh mục hiện c
 | bơm nlmt 13/0/8,54 | Danh mục biến tần bơm | Alias `bơm NLMT`, `bơm solar`, `solar pump` (trước: 0 kết quả cho hai cách gọi sau) |
 | điện mặt trời doanh nghiệp 25/0/38,6; lắp điện mặt trời cho doanh nghiệp 36/0/59,25 | Bài giải pháp doanh nghiệp | Thuộc SEO của bài (Post), lệnh patch chưa hỗ trợ; không viết lại nội dung vì thiếu dữ kiện chương trình; từ khóa trang giải pháp đã ghi |
 
-## 12. Lỗi tồn đọng (cần phát hành mã)
+## 12. Phát hành mã và việc còn lại (03/12 14:08)
 
-Production chạy `cfd4ce6b`; master có thêm 11 commit chưa phát hành, trong đó có vận đơn và hai sửa frontend không liên quan SEO. Không phát hành riêng phần SEO kèm các commit đó, nên các mục sau chờ đợt phát hành chung.
+Release `9b0c6f65` đã đưa các sửa tìm kiếm lên production ([deployment log](../06-operations/deployment-log.md)):
 
-1. **Thứ tự kết quả tìm kiếm**: đèn đứng trước sản phẩm đúng tên (`pin lưu trữ` 203 kết quả mở đầu bằng đèn; `tấm pin năng lượng mặt trời` 36 kết quả mở đầu bằng đèn). Đã sửa trong `ProductSearch.php` (commit riêng, có `SearchRelevanceTest`; hai test thất bại trên mã cũ, đạt trên mã mới): sản phẩm có từ khóa hoặc tên khác của nó ngay trong tên/slug đứng trước, sắp xếp người dùng chọn giữ nguyên. Chưa lên production.
-2. **Model có dấu cách hoặc gạch** (`SHARP NU-JD550`, tên là `NU - JD 550 L`, slug `nu-jd-550-l`): so khớp từng từ không bỏ ký tự phân cách; cần mở rộng `SearchTerms`.
-3. **Đơn vị chữ**: `550 watt`, `5 kilowatt`, `10kwh` chưa được nhận như `550w`, `5kw`, `10 kWh` ở nhánh so khớp công suất.
-4. **Tổ hợp lỗi gõ + từ phụ**: `inveter solar` không ra kết quả (nhóm lỗi gõ chỉ thay đúng một từ). `solar battery`, `storage battery`, `battery pack`: từ `battery` đứng trước cụm dài trong nhóm nên thay sai.
-5. **Chưa hỗ trợ**: SEO của bài giải pháp (Post) và bản ghi `seo_metas` chưa tồn tại trong lệnh `pts:cms-field-patch`.
+- Dưới thứ tự mặc định, sản phẩm có từ khóa (hoặc tên khác của nó) trong tên/slug đứng trước; `pin lưu trữ`, `tấm pin năng lượng mặt trời` không còn mở đầu bằng đèn.
+- Chỉ khi cụm gõ vào không ra gì: so mã model bỏ dấu cách/gạch (`SHARP NU-JD550`); đọc `550 watt`, `5 kilowatt`; tên gọi khác so từng từ (`biến tần 10kw`) rồi tra thêm một bậc (`inveter solar`).
+- Nhóm đồng nghĩa thay cụm dài nhất đã gõ (`solar battery`); thêm nhóm `storage battery`/`battery pack`; nhóm biến tần bơm đưa lên đầu để `solar pump inverter` tới lượt.
 
-**Cách chạy trên production (không phát hành).** Lệnh patch trong image production chưa có trường `keywords` và setting dạng danh sách, nên tôi chạy một container dùng một lần từ đúng image `cfd4ce6b`, chỉ gắn file lệnh đã kiểm thử và manifest, dùng chung volume storage để backup nằm cạnh các bản cũ. Dịch vụ đang chạy không bị đụng. Hoàn tác: `pts:cms-field-patch --rollback=<backup> --apply --allow-production --approval-ref=<mã>` với ba file backup nêu trên.
+Bộ 220 truy vấn trên website thật: không ra kết quả 80 (trước) → 50 (chỉ dữ liệu) → 40 (sau phát hành), rồi `solar pump inverter` ra 23 sau chỉnh nhóm cuối.
+
+Bài giải pháp: mô tả SEO cho 4 bài (hộ gia đình, doanh nghiệp và nhà xưởng, BESS, bơm nước) và từ khóa chủ đề cho 5 bài, manifest `2026-12-03-seo-solutions.json`; HTML production đã hiện đúng. Mô tả mục 6 vì vậy không cần nhập tay nữa (bài doanh nghiệp rút gọn còn 154 ký tự).
+
+**Truy vấn còn rỗng** chủ yếu vì danh mục chưa có: cáp, dây DC/PV, MC4, CB/aptomat DC, SPD, cầu chì, rail, kẹp, bơm giếng khoan, ắc quy chì, bifacial, pin 720 W. Chưa ghép alias vì chưa đủ chứng cứ: `51.2V`, `10kWh`, `bình lithium`/`lưu điện`, `kích điện`, `đèn cảm biến`/`chống nước`.
+
+**Cách đã chạy patch trước phát hành.** Lệnh patch trong image `cfd4ce6b` chưa có trường `keywords` và setting dạng danh sách, nên đợt sáng chạy bằng container một lần từ đúng image đó, chỉ gắn file lệnh đã kiểm thử và manifest. Từ `9b0c6f65` lệnh đã có sẵn trong image.

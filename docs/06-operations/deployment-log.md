@@ -1099,3 +1099,22 @@ Backup/rollback: `/srv/pts-laravel13/state/cms-patch-20261202/rollback-sharp550.
 `storage/app/private/cms-field-patch/20261202-114231-4e0cde.json`); hoàn tác bằng `--rollback=<file> --apply --allow-production --approval-ref=…`.
 Kiểm bằng curl sau 65 giây: title, meta, og, canonical, `robots index,follow` đúng; 3 khối JSON-LD parse được; giá 2255000 không đổi.
 Pha 2 (`HOGIADINH-*`) chờ phát hành backend có phần mở rộng `post_category` (commit `568f1dca`) và phê duyệt merge/push/deploy.
+
+## 2026-12-03 14:08 — release 9b0c6f65 (tìm kiếm, SEO, vận đơn)
+
+Theo yêu cầu của chủ dự án trong chat 03/12 ("ok triển khai cho xong đi"). Backend, worker, scheduler từ `cfd4ce6b`, Nuxt từ `8d29aa52`
+lên `9b0c6f65`. Không migration, không đổi compose.
+
+Gate: full backend 658 đạt/2 bỏ qua, Pint 528 file, PHPStan 0, frontend 592/592. So mốc API với image đang chạy trên cùng DB local:
+chỉ API tìm kiếm khác, khác thứ tự sản phẩm, tổng số giữ nguyên. Chạy thử hai image trên DB local: 11 trang 200. Không chạy lại typecheck
+(mã frontend không đổi từ lần typecheck sạch 02/12), không chạy shop-flow và site-audit.
+
+Backup DB `backups/20261203T070739Z-db`. Tarball SHA-256 backend `df318f7ba5cd…`, Nuxt `4131ec1862f2…`; image ID khớp máy build.
+Rollback `releases/9b0c6f65/stack.env.before`. Sau cutover: 15 địa chỉ 200 (URL sản phẩm thêm `/` trả 301, Admin chưa đăng nhập 302),
+0 restart, log 10 phút không 5xx/lỗi. Chưa kiểm bằng đăng nhập Admin production, chưa thử tạo/hủy vận đơn thật.
+
+CMS cùng đợt (mã duyệt `owner-chat-20261203-trien-khai-cho-xong`, backup trong `storage/app/private/cms-field-patch/`):
+`2026-12-03-seo-solutions.json` 9 mục (`20261203-140847-645a69.json`), `2026-12-03-search-synonyms-2.json` (`…140847-41d24d.json`),
+`2026-12-03-search-synonyms-3.json` (`…141118-9b0c63.json`). Sáng cùng ngày: patch 13 mục, 18 mục từ khóa, 1 sửa tiêu đề (`20261203-08*`).
+
+Máy local: hai container test `pts-*-local` từng bị tắt giữa lúc chạy full test; chạy lại thì đạt. Build có chốt dừng theo RAM, thấp nhất còn 2,2 GB.
