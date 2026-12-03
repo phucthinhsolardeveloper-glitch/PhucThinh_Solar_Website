@@ -199,7 +199,7 @@ Từ khóa theo trang đều lấy từ truy vấn GSC (đã xác minh) hoặc t
 **Nhóm đồng nghĩa và những gì cố ý không làm.**
 
 - Có: biến tần/inverter/bộ nghịch lưu/biến tần NLMT; tấm pin (NLMT, pin mặt trời, solar panel, PV module, pin quang điện, tấm solar); pin lưu trữ/pin tích điện/battery/BESS/ESS; đèn NLMT/đèn solar/solar light; đèn đường, đèn pha, đèn sân vườn, đèn trụ cổng; quạt NLMT/quạt solar/quạt tích điện; Blue Carbon/bluecarbon; bộ điều khiển sạc/điều khiển NLMT/solar charge controller; bơm NLMT/bơm solar/solar pump; hòa lưới/on-grid/grid tie; độc lập/off-grid; 1 pha/3 pha/1phase/3phase; keo foam/keo foarm/keo bọt nở; Apolo/Apollo; Oriana/Orina; lỗi gõ inveter/invertor/hybird.
-- **Không ghép ắc quy với pin lưu trữ** (mặc định cũ ghép nhầm; ắc quy chì không phải LiFePO4), **không ghép "pin lithium" với pin lưu trữ** (đèn cũng dùng pin lithium nên kéo cả đèn vào), **không ghép MPPT với bộ điều khiển sạc nói chung** (MPPT là một loại, kéo cả PWM và biến tần vào).
+- **Không ghép ắc quy với pin lưu trữ** (mặc định cũ ghép nhầm; ắc quy chì không phải LiFePO4, và danh mục không có ắc quy chì), **không ghép "pin lithium" với pin lưu trữ** (đèn cũng dùng pin lithium nên kéo cả đèn vào), **không ghép MPPT với bộ điều khiển sạc nói chung** (MPPT là một loại, kéo cả PWM và biến tần vào).
 - **Không dùng `d16`, `d25`, `16mm`, `25mm` làm alias của ống ruột gà phi 16/25**: `d16` là chuỗi con của `LD160` (mã pin SolaX) và `16mm` khớp tiết diện cáp 16 mm² của pin; mô phỏng thấy khớp nhầm.
 - **Không ghép "kích điện" với biến tần**: chưa có chứng cứ cửa hàng bán loại kích điện 12V-220V.
 - **Địa phương, giá, đại lý, thi công, bảo hành**: không đưa vào alias của sản phẩm vì không có sản phẩm nào là "đại lý" hay "thi công"; chỉ nằm trong từ khóa trang liên hệ và trang đại lý.
@@ -209,11 +209,11 @@ Từ khóa theo trang đều lấy từ truy vấn GSC (đã xác minh) hoặc t
 | | Trước | Sau |
 |---|---|---|
 | Không ra kết quả | 80 | 50 |
-| Sửa được (0 thành trên 0) | | 31: `inveter`, `invertor`, `bộ nghịch lưu`, `inverter solar`, `inverter NLMT`, `hybird`, `grid tie`, `1phase`, `tấm solar`, `pin quang điện`, `photovoltaic module`, `pin tích điện`, `BESS`, `solar lamp`, `solar street light`, `floodlight`, `orina`, `quạt NLMT`, `quạt tích điện`, `bơm solar`, `solar pump`, `solar water pump`, `điều khiển NLMT`, `solar charge controller`, `keo foam`, `keo bọt`, `keo bọt nở` … |
+| Sửa được (từ 0 thành có kết quả) | | 31: `inveter`, `invertor`, `bộ nghịch lưu`, `inverter solar`, `inverter NLMT`, `hybird`, `grid tie`, `1phase`, `tấm solar`, `pin quang điện`, `photovoltaic module`, `pin tích điện`, `BESS`, `solar lamp`, `solar street light`, `floodlight`, `orina`, `quạt NLMT`, `quạt tích điện`, `bơm solar`, `solar pump`, `solar water pump`, `điều khiển NLMT`, `solar charge controller`, `keo foam`, `keo bọt`, `keo bọt nở` … |
 | Giảm kết quả nhiễu | | `pin mặt trời` 215 → 24, `solar panel` 211 → 21, `đèn mặt trời` 127 → 6 (trước đó trả cả đèn vì nhóm cũ ghép nhầm) |
-| `ắc quy` | 200 (toàn đèn) | 0, cố ý: cửa hàng không bán ắc quy chì |
+| `ắc quy` | 200 (toàn đèn) | 0, cố ý: danh mục hiện không có ắc quy chì |
 
-Còn 50 truy vấn không ra kết quả, chia hai loại. **Cửa hàng chưa bán** (đúng là rỗng, không ép alias): cáp solar, dây DC/PV, MC4, CB DC, aptomat DC, chống sét DC/SPD, cầu chì, rail/ray nhôm, kẹp biên/kẹp giữa, bơm giếng khoan, bình lithium/bình lưu điện, pin 51,2 V/10 kWh, bifacial, pin 720 W (Canadian đang ẩn). **Cần sửa mã** (liệt kê ở mục 12).
+Còn 50 truy vấn không ra kết quả, chia hai loại. **Danh mục hiện chưa có** (đúng là rỗng, không ép alias): cáp solar, dây DC/PV, MC4, CB DC, aptomat DC, chống sét DC/SPD, cầu chì, rail/ray nhôm, kẹp biên/kẹp giữa, bơm giếng khoan, bình lithium/bình lưu điện, pin 51,2 V/10 kWh, bifacial, pin 720 W (Canadian đang ẩn). **Cần sửa mã** (liệt kê ở mục 12).
 
 **Dữ liệu GSC mới nhất (28 ngày, chủ project cung cấp 03/12)**: 5212 imp, 270 click, vị trí 9,37, 279 truy vấn. Các tín hiệu và việc đã làm:
 
