@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "note": "Sửa tiêu đề danh mục thiết bị đã áp dụng 03/12 (CAT-THIET-BI-TITLE): bỏ chữ \"cáp\" vì cửa hàng chưa bán cáp; chỉ ghi các nhóm có sản phẩm thật (điều khiển sạc, giám sát, tiếp địa).",
+  "items": [
+    {
+      "id": "CAT-THIET-BI-TITLE-FIX",
+      "type": "seo",
+      "category": "thiet-bi-dien-nang-luong-mat-troi",
+      "field": "title",
+      "before": "Thiết bị điện mặt trời: bộ điều khiển sạc, cáp, giám sát",
+      "after": "Thiết bị điện mặt trời: điều khiển sạc, giám sát, tiếp địa"
+    }
+  ]
+}

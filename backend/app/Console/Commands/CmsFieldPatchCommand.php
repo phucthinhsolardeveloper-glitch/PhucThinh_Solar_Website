@@ -102,7 +102,10 @@ final class CmsFieldPatchCommand extends Command
         if ($type === 'setting') {
             $raw = DB::table('settings')->where('key', $item['key'])->when($lock, fn ($q) => $q->lockForUpdate())->value('value');
 
-            return [null, $raw === null ? null : (string) json_decode((string) $raw, true)];
+            $decoded = $raw === null ? null : json_decode((string) $raw, true);
+
+            // A setting kept as a list (the search synonym groups) is compared as its canonical JSON text.
+            return [null, is_array($decoded) ? $this->canonical($decoded) : ($decoded === null ? null : (string) $decoded)];
         }
         $query = match ($type) {
             'seo' => $this->seoQuery($item),
@@ -122,7 +125,8 @@ final class CmsFieldPatchCommand extends Command
     private function seoQuery(array $item): mixed
     {
         // The share picture is only patched on page rows, never on a product or category.
-        $fields = isset($item['page']) ? ['title', 'description', 'image'] : ['title', 'description'];
+        // "keywords" is the topic list of the page (meta keywords, product suggestions for articles), never a ranking lever.
+        $fields = isset($item['page']) ? ['title', 'description', 'keywords', 'image'] : ['title', 'description', 'keywords'];
         if (! in_array($item['field'], $fields, true)) {
             throw new RuntimeException($item['id'].': trường SEO không hỗ trợ');
         }
@@ -148,6 +152,11 @@ final class CmsFieldPatchCommand extends Command
      */
     private function target(array $item, ?string $current, bool $rollback): array|false|null
     {
+        foreach (['before', 'after'] as $side) {
+            if (is_array($item[$side] ?? null)) {
+                $item[$side] = $this->canonical($item[$side]);
+            }
+        }
         // An empty box is stored as NULL or '' depending on how it was last saved.
         $same = fn (?string $a, ?string $b): bool => (string) $a === (string) $b;
         if ($rollback) {
@@ -172,7 +181,11 @@ final class CmsFieldPatchCommand extends Command
     private function write(array $item, ?Model $model, ?string $before, ?string $after): void
     {
         if ($item['type'] === 'setting') {
-            DB::table('settings')->where('key', $item['key'])->update(['value' => json_encode($after, JSON_UNESCAPED_UNICODE), 'updated_at' => now()]);
+            $value = ($item['format'] ?? '') === 'json' && $after !== null ? json_decode($after, true) : $after;
+            $row = DB::table('settings')->where('key', $item['key']);
+            $row->exists()
+                ? $row->update(['value' => json_encode($value, JSON_UNESCAPED_UNICODE), 'updated_at' => now()])
+                : DB::table('settings')->insert(['key' => $item['key'], 'value' => json_encode($value, JSON_UNESCAPED_UNICODE), 'created_at' => now(), 'updated_at' => now()]);
             Audit::record('settings.update', 'Settings', null, [$item['key'] => $before], [$item['key'] => $after]);
 
             return;
@@ -186,6 +199,12 @@ final class CmsFieldPatchCommand extends Command
         if ((string) $stored->getAttribute($field) !== (string) $after || $stored->getAttribute('slug') !== $slug) {
             throw new RuntimeException($item['id'].': giá trị lưu khác bản đã duyệt');
         }
+    }
+
+    /** @param array<mixed> $value */
+    private function canonical(array $value): string
+    {
+        return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     }
 
     /** @param list<array{item: array, before: ?string, after: ?string}> $changes */

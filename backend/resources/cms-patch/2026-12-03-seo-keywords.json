@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "note": "Từ khóa chủ đề riêng từng trang (có dấu), thay chuỗi dùng chung và bản viết hoa; và nhóm từ đồng nghĩa cho ô tìm kiếm (viết tắt, lỗi gõ thường gặp, tiếng Anh, cách gọi khác; không dấu đã được so khớp sẵn). Meta keywords không phải yếu tố xếp hạng của Google. Giá trị before là giá trị thô trên production ngày 03/12/2026.",
+  "items": [
+    {
+      "id": "KW-PAGE-HOME",
+      "type": "seo",
+      "page": "home",
+      "field": "keywords",
+      "before": "đèn năng lượng mặt trời, den nang luong mat troi, tấm pin năng lượng mặt trời, tam pin nang luong mat troi, hệ thống điện, he thong dien, quạt năng lượng mặt trời, quat nang luong mat troi",
+      "after": "Phúc Thịnh Solar, thiết bị năng lượng mặt trời, đèn năng lượng mặt trời, tấm pin năng lượng mặt trời, biến tần inverter, pin lưu trữ, bơm năng lượng mặt trời"
+    },
+    {
+      "id": "KW-PAGE-SAN-PHAM",
+      "type": "seo",
+      "page": "san-pham",
+      "field": "keywords",
+      "before": "đèn năng lượng mặt trời, den nang luong mat troi, tấm pin năng lượng mặt trời, tam pin nang luong mat troi, hệ thống điện, he thong dien, quạt năng lượng mặt trời, quat nang luong mat troi",
+      "after": "sản phẩm năng lượng mặt trời, đèn năng lượng mặt trời, tấm pin năng lượng mặt trời, biến tần inverter, pin lưu trữ, bộ điều khiển sạc, bơm năng lượng mặt trời"
+    },
+    {
+      "id": "KW-PAGE-GIAI-PHAP",
+      "type": "seo",
+      "page": "giai-phap",
+      "field": "keywords",
+      "before": "đèn năng lượng mặt trời, den nang luong mat troi, tấm pin năng lượng mặt trời, tam pin nang luong mat troi, hệ thống điện, he thong dien, quạt năng lượng mặt trời, quat nang luong mat troi",
+      "after": "giải pháp năng lượng mặt trời, điện mặt trời hộ gia đình, điện mặt trời doanh nghiệp, hệ thống lưu trữ điện, bơm năng lượng mặt trời"
+    },
+    {
+      "id": "KW-PAGE-DAI-LY",
+      "type": "seo",
+      "page": "dai-ly",
+      "field": "keywords",
+      "before": "đèn năng lượng mặt trời, den nang luong mat troi, tấm pin năng lượng mặt trời, tam pin nang luong mat troi, hệ thống điện, he thong dien, quạt năng lượng mặt trời, quat nang luong mat troi",
+      "after": "đại lý năng lượng mặt trời, đăng ký đại lý đèn năng lượng mặt trời, nhà phân phối thiết bị năng lượng mặt trời, Phúc Thịnh Solar"
+    },
+    {
+      "id": "KW-PAGE-DU-AN",
+      "type": "seo",
+      "page": "du-an",
+      "field": "keywords",
+      "before": "đèn năng lượng mặt trời, den nang luong mat troi, tấm pin năng lượng mặt trời, tam pin nang luong mat troi, hệ thống điện, he thong dien, quạt năng lượng mặt trời, quat nang luong mat troi",
+      "after": "dự án năng lượng mặt trời, công trình đèn năng lượng mặt trời, dự án đã thực hiện, Phúc Thịnh Solar"
+    },
+    {
+      "id": "KW-PAGE-TIN-TUC",
+      "type": "seo",
+      "page": "tin-tuc",
+      "field": "keywords",
+      "before": "đèn năng lượng mặt trời, den nang luong mat troi, tấm pin năng lượng mặt trời, tam pin nang luong mat troi, hệ thống điện, he thong dien, quạt năng lượng mặt trời, quat nang luong mat troi",
+      "after": "kiến thức năng lượng mặt trời, tin tức năng lượng mặt trời, cách chọn đèn năng lượng mặt trời, tấm pin năng lượng mặt trời"
+    },
+    {
+      "id": "KW-PAGE-GIOI-THIEU",
+      "type": "seo",
+      "page": "gioi-thieu",
+      "field": "keywords",
+      "before": "đèn năng lượng mặt trời, den nang luong mat troi, tấm pin năng lượng mặt trời, tam pin nang luong mat troi, hệ thống điện, he thong dien, quạt năng lượng mặt trời, quat nang luong mat troi",
+      "after": "Phúc Thịnh Solar, công ty năng lượng mặt trời, thiết bị năng lượng mặt trời"
+    },
+    {
+      "id": "KW-PAGE-LIEN-HE",
+      "type": "seo",
+      "page": "lien-he",
+      "field": "keywords",
+      "before": "đèn năng lượng mặt trời, den nang luong mat troi, tấm pin năng lượng mặt trời, tam pin nang luong mat troi, hệ thống điện, he thong dien, quạt năng lượng mặt trời, quat nang luong mat troi",
+      "after": "liên hệ Phúc Thịnh Solar, báo giá thiết bị năng lượng mặt trời, Phúc Thịnh Solar Gia Lai, Phúc Thịnh Solar Đà Nẵng, Phúc Thịnh Solar TP.HCM"
+    },
+    {
+      "id": "KW-CAT-BIEN-TAN",
+      "type": "seo",
+      "category": "bien-tan-inverter",
+      "field": "keywords",
+      "before": "BIẾN TẦN / INVERTER",
+      "after": "biến tần inverter, bộ biến tần, inverter hybrid, inverter hòa lưới, biến tần SolaX"
+    },
+    {
+      "id": "KW-CAT-PIN-LUU-TRU",
+      "type": "seo",
+      "category": "pin-luu-tru",
+      "field": "keywords",
+      "before": "PIN LƯU TRỮ",
+      "after": "pin lưu trữ, pin lưu trữ SolaX, hệ thống lưu trữ năng lượng, hệ thống ESS, tủ lưu trữ"
+    },
+    {
+      "id": "KW-CAT-THIET-BI",
+      "type": "seo",
+      "category": "thiet-bi-dien-nang-luong-mat-troi",
+      "field": "keywords",
+      "before": "THIẾT BỊ ĐIỆN NĂNG LƯỢNG MẶT TRỜI",
+      "after": "thiết bị điện mặt trời, bộ điều khiển năng lượng mặt trời, bộ điều khiển sạc MPPT, bộ điều khiển sạc PWM, thiết bị giám sát inverter"
+    },
+    {
+      "id": "KW-CAT-TAM-PIN",
+      "type": "seo",
+      "category": "tam-pin-nang-luong-mat-troi",
+      "field": "keywords",
+      "before": "Tấm pin năng lượng măt trời",
+      "after": "pin mặt trời, tấm pin năng lượng mặt trời, tấm pin Sharp, tấm pin LONGi, tấm pin Astronergy, tấm pin 550W"
+    },
+    {
+      "id": "KW-CAT-DEN-NLMT",
+      "type": "seo",
+      "category": "den-nlmt",
+      "field": "keywords",
+      "before": null,
+      "after": "đèn năng lượng mặt trời, đèn pha năng lượng mặt trời, đèn đường năng lượng mặt trời, đèn sân vườn năng lượng mặt trời, đèn năng lượng mặt trời Đà Nẵng"
+    },
+    {
+      "id": "KW-PROD-SHARP550",
+      "type": "seo",
+      "product_id": 359,
+      "slug": "tam-pin-nang-luong-mat-troi-sharp-550w-mono-nu-jd-550-l",
+      "field": "keywords",
+      "before": "Tấm Pin Năng Lượng Mặt Trời Sharp 550W Mono | NU - JD 550 L",
+      "after": "tấm pin 550W, tấm năng lượng mặt trời 550W, tấm pin Sharp 550W, Sharp NU-JD550L, tấm pin mono 550W, kích thước tấm pin 550W"
+    },
+    {
+      "id": "KW-PROD-TD4820",
+      "type": "seo",
+      "product_id": 804,
+      "slug": "bo-dieu-khien-sac-nang-luong-mat-troi-mppt-td4820-pro",
+      "field": "keywords",
+      "before": null,
+      "after": "bộ điều khiển sạc MPPT, bộ điều khiển sạc năng lượng mặt trời, MPPT TD4820 Pro, Blue Carbon TD4820 Pro"
+    },
+    {
+      "id": "KW-PROD-ORIANA40",
+      "type": "seo",
+      "product_id": 321,
+      "slug": "den-nang-luong-mat-troi-oriana-40w-db01-1",
+      "field": "keywords",
+      "before": "Đèn Năng Lượng Mặt Trời ORIANA 40W | DB01-1",
+      "after": "đèn năng lượng mặt trời 40W, đèn đường năng lượng mặt trời Oriana, Oriana DB01-1, đèn công viên năng lượng mặt trời"
+    },
+    {
+      "id": "KW-PROD-KEO-FOARM",
+      "type": "seo",
+      "product_id": 392,
+      "slug": "keo-foarm-apolo",
+      "field": "keywords",
+      "before": "Keo foarm Apolo",
+      "after": "keo foarm Apolo, keo foam Apolo, keo trám khe, keo bọt trám khe"
+    },
+    {
+      "id": "SEARCH-SYNONYMS",
+      "type": "setting",
+      "key": "search_synonyms",
+      "format": "json",
+      "before": null,
+      "after": [
+        "bộ biến tần, bộ nghịch lưu, inverter solar, solar inverter, inverter nlmt, inverter, biến tần",
+        "tấm pin năng lượng mặt trời, tấm pin mặt trời, tấm pin nlmt, pin năng lượng mặt trời, pin mặt trời, solar panel, pv module",
+        "pin quang điện, tấm quang năng, photovoltaic module, tấm solar, pin solar, tấm pin năng lượng mặt trời",
+        "pin lưu trữ, hệ thống lưu trữ, pin tích điện, battery, bess, energy storage system, solar battery",
+        "đèn năng lượng mặt trời, đèn nlmt, đèn solar, đèn mặt trời, solar light, solar lamp",
+        "đèn đường, đèn đường năng lượng mặt trời, solar street light, street light",
+        "đèn pha, đèn pha năng lượng mặt trời, đèn chiếu sáng, flood light, floodlight",
+        "đèn sân vườn, đèn nấm, đèn cắm cỏ, garden light",
+        "đèn trụ cổng, đèn cổng, gate light",
+        "quạt năng lượng mặt trời, quạt nlmt, quạt solar, solar fan, quạt tích điện",
+        "blue fan, bluefan, quạt blue",
+        "blue carbon, bluecarbon",
+        "bộ điều khiển sạc, điều khiển sạc, bộ điều khiển nlmt, điều khiển nlmt, bộ điều khiển năng lượng mặt trời, solar charge controller, charge controller",
+        "bơm năng lượng mặt trời, máy bơm nlmt, bơm nlmt, bơm solar, solar pump, bơm nước năng lượng mặt trời, solar water pump",
+        "biến tần bơm, inverter bơm, solar pump inverter, pump inverter",
+        "hòa lưới, on-grid, ongrid, grid tie",
+        "độc lập, off-grid, offgrid",
+        "1 pha, 1 phase, 1phase, một pha",
+        "3 pha, 3 phase, 3phase, ba pha",
+        "keo bọt nở, keo foarm, keo foam, keo bọt, pu foam, foarm, foam",
+        "apolo, apollo",
+        "oriana, orina",
+        "inverter, invertor, inveter",
+        "hybrid, hybird, hibrid"
+      ]
+    }
+  ]
+}

@@ -84,9 +84,9 @@ Khoảng 35% impression ở mức cặp là truy vấn thương hiệu (`phúc t
 | `/du-an-doanh-nghiep` (noindex) được hai trang danh sách dự án liên kết | Nhóm chưa có dự án | Giữ |
 | Số trang sản phẩm không có liên kết nội dung chính từ trang khác trong lần quét | 86; danh mục phân trang `?page=N` là `index, follow`, canonical tự trỏ; lần quét không đi theo phân trang | Không kết luận mồ côi; cần crawl có đi theo `?page=` nếu muốn xác nhận |
 
-## 5. Patch 13 mục, chưa ghi production: `backend/resources/cms-patch/2026-12-02-seo-sprint.json`
+## 5. Patch 13 mục, đã áp dụng production 03/12: `backend/resources/cms-patch/2026-12-02-seo-sprint.json`
 
-13 mục, `before` là giá trị thô DB production đọc 02/12. Một trường đã khác bản duyệt thì cả danh sách dừng, không ghi trường nào.
+13 mục, `before` là giá trị thô DB production đọc 02/12. Một trường đã khác bản duyệt thì cả danh sách dừng, không ghi trường nào. **Đã áp dụng 03/12 08:50 (ICT)** theo yêu cầu của chủ project, sau khi test đạt; backup `20261203-085033-b1579b.json`. Tiêu đề danh mục thiết bị có chữ "cáp" nhưng cửa hàng chưa bán cáp, đã sửa ngay bằng `2026-12-03-seo-title-fix.json` (backup `20261203-085055-15597b.json`).
 
 | Mã | Trường | Trước | Sau |
 |---|---|---|---|
@@ -136,7 +136,7 @@ Trần lý thuyết khoảng 38 click/28 ngày trên nền 294 click (≈ 13%); 
 
 | Việc | Quyết định | Lý do |
 |---|---|---|
-| Patch 13 mục (mục 5) | **Giữ nguyên bản, chưa ghi production; áp cùng đợt phát hành tới.** Đã chạy thử chế độ xem trước trên production: 13/13 khớp giá trị `before`, 0 bị chặn | Các trang đó có tổng 79 impression và 1 click trong 28 ngày: giá trị đo được ≈ 0, nên không đáng một lần ghi production riêng. Google không phân biệt hoa/thường nên không có rủi ro hay lợi ích xếp hạng; lợi ích là hiển thị đỡ "hô hào" trên kết quả. Test mới cần chạy trước khi ghi |
+| Patch 13 mục (mục 5) | ~~Giữ chưa ghi~~ **Đã áp dụng 03/12** khi chủ project yêu cầu áp dụng phần SEO và test đã chạy được. Chạy thử trên production: 13/13 khớp | Các trang đó có tổng 79 impression và 1 click trong 28 ngày: giá trị đo được ≈ 0, nên không đáng một lần ghi production riêng. Google không phân biệt hoa/thường nên không có rủi ro hay lợi ích xếp hạng; lợi ích là hiển thị đỡ "hô hào" trên kết quả. Test mới cần chạy trước khi ghi |
 | Tên "Keo foarm Apolo" | **Giữ "foarm"** | 108 impression xếp 3,9 cho đúng cách viết đó; đổi tên có thể mất truy vấn này. Chưa thêm "foam" vào mô tả vì mới 2 click, không đủ số liệu |
 | H1 trang đại lý, nội dung trang doanh nghiệp | **Không viết lại** | Cả hai chỉ có 6 cặp ở vị trí trên 30, tiềm năng ≈ 2 click/28 ngày; viết lại cần dữ kiện chương trình mà hồ sơ không có, nên rủi ro bịa lớn hơn lợi ích |
 | 4 mô tả bài giải pháp (mục 6) | **Nhập khi sửa Admin, không cần lệnh patch** | Bốn bài đang bị cắt mô tả; sửa bằng tay an toàn hơn mở rộng lệnh ghi production khi chưa chạy được PHP |
@@ -163,7 +163,8 @@ Mốc thay đổi và cửa sổ đo (GSC trễ khoảng 2 ngày; so cùng cửa
 |---|---|---|---|
 | Sharp 550W title/description (02/12 11:42) | 02–29/11: trang 632 imp / 13 click / vị trí 6,13; "tấm pin 550w" 144/1/9,05; "tấm năng lượng mặt trời 550w" 74/3/4,4 | 17/12 | 02/01/2027 (cửa sổ 03–30/12) |
 | Patch 30/11 áp 01/12 (danh mục tấm pin, đèn, đại lý, MPPT, Oriana 40W, quạt) | 01–26/11 (audit 30/11): tấm pin 273/5, đèn 243/5, đại lý 172/1 | 16/12 | 29/12 (cửa sổ 02–29/12) |
-| Patch mục 5, nếu được duyệt | 02–29/11 cặp truy vấn của các danh mục và sản phẩm LONGi/Astronergy | 14 ngày sau ngày áp | 28 ngày sau ngày áp |
+| Patch mục 5 (tên 10 sản phẩm LONGi/Astronergy, 3 tiêu đề danh mục), áp 03/12 08:50 | 05/11–02/12 (28 ngày trước): cặp truy vấn của các trang đó, tổng 79 imp / 1 click | 17/12 | 31/12 (cửa sổ 04/12–31/12) |
+| Từ khóa chủ đề 17 trang + nhóm đồng nghĩa tìm kiếm, áp 03/12 08:47 | Meta keywords không ảnh hưởng xếp hạng nên không có baseline GSC; đo bằng bộ 220 truy vấn nội bộ: 80 không ra kết quả trước, 50 sau | chạy lại bộ truy vấn sau mỗi đợt phát hành | không áp dụng |
 
 Không sửa lại các trang trên trong cửa sổ đo (đổi thêm sẽ làm mất khả năng quy kết). Số nhỏ: một vài click chênh lệch chưa là kết luận. Không hứa top 1.
 
@@ -177,3 +178,63 @@ Không sửa lại các trang trên trong cửa sổ đo (đổi thêm sẽ làm
 - "bộ điều khiển sạc MPPT": toàn trang bán hàng Alibaba; không có kết luận.
 
 Không lấy thông số, giá, chiết khấu của đối thủ.
+
+## 11. Từ khóa thực tế và alias tìm kiếm (03/12)
+
+**Nguyên tắc (theo yêu cầu chủ project).** Từ khóa chủ đề (meta keywords) là tiếng Việt đúng chính tả, có dấu, 3–8 cụm riêng từng trang. Alias (không dấu, viết tắt, lỗi gõ, tiếng Anh, cách gọi khác) chỉ nằm ở nhóm đồng nghĩa của ô tìm kiếm, không đưa vào title, H1, mô tả hay nội dung nhìn thấy, và không tạo URL cho biến thể. Meta keywords không phải yếu tố xếp hạng của Google; giá trị là dọn dữ liệu sai và phục vụ gợi ý sản phẩm của bài viết.
+
+**Cơ chế tái sử dụng.** `SearchSynonyms` (setting `search_synonyms`, sửa trong Admin) và `ProductSearch` đã có: so khớp bỏ dấu theo slug, mã model viết liền, công suất đúng đơn vị (`SearchTerms`). Không viết cơ chế mới. Hai điều đo được về collation: `LIKE` bỏ dấu thường (`bien tan` khớp `biến tần`) nhưng không coi `đ` là `d`, nên chữ "đèn" chỉ được nhánh slug cứu; và một nhóm chỉ thay thế được tối đa 6 từ khác, nhóm đầu khớp trước, cụm dài phải đứng trước cụm ngắn.
+
+**Đã áp dụng lên production (03/12 08:47, mã duyệt `owner-request-20261203-seo-keywords`).** Manifest `2026-12-03-seo-keywords.json`, 18 mục, backup `20261203-084706-3a846c.json`:
+
+| Nhóm | Số lượng | Trước | Sau |
+|---|---|---|---|
+| Từ khóa 8 trang chung | 8 | cùng một chuỗi 8 cụm (có cả bản không dấu `den nang luong mat troi`) cho mọi trang | riêng từng trang, 3–8 cụm có dấu |
+| Từ khóa 5 danh mục | 5 | trùng tiêu đề viết hoa, một danh mục gõ sai "măt", một trống | riêng từng danh mục, theo hàng thật trong catalog |
+| Từ khóa 4 sản phẩm | 4 | trùng tên hoặc trống | Sharp 550W, TD4820 Pro, Oriana 40W DB01-1, Keo foarm Apolo |
+| Nhóm đồng nghĩa tìm kiếm | 24 nhóm, 1,5 nghìn ký tự | 10 nhóm mặc định | xem bảng dưới |
+
+Từ khóa theo trang đều lấy từ truy vấn GSC (đã xác minh) hoặc từ hàng/địa điểm có thật (chưa xác minh, ghi rõ trong CSV): trang liên hệ có Gia Lai, Đà Nẵng, TP.HCM vì dữ liệu có cấu trúc của website ghi đúng 4 cửa hàng ở ba nơi này. Không đưa địa điểm nào khác.
+
+**Nhóm đồng nghĩa và những gì cố ý không làm.**
+
+- Có: biến tần/inverter/bộ nghịch lưu/biến tần NLMT; tấm pin (NLMT, pin mặt trời, solar panel, PV module, pin quang điện, tấm solar); pin lưu trữ/pin tích điện/battery/BESS/ESS; đèn NLMT/đèn solar/solar light; đèn đường, đèn pha, đèn sân vườn, đèn trụ cổng; quạt NLMT/quạt solar/quạt tích điện; Blue Carbon/bluecarbon; bộ điều khiển sạc/điều khiển NLMT/solar charge controller; bơm NLMT/bơm solar/solar pump; hòa lưới/on-grid/grid tie; độc lập/off-grid; 1 pha/3 pha/1phase/3phase; keo foam/keo foarm/keo bọt nở; Apolo/Apollo; Oriana/Orina; lỗi gõ inveter/invertor/hybird.
+- **Không ghép ắc quy với pin lưu trữ** (mặc định cũ ghép nhầm; ắc quy chì không phải LiFePO4), **không ghép "pin lithium" với pin lưu trữ** (đèn cũng dùng pin lithium nên kéo cả đèn vào), **không ghép MPPT với bộ điều khiển sạc nói chung** (MPPT là một loại, kéo cả PWM và biến tần vào).
+- **Không dùng `d16`, `d25`, `16mm`, `25mm` làm alias của ống ruột gà phi 16/25**: `d16` là chuỗi con của `LD160` (mã pin SolaX) và `16mm` khớp tiết diện cáp 16 mm² của pin; mô phỏng thấy khớp nhầm.
+- **Không ghép "kích điện" với biến tần**: chưa có chứng cứ cửa hàng bán loại kích điện 12V-220V.
+- **Địa phương, giá, đại lý, thi công, bảo hành**: không đưa vào alias của sản phẩm vì không có sản phẩm nào là "đại lý" hay "thi công"; chỉ nằm trong từ khóa trang liên hệ và trang đại lý.
+
+**Kiểm tra trên website thật** (bộ 220 truy vấn lấy từ danh sách của chủ project, `GET /api/v1/search`, tuần tự, nghỉ 0,35 giây):
+
+| | Trước | Sau |
+|---|---|---|
+| Không ra kết quả | 80 | 50 |
+| Sửa được (0 thành trên 0) | | 31: `inveter`, `invertor`, `bộ nghịch lưu`, `inverter solar`, `inverter NLMT`, `hybird`, `grid tie`, `1phase`, `tấm solar`, `pin quang điện`, `photovoltaic module`, `pin tích điện`, `BESS`, `solar lamp`, `solar street light`, `floodlight`, `orina`, `quạt NLMT`, `quạt tích điện`, `bơm solar`, `solar pump`, `solar water pump`, `điều khiển NLMT`, `solar charge controller`, `keo foam`, `keo bọt`, `keo bọt nở` … |
+| Giảm kết quả nhiễu | | `pin mặt trời` 215 → 24, `solar panel` 211 → 21, `đèn mặt trời` 127 → 6 (trước đó trả cả đèn vì nhóm cũ ghép nhầm) |
+| `ắc quy` | 200 (toàn đèn) | 0, cố ý: cửa hàng không bán ắc quy chì |
+
+Còn 50 truy vấn không ra kết quả, chia hai loại. **Cửa hàng chưa bán** (đúng là rỗng, không ép alias): cáp solar, dây DC/PV, MC4, CB DC, aptomat DC, chống sét DC/SPD, cầu chì, rail/ray nhôm, kẹp biên/kẹp giữa, bơm giếng khoan, bình lithium/bình lưu điện, pin 51,2 V/10 kWh, bifacial, pin 720 W (Canadian đang ẩn). **Cần sửa mã** (liệt kê ở mục 12).
+
+**Dữ liệu GSC mới nhất (28 ngày, chủ project cung cấp 03/12)**: 5212 imp, 270 click, vị trí 9,37, 279 truy vấn. Các tín hiệu và việc đã làm:
+
+| Truy vấn (imp / click / vị trí) | Trang | Việc |
+|---|---|---|
+| tấm pin 550w 193/1/9,54; tấm năng lượng mặt trời 550w 63/3/4,70 | Sharp 550W | Title/mô tả đang trong cửa sổ đo (02/12): không sửa. Chỉ ghi từ khóa chủ đề `tấm pin 550W, tấm năng lượng mặt trời 550W, Sharp NU-JD550L…` (không hiển thị, không xếp hạng) |
+| foarm 113/3/3,66 | Keo foarm Apolo | Giữ tên "foarm"; từ khóa chủ đề có thêm `keo foam Apolo`; alias tìm kiếm `keo foam`/`keo bọt nở` |
+| đại lý năng lượng mặt trời 33/0/24,30 | /dai-ly | Tiêu đề đã sửa 01/12, đang trong cửa sổ đo; từ khóa chủ đề `đại lý năng lượng mặt trời…` |
+| bộ điều khiển năng lượng mặt trời 27/0/9,41; bộ điều khiển sạc mppt 10/0/8,5 | Danh mục MPPT, TD4820 Pro | Sửa 01/12 (cửa sổ đo); từ khóa chủ đề mới; alias `điều khiển NLMT`, `solar charge controller` |
+| đèn năng lượng mặt trời 40w 17/0/4 | Oriana 40W DB01-1 | Sửa 01/12 (cửa sổ đo); từ khóa chủ đề `đèn năng lượng mặt trời 40W…` |
+| bơm nlmt 13/0/8,54 | Danh mục biến tần bơm | Alias `bơm NLMT`, `bơm solar`, `solar pump` (trước: 0 kết quả cho hai cách gọi sau) |
+| điện mặt trời doanh nghiệp 25/0/38,6; lắp điện mặt trời cho doanh nghiệp 36/0/59,25 | Bài giải pháp doanh nghiệp | Thuộc SEO của bài (Post), lệnh patch chưa hỗ trợ; không viết lại nội dung vì thiếu dữ kiện chương trình; từ khóa trang giải pháp đã ghi |
+
+## 12. Lỗi tồn đọng (cần phát hành mã)
+
+Production chạy `cfd4ce6b`; master có thêm 11 commit chưa phát hành, trong đó có vận đơn và hai sửa frontend không liên quan SEO. Không phát hành riêng phần SEO kèm các commit đó, nên các mục sau chờ đợt phát hành chung.
+
+1. **Thứ tự kết quả tìm kiếm**: đèn đứng trước sản phẩm đúng tên (`pin lưu trữ` 203 kết quả mở đầu bằng đèn; `tấm pin năng lượng mặt trời` 36 kết quả mở đầu bằng đèn). Đã sửa trong `ProductSearch.php` (commit riêng, có `SearchRelevanceTest`; hai test thất bại trên mã cũ, đạt trên mã mới): sản phẩm có từ khóa hoặc tên khác của nó ngay trong tên/slug đứng trước, sắp xếp người dùng chọn giữ nguyên. Chưa lên production.
+2. **Model có dấu cách hoặc gạch** (`SHARP NU-JD550`, tên là `NU - JD 550 L`, slug `nu-jd-550-l`): so khớp từng từ không bỏ ký tự phân cách; cần mở rộng `SearchTerms`.
+3. **Đơn vị chữ**: `550 watt`, `5 kilowatt`, `10kwh` chưa được nhận như `550w`, `5kw`, `10 kWh` ở nhánh so khớp công suất.
+4. **Tổ hợp lỗi gõ + từ phụ**: `inveter solar` không ra kết quả (nhóm lỗi gõ chỉ thay đúng một từ). `solar battery`, `storage battery`, `battery pack`: từ `battery` đứng trước cụm dài trong nhóm nên thay sai.
+5. **Chưa hỗ trợ**: SEO của bài giải pháp (Post) và bản ghi `seo_metas` chưa tồn tại trong lệnh `pts:cms-field-patch`.
+
+**Cách chạy trên production (không phát hành).** Lệnh patch trong image production chưa có trường `keywords` và setting dạng danh sách, nên tôi chạy một container dùng một lần từ đúng image `cfd4ce6b`, chỉ gắn file lệnh đã kiểm thử và manifest, dùng chung volume storage để backup nằm cạnh các bản cũ. Dịch vụ đang chạy không bị đụng. Hoàn tác: `pts:cms-field-patch --rollback=<backup> --apply --allow-production --approval-ref=<mã>` với ba file backup nêu trên.
