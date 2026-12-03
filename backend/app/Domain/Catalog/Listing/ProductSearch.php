@@ -104,9 +104,20 @@ class ProductSearch
         }
         $total = (int) ($db->selectOne("select count(*) total from products p where {$where}", $params)->total ?? 0);
         $order = CatalogFilters::sort($sort, $pricesVisible) ?? CatalogFilters::defaultOrder();
+        $orderParams = [];
+        if ($sort === 'default') {
+            // The shop's starting order puts lamps first. A product that carries the typed words (or another name of the
+            // same thing) in its own name comes before one that only mentions them in its text; a chosen sort is left alone.
+            $named = [];
+            foreach ([[$keyword, $slugForm], ...$this->synonyms->variants($keyword)] as [$raw, $slug]) {
+                $named[] = '(p.name LIKE ? or p.slug LIKE ?)';
+                array_push($orderParams, '%'.$raw.'%', '%'.$slug.'%');
+            }
+            $order = 'case when '.implode(' or ', $named).' then 0 else 1 end, '.$order;
+        }
         $pricing = new PricingPolicy($pricesVisible);
         $products = [];
-        foreach ($db->select('select '.CatalogFilters::CARD_BASE." from products p where {$where} order by {$order} limit ".(($page - 1) * $perPage).', '.$perPage, $params) as $row) {
+        foreach ($db->select('select '.CatalogFilters::CARD_BASE." from products p where {$where} order by {$order} limit ".(($page - 1) * $perPage).', '.$perPage, [...$params, ...$orderParams]) as $row) {
             if ($dto = $this->cards->dto((array) $row, $pricing)) {
                 $products[] = $dto;
             }
