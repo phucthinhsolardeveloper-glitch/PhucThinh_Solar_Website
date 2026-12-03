@@ -74,22 +74,14 @@ class ProductSearch
                 $params[] = '%'.$compact.'%';
             }
         }
-        // Same thing under another name ("inverter" → "biến tần"): fewer columns, the ones a name would show in.
-        foreach ($this->synonyms->variants($keyword) as [$raw, $slug]) {
-            foreach (self::SYNONYM_FIELDS as $field) {
-                $clauses[] = $field.' LIKE ?';
-                $params[] = '%'.$raw.'%';
-            }
-            $clauses[] = 'p.slug LIKE ?';
-            $params[] = '%'.$slug.'%';
-        }
+        // Same thing under another name ("inverter" → "biến tần").
+        $variants = $this->synonyms->variants($keyword);
+        [$synonymClauses, $synonymParams] = $this->otherNames($variants);
+        array_push($clauses, ...$synonymClauses);
+        array_push($params, ...$synonymParams);
         $db = DB::connection();
-        $match = '('.implode(' or ', $clauses).')';
-        // The keyword alone picks phrase or word matching; brand and price filters only narrow that result.
-        if (($terms = SearchTerms::where($keyword)) !== null
-            && ! $db->selectOne("select 1 found from products p where {$match} and p.is_visible = 1 limit 1", $params)) {
-            [$match, $params] = $terms;
-        }
+        // The keyword alone picks how it is matched; brand and price filters only narrow that result.
+        [$match, $params, $names] = $this->firstThatFinds($keyword, ['('.implode(' or ', $clauses).')', $params], $variants);
         $where = $match.' and p.is_visible = 1';
         $brandIds = isset($get['brand']) ? array_values(array_unique(array_map('intval', explode(',', $get['brand'])))) : [];
         $priceKeys = isset($get['price']) && $pricesVisible ? array_values(array_unique(explode(',', $get['price']))) : [];
@@ -109,7 +101,7 @@ class ProductSearch
             // The shop's starting order puts lamps first. A product that carries the typed words (or another name of the
             // same thing) in its own name comes before one that only mentions them in its text; a chosen sort is left alone.
             $named = [];
-            foreach ([[$keyword, $slugForm], ...$this->synonyms->variants($keyword)] as [$raw, $slug]) {
+            foreach ([[$keyword, $slugForm], ...$names] as [$raw, $slug]) {
                 $named[] = '(p.name LIKE ? or p.slug LIKE ?)';
                 array_push($orderParams, '%'.$raw.'%', '%'.$slug.'%');
             }
@@ -139,5 +131,69 @@ class ProductSearch
             'filters' => ['brands' => $brands, 'priceRanges' => $pricesVisible ? array_map(fn ($key, $range) => ['key' => (string) $key, 'label' => $range[2]], array_keys(CatalogFilters::PRICE_RANGES), CatalogFilters::PRICE_RANGES) : []],
             'selected' => ['brandIds' => $brandIds, 'priceKeys' => $priceKeys, 'sort' => $sort],
         ]];
+    }
+
+    /**
+     * The phrase search; when it finds nothing, the typed words one by one; then the other names word by word;
+     * then one name further ("inveter solar" → "inverter solar" → "biến tần"). The first that finds something is used.
+     *
+     * @param  array{0: string, 1: list<string>}  $phrase
+     * @param  list<array{0: string, 1: string}>  $variants
+     * @return array{0: string, 1: list<string>, 2: list<array{0: string, 1: string}>} where, parameters, other names used
+     */
+    private function firstThatFinds(string $keyword, array $phrase, array $variants): array
+    {
+        $finds = fn (array $where) => (bool) DB::selectOne("select 1 found from products p where {$where[0]} and p.is_visible = 1 limit 1", $where[1]);
+        if ($finds($phrase)) {
+            return [...$phrase, $variants];
+        }
+        if (($typed = SearchTerms::where($keyword)) !== null && $finds($typed)) {
+            return [...$typed, $variants];
+        }
+        $words = array_values(array_filter(array_map(fn (array $variant) => SearchTerms::where($variant[0]), $variants)));
+        if ($words !== []) {
+            $any = ['('.implode(' or ', array_column($words, 0)).')', array_merge(...array_column($words, 1))];
+            if ($finds($any)) {
+                return [...$any, $variants];
+            }
+        }
+        $further = [];
+        foreach ($variants as [$raw]) {
+            foreach ($this->synonyms->variants($raw) as $next) {
+                $further[$next[1]] = $next;
+            }
+        }
+        $further = array_values($further);
+        if ($further !== []) {
+            [$clauses, $params] = $this->otherNames($further);
+            $any = ['('.implode(' or ', $clauses).')', $params];
+            if ($finds($any)) {
+                return [...$any, $further];
+            }
+        }
+
+        return [...($typed ?? $phrase), $variants];
+    }
+
+    /**
+     * Other names are looked for in fewer columns, the ones a name would show in.
+     *
+     * @param  list<array{0: string, 1: string}>  $variants
+     * @return array{0: list<string>, 1: list<string>}
+     */
+    private function otherNames(array $variants): array
+    {
+        $clauses = [];
+        $params = [];
+        foreach ($variants as [$raw, $slug]) {
+            foreach (self::SYNONYM_FIELDS as $field) {
+                $clauses[] = $field.' LIKE ?';
+                $params[] = '%'.$raw.'%';
+            }
+            $clauses[] = 'p.slug LIKE ?';
+            $params[] = '%'.$slug.'%';
+        }
+
+        return [$clauses, $params];
     }
 }

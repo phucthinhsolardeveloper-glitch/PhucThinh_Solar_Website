@@ -159,7 +159,7 @@ final class Shipments
     {
         abort_unless($actor->hasPermission('orders'), 403);
         // Decided on the locked row: a second person on a stale screen finds it already cancelled and sends nothing to Nhất Tín.
-        DB::transaction(function () use ($shipment, $actor): void {
+        DB::transaction(function () use ($shipment): void {
             $locked = Shipment::query()->whereKey($shipment->id)->lockForUpdate()->firstOrFail();
             if ($locked->status === 'cancelled') {
                 throw ValidationException::withMessages(['shipment' => 'Vận đơn này đã được hủy trước đó.']);

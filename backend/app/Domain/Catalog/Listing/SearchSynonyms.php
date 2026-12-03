@@ -67,20 +67,22 @@ final class SearchSynonyms
         $variants = [];
         foreach ($this->groups() as $terms) {
             $slugs = array_map(fn ($term) => Text::changeTitle(htmlspecialchars($term, ENT_QUOTES, 'UTF-8')), $terms);
-            foreach ($slugs as $i => $found) {
-                if ($found === '' || ! str_contains($slug, '-'.$found.'-')) {
+            // The longest name typed is the one meant: "solar battery" is replaced whole, not just its "battery".
+            $typed = array_filter($slugs, fn ($found) => $found !== '' && str_contains($slug, '-'.$found.'-'));
+            if ($typed === []) {
+                continue;
+            }
+            uasort($typed, fn ($a, $b) => strlen($b) <=> strlen($a));
+            $i = array_key_first($typed);
+            $found = $typed[$i];
+            foreach ($terms as $j => $other) {
+                if ($j === $i || $slugs[$j] === '') {
                     continue;
                 }
-                foreach ($terms as $j => $other) {
-                    if ($j === $i || $slugs[$j] === '') {
-                        continue;
-                    }
-                    $otherSlug = trim(str_replace('-'.$found.'-', '-'.$slugs[$j].'-', $slug), '-');
-                    // Keep the accents of what was typed where the word appears as written; fall back to the plain form.
-                    $raw = $otherSlug === $slugs[$j] ? $other : (str_contains($lower, $terms[$i]) ? str_replace($terms[$i], $other, $lower) : str_replace('-', ' ', $otherSlug));
-                    $variants[$otherSlug] = [$raw, $otherSlug];
-                }
-                break;
+                $otherSlug = trim(str_replace('-'.$found.'-', '-'.$slugs[$j].'-', $slug), '-');
+                // Keep the accents of what was typed where the word appears as written; fall back to the plain form.
+                $raw = $otherSlug === $slugs[$j] ? $other : (str_contains($lower, $terms[$i]) ? str_replace($terms[$i], $other, $lower) : str_replace('-', ' ', $otherSlug));
+                $variants[$otherSlug] = [$raw, $otherSlug];
             }
         }
         unset($variants[trim($slug, '-')]);

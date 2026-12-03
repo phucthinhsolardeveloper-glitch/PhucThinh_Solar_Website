@@ -22,18 +22,26 @@ class EditEditorialPlanItem extends EditRecord
     {
         return [
             Action::make('write')->label('Viết bài từ đề tài này')->icon('heroicon-o-pencil-square')->color('primary')
-                ->visible(fn () => ! $this->getRecord()->post_id)
+                ->visible(fn () => ! $this->plan()->post_id)
                 ->requiresConfirmation()->modalHeading('Tạo bài viết từ đề tài này?')
                 ->modalDescription('Bài được tạo ở trạng thái ẩn, chưa lên website. Bạn sẽ được chuyển tới trang soạn bài.')
                 ->action(function () {
-                    $post = app(EditorialBoard::class)->createDraft($this->getRecord());
+                    $post = app(EditorialBoard::class)->createDraft($this->plan());
 
                     return redirect(ArticleResource::getUrl('edit', ['record' => $post]));
                 }),
             Action::make('openPost')->label('Mở bài viết')->icon('heroicon-o-arrow-top-right-on-square')
-                ->visible(fn () => (bool) $this->getRecord()->post_id)
-                ->url(fn () => ArticleResource::getUrl('edit', ['record' => $this->getRecord()->post_id])),
+                ->visible(fn () => (bool) $this->plan()->post_id)
+                ->url(fn () => ArticleResource::getUrl('edit', ['record' => $this->plan()->post_id])),
         ];
+    }
+
+    private function plan(): EditorialPlanItem
+    {
+        $record = $this->getRecord();
+        assert($record instanceof EditorialPlanItem);
+
+        return $record;
     }
 
     protected function afterSave(): void

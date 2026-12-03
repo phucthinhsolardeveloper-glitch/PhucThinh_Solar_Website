@@ -1,6 +1,8 @@
 <?php
 
+use App\Domain\Catalog\Listing\SearchSynonyms;
 use App\Domain\Catalog\Listing\SearchTerms;
+use App\Support\SiteSettings;
 use Illuminate\Support\Facades\DB;
 
 // Every insert is rolled back after the test.
@@ -47,4 +49,40 @@ it('keeps the phrase results when the phrase already matches', function () {
     searchProduct('Zzqlamp đỏ treo sân vườn');
 
     expect(searchIds('zzqlamp sân vườn'))->toBe([$exact]);
+});
+
+it('finds a model code however its spaces and hyphens are typed, without running into a longer code', function () {
+    $panel = searchProduct('Tấm pin Zzqpanel 550W Mono | NU - JD 550 L');
+    $other = searchProduct('Tấm pin Zzqpanel 540W | NU - JD 5500');
+
+    expect(searchIds('zzqpanel nu-jd550'))->toBe([$panel])
+        ->and(searchIds('zzqpanel NU-JD550L'))->toBe([$panel])
+        ->and(searchIds('zzqpanel nu-jd551'))->toBe([])
+        ->and($other)->toBeInt();
+});
+
+it('reads units written out in words as the same exact figure', function () {
+    $panel = searchProduct('Tấm pin Zzqwatt 573W');
+    $small = searchProduct('Tấm pin Zzqwatt 73W');
+    $inverter = searchProduct('Inverter Zzqwatt 7.3kw');
+
+    expect(searchIds('zzqwatt 573 watt'))->toBe([$panel])
+        ->and(searchIds('zzqwatt 73 Watt'))->toBe([$small])
+        ->and(searchIds('zzqwatt 7,3 kilowatt'))->toBe([$inverter])
+        ->and(SearchTerms::where('573 watt'))->not->toBeNull()
+        ->and(SearchTerms::parse('zzq 5 kilowatt giờ')['figures'])->toBe([['5', 'kwh']])
+        ->and(SearchTerms::where('573w'))->toBeNull();
+});
+
+it('tries the other names word by word, and one name further, only when the typed words find nothing', function () {
+    app(SiteSettings::class)->clear();
+    DB::table('settings')->updateOrInsert(['key' => SearchSynonyms::SETTING], ['value' => json_encode([
+        'zzqnghich, zzqbientan', 'zzqinverter solar, zzqbientan', 'zzqinveter, zzqinverter',
+    ]), 'created_at' => now(), 'updated_at' => now()]);
+    app(SiteSettings::class)->clear();
+    $inverter = searchProduct('Zzqbientan Hybrid 10kw');
+
+    expect(searchIds('zzqnghich 10kw'))->toBe([$inverter])
+        ->and(searchIds('zzqinveter solar'))->toBe([$inverter])
+        ->and(searchIds('zzqnghich 99kw'))->toBe([]);
 });

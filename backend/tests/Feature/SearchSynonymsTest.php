@@ -63,3 +63,10 @@ it('keeps only the GTM id when the whole Google snippet is pasted, and starts wi
     Livewire::test(SiteSettingsPage::class)->set('data.gtm_id', $snippet)->call('save')->assertHasNoErrors();
     expect(json_decode((string) DB::table('settings')->where('key', 'gtm_id')->value('value'), true))->toBe('GTM-ABCD1234');
 });
+
+it('replaces the longest name typed, not a shorter one inside it', function () {
+    DB::table('settings')->updateOrInsert(['key' => SearchSynonyms::SETTING], ['value' => json_encode(['pin lưu trữ, zzqbattery, solar zzqbattery']), 'created_at' => now(), 'updated_at' => now()]);
+    app(SiteSettings::class)->clear();
+
+    expect(collect(app(SearchSynonyms::class)->variants('solar zzqbattery'))->pluck(0)->all())->toBe(['pin lưu trữ', 'zzqbattery']);
+});

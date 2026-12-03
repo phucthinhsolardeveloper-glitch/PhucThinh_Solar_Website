@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Domain\Audit\Audit;
 use App\Models\Banner;
 use App\Models\PageItem;
+use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Product;
 use App\Models\SeoMeta;
@@ -116,6 +117,7 @@ final class CmsFieldPatchCommand extends Command
             default => throw new RuntimeException($item['id'].': loại trường không hỗ trợ'),
         };
         $model = $query->when($lock, fn ($q) => $q->lockForUpdate())->first()
+            ?? $this->emptySeoRow($item)
             ?? throw new RuntimeException($item['id'].': không tìm thấy bản ghi (hoặc slug đã đổi)');
         $value = $model->getAttribute($type === 'product_name' ? 'name' : $item['field']);
 
@@ -133,15 +135,35 @@ final class CmsFieldPatchCommand extends Command
         if (isset($item['page'])) {
             return SeoMeta::query()->where('page', $item['page']);
         }
+        [$class, $id] = $this->seoOwner($item);
+
+        return SeoMeta::query()->where('owner_type', $class)->where('owner_id', $id);
+    }
+
+    /** @return array{0: string, 1: int} the record a non-page SEO row belongs to, found by id and address together */
+    private function seoOwner(array $item): array
+    {
         // A solution group ("Hộ gia đình", "Doanh nghiệp") keeps its SEO on the post category row.
         [$table, $class, $where] = match (true) {
             isset($item['product_id']) => ['products', Product::class, ['id' => $item['product_id'], 'slug' => $item['slug']]],
+            isset($item['post_id']) => ['posts', Post::class, ['id' => $item['post_id'], 'slug' => $item['slug']]],
             isset($item['post_category_id']) => ['post_categories', PostCategory::class, ['id' => $item['post_category_id'], 'slug' => $item['slug'], 'kind' => 'solution']],
             default => ['categories', 'App\\Models\\Category', ['slug' => $item['category'], 'parent_id' => null]],
         };
         $id = DB::table($table)->where($where)->value('id') ?? throw new RuntimeException($item['id'].': không tìm thấy chủ sở hữu SEO');
 
-        return SeoMeta::query()->where('owner_type', $class)->where('owner_id', $id);
+        return [$class, (int) $id];
+    }
+
+    /** An article saved without SEO fields has no row yet; one is made when the reviewed value was empty. */
+    private function emptySeoRow(array $item): ?SeoMeta
+    {
+        if (($item['type'] ?? '') !== 'seo' || ! isset($item['post_id']) || (string) ($item['before'] ?? '') !== '') {
+            return null;
+        }
+        [$class, $id] = $this->seoOwner($item);
+
+        return new SeoMeta(['owner_type' => $class, 'owner_id' => $id]);
     }
 
     /**
@@ -189,6 +211,10 @@ final class CmsFieldPatchCommand extends Command
             Audit::record('settings.update', 'Settings', null, [$item['key'] => $before], [$item['key'] => $after]);
 
             return;
+        }
+        // Two fields of one article without a row yet: the first write made it.
+        if ($model !== null && ! $model->exists && $model instanceof SeoMeta) {
+            $model = SeoMeta::query()->where('owner_type', $model->owner_type)->where('owner_id', $model->owner_id)->first() ?? $model;
         }
         $field = $item['type'] === 'product_name' ? 'name' : $item['field'];
         $slug = $model->getAttribute('slug');

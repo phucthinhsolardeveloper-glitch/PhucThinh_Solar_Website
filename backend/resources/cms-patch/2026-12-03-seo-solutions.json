@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "note": "Mô tả SEO và từ khóa chủ đề cho bài giải pháp (production 03/12: chưa bài nào có). Mọi vế lấy từ tóm tắt đang hiển thị; không thêm giá, bảo hành, địa điểm hay dịch vụ.",
+  "items": [
+    {
+      "id": "SOL-HOGIADINH-DESC",
+      "type": "seo",
+      "post_id": 132,
+      "slug": "dien-mat-troi-ho-gia-dinh",
+      "field": "description",
+      "before": null,
+      "after": "Điện mặt trời cho hộ gia đình: giảm lượng điện mua từ lưới vào ban ngày, có thể kết hợp pin lưu trữ để duy trì thiết bị quan trọng khi mất điện."
+    },
+    {
+      "id": "SOL-HOGIADINH-KEYW",
+      "type": "seo",
+      "post_id": 132,
+      "slug": "dien-mat-troi-ho-gia-dinh",
+      "field": "keywords",
+      "before": null,
+      "after": "điện mặt trời hộ gia đình, điện mặt trời gia đình trên mái nhà, pin lưu trữ cho gia đình"
+    },
+    {
+      "id": "SOL-DOANHNGHIEP-DESC",
+      "type": "seo",
+      "post_id": 61,
+      "slug": "dien-mat-troi-doanh-nghiep",
+      "field": "description",
+      "before": null,
+      "after": "Điện mặt trời cho doanh nghiệp, nhà xưởng: khảo sát nhu cầu điện theo từng thời điểm, thiết kế hệ thống ưu tiên dùng tại cơ sở. Nhận phương án và báo giá."
+    },
+    {
+      "id": "SOL-DOANHNGHIEP-KEYW",
+      "type": "seo",
+      "post_id": 61,
+      "slug": "dien-mat-troi-doanh-nghiep",
+      "field": "keywords",
+      "before": null,
+      "after": "điện mặt trời doanh nghiệp, điện mặt trời nhà xưởng, hệ thống điện mặt trời cho doanh nghiệp"
+    },
+    {
+      "id": "SOL-BESS-DESC",
+      "type": "seo",
+      "post_id": 133,
+      "slug": "he-thong-luu-tru-bess",
+      "field": "description",
+      "before": null,
+      "after": "Pin lưu trữ giữ lại điện mặt trời để dùng khi cần, giúp gia đình và doanh nghiệp chủ động quản lý năng lượng theo nhu cầu điện từng giờ."
+    },
+    {
+      "id": "SOL-BESS-KEYW",
+      "type": "seo",
+      "post_id": 133,
+      "slug": "he-thong-luu-tru-bess",
+      "field": "keywords",
+      "before": null,
+      "after": "hệ thống lưu trữ năng lượng, BESS, pin lưu trữ điện mặt trời"
+    },
+    {
+      "id": "SOL-BOMNUOC-DESC",
+      "type": "seo",
+      "post_id": 135,
+      "slug": "bom-nuoc-nang-luong-mat-troi",
+      "field": "description",
+      "before": null,
+      "after": "Bơm năng lượng mặt trời dùng nguồn điện tại chỗ cho tưới tiêu, cấp nước, kể cả nơi khó tiếp cận điện lưới; nhu cầu bơm thường trùng giờ có nắng."
+    },
+    {
+      "id": "SOL-BOMNUOC-KEYW",
+      "type": "seo",
+      "post_id": 135,
+      "slug": "bom-nuoc-nang-luong-mat-troi",
+      "field": "keywords",
+      "before": null,
+      "after": "bơm nước năng lượng mặt trời, bơm năng lượng mặt trời tưới tiêu, bơm nước nông nghiệp"
+    },
+    {
+      "id": "SOL-CHIEUSANG-KEYW",
+      "type": "seo",
+      "post_id": 134,
+      "slug": "chieu-sang-nang-luong-mat-troi",
+      "field": "keywords",
+      "before": null,
+      "after": "chiếu sáng năng lượng mặt trời, đèn đường nội bộ năng lượng mặt trời, đèn sân vườn công viên"
+    }
+  ]
+}
